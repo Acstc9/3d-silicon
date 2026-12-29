@@ -111,7 +111,7 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
     alpha=.23+.37*z+.21*zoom+.42*lit+.69*heat;`,4.3);
   // One full outline per hopping vacancy. Generation, contact exchange
   // and recombination have their own lifetimes in the device scene.
-  const vacant=batch('holes',new T.PlaneGeometry(2,2),2*holes.length+4,`
+  const vacant=batch('holes',new T.PlaneGeometry(2,2),Math.max(capacity,2*holes.length+4),`
     float d=length(st);
     if(d>1.)discard;
     float aa=clamp(.53*fwidth(d),.012,.15);
@@ -216,7 +216,7 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
     return mesh;
   }
   const paired=bondPopulation('valence',2*bonds.length);
-  const movingBond=bondPopulation('transfer',holes.length+4);
+  const movingBond=bondPopulation('transfer',Math.max(capacity,holes.length+4));
   function occupy(mesh,p){
     mesh.setMatrixAt(mesh.count++,transform.makeTranslation(p.x,p.y,p.z));
   }

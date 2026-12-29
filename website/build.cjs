@@ -5,7 +5,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const out = path.join(__dirname, 'public');
-const routes = { 'pn-junction': 'pn-junction', nmos: 'nmos-switch' };
+const routes = { 'pn-junction': 'pn-junction', nmos: 'nmos-switch', pmos: 'pmos-switch' };
 const check = process.argv[2] === '--check';
 if (process.argv.length !== (check ? 3 : 2)) throw Error('Usage: node website/build.cjs [--check]');
 function copy(relative, text) {

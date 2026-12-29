@@ -40,7 +40,7 @@ function terminalVoltage(api,name,x,y,z,width,where='top'){
   };
 }
 
-// Electric field in V/µm, force on a single electron in pN. The
+// Electric field in V/µm, force on a single carrier in pN. The
 // coordinates are physical x-right, y-up even in the enlarged surface layer.
 const pNPerVoltPerMicron=.1602176634;
 function electronForce({ex,ey}){
@@ -49,7 +49,7 @@ function electronForce({ex,ey}){
   return {x,y,magnitude};
 }
 
-// Force and field use one visual scale and reverse at a fixed point.
+// Force and field share one visual scale. Only an electron reverses direction.
 // The three velocity readings share a second scale in m/s.
 const probeArrowPath='M12 52H245V10L372 72 245 134V92H12Z';
 const probeVectors={
@@ -61,15 +61,19 @@ const probeVectors={
 // Mean electron motion, not conventional current. For nondegenerate silicon,
 // n=ni exp((psi-Vn)/VT). Thus -D grad(log n)=mu (grad Vn + E).
 // Use the independently solved grad Vn for the net to avoid cancellation.
-function electronMotion(s,mode){
-  const c=s.mobility*100; // cm²/(V·s) × V/µm → m/s
+function carrierMotion(s,mode){
+  // For holes p = ni exp((Vp-psi)/VT). The physical field and Vp gradient
+  // have already been transformed back before this projection.
+  const c=s.mobility*100*(s.hole?-1:1); // cm²/(V·s) × V/µm → m/s
   const x=c*(mode==='net'?s.gx:mode==='drift'?-s.ex:s.gx+s.ex);
   const y=c*(mode==='net'?s.gy:mode==='drift'?-s.ey:s.gy+s.ey);
   return {x,y,magnitude:Math.hypot(x,y)};
 }
 function probeVector(local,mode){
-  const force=electronForce(local),unit=probeVectors[mode].unit,velocity=!unit;
-  const {x,y,magnitude}=velocity?electronMotion(local,mode):mode==='force'?force:
+  const force=electronForce(local);
+  if(local.hole){force.x=-force.x;force.y=-force.y;}
+  const unit=probeVectors[mode].unit,velocity=!unit;
+  const {x,y,magnitude}=velocity?carrierMotion(local,mode):mode==='force'?force:
     {x:local.ex,y:local.ey,magnitude:Math.hypot(local.ex,local.ey)};
   const visible=velocity?magnitude>=.1:force.magnitude>=.0005;
   const ratio=velocity?Math.asinh(magnitude/300)/Math.asinh(1e5/300):
@@ -115,6 +119,9 @@ function probeLabelPosition(x,y,reach,bounds,w,h){
 // The profile is always a horizontal slice through the same movable probe.
 function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
   const {T,add,groups}=api;
+  const holes=!!section.hole,source=section.sourceV||0;
+  const carrier=holes?'Hole':'Electron',reference=holes?section.na:section.nd;
+  const concentration=s=>holes?s.p:s.n;
   const z=front+.088, half=scale*section.half, maxDepth=section.depth.at(-1);
   const W=2*half+2.04,H=2.98,cy=ceiling+2.04;
   const tex=api.texture(Math.round(140*W),Math.round(140*H),()=>{});
@@ -152,22 +159,22 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
     if(resample)for(let i=0;i<=points;i++){
       const px=section.half*(2*i/points-1);
       const sample=section.sample(px,h);
-      samples[i]=density?sample.n:sample.v;
+      samples[i]=density?concentration(sample):sample.v;
     }
-    const low=density?0:Math.min(-.68,Math.min(...samples)-.055);
-    const high=density?1.09*Math.max(section.nd,...samples):.315;
+    const low=density?0:Math.min(holes?source-.315:-.68,Math.min(...samples)-.055);
+    const high=density?1.09*Math.max(reference,...samples):holes?Math.max(source+.68,Math.max(...samples)+.055):.315;
     const y=v=>{
       const f=(v-low)/(high-low);
-      return top+(energy?f:1-f)*(bottom-top);
+      return top+(energy&&!holes?f:1-f)*(bottom-top);
     };
     const px=cx+scale*x;
-    const v=density?local.n:local.v,py=y(v);
+    const v=density?concentration(local):local.v,py=y(v);
     ctx.clearRect(0,0,W,H);
-    textAt(density?'Electron concentration':energy?'Electron potential energy':'Electrostatic potential',x0,.268,.251,ink,'left',620);
-    textAt(density?densityLabel(v,section.nd):label(energy?-v:v),x1,.268,density ? .241:.278,blue,'right',650);
-    const ref=density?section.nd:0;
+    textAt(density?carrier+' concentration':energy?carrier+' potential energy':'Electrostatic potential',x0,.268,.251,ink,'left',620);
+    textAt(density?densityLabel(v,reference):label(energy?local.u:v),x1,.268,density ? .241:.278,blue,'right',650);
+    const ref=density?reference:source;
     stroke(x0,y(ref),x1,y(ref),'#aec6d9',.012);
-    textAt(density?'1× D':energy?'0 eV':'0 V',x0-.12,y(ref),.19,soft,'right',510);
+    textAt(density?'1× D':energy?'0 eV':holes?'1.8 V':'0 V',x0-.12,y(ref),.19,soft,'right',510);
     const trace=data=>{
       ctx.beginPath();
       for(let i=0;i<=points;i++){

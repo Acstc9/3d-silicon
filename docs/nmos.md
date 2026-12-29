@@ -51,7 +51,7 @@ Switch between **Electric field** and **Force on electron** at a fixed point. Th
 
 ## Where the numbers come from
 
-[`mosSection`](../models/nmos-switch/motion.js) couples the [Poisson solver](../engine/poisson.js) to the [steady electron continuity solver](../engine/continuity.js) at each bias. The mesh has 107 horizontal positions and 56 depths. It resolves the gate edges with 4 nm spacing and the first vertical interval with 0.25 nm.
+[`mosSection`](../engine/mos-section.js) couples the [Poisson solver](../engine/poisson.js) to the [steady electron continuity solver](../engine/continuity.js) at each bias. The mesh has 107 horizontal positions and 56 depths. It resolves the gate edges with 4 nm spacing and the first vertical interval with 0.25 nm.
 
 | Input | Value |
 | --- | --- |

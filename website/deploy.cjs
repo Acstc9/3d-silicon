@@ -1,12 +1,12 @@
 'use strict';
-// Cloudflare Pages Direct Upload. Send only the three known HTML files.
+// Cloudflare Pages Direct Upload. Send only the listed HTML files.
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { setTimeout: wait } = require('node:timers/promises');
 const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token, GITHUB_SHA: sha } = process.env;
 const project = '/accounts/' + account + '/pages/projects/silicon-3d';
-const files = ['index.html', 'pn-junction/index.html', 'nmos/index.html'];
+const files = ['index.html', 'pn-junction/index.html', 'nmos/index.html', 'pmos/index.html'];
 const site = 'https://silicon-3d.pages.dev/';
 function assets() {
   return files.map(file => {
@@ -43,7 +43,7 @@ async function verify(items, version) {
       return res.ok && data.equals(Buffer.from(await res.arrayBuffer()));
     }));
     if (matches.every(Boolean)) {
-      console.log('All three live pages match this build.');
+      console.log('All ' + items.length + ' live pages match this build.');
       return;
     }
     await wait(4000);

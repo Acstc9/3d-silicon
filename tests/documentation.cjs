@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname,'..');
-for (const file of ['README.md','docs/nmos.md','docs/pn-junction.md']) {
+for (const file of ['README.md','docs/nmos.md','docs/pmos.md','docs/pn-junction.md']) {
   const guide = path.join(root, file);
   const markdown = fs.readFileSync(guide, 'utf8');
   for (const [,target] of markdown.matchAll(/\]\(([^)]+)\)/g)) {
@@ -13,7 +13,7 @@ for (const file of ['README.md','docs/nmos.md','docs/pn-junction.md']) {
   }
   if (file.startsWith('docs/')) {
     const slug = path.basename(file,'.md');
-    const model = slug === 'nmos' ? 'nmos-switch' : slug;
+    const model = slug === 'pn-junction' ? slug : slug + '-switch';
     const controls = fs.readFileSync(path.join(root,'models',model,'controls.html'),'utf8');
     for (const [,label] of controls.matchAll(/<option [^>]*>([^<]+)<\/option>/g)) {
       assert(markdown.includes(label), 'Missing control: ' + label);

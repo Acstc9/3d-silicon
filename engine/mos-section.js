@@ -1,0 +1,138 @@
+'use strict';
+// Use the same µm coordinates for the gate, active edges, contacts and plan.
+// The cutaway expands the shallow regions and shortens the upper conductors.
+const switchingDevice=nmos2v({scale:4,halfWidth:1.43,display:{
+  body:.94,junction:.294,field:.39,extension:.093,gateOxDrawn:.039,poly:.127,m1Bottom:.448,m1:.247
+}});
+
+// Extra body contact for the four-terminal illustration, outside the
+// measured transistor. The original active, poly and contacts stay intact.
+const bodyTap={x:-6.345,half:.90,left:-7.92};
+function addBodyTerminal(device,api,front,tapLabel='P⁺'){
+  const {layout,scale,stack,Z,metalTop}=device;
+  const {box,pad,footprint,mark,materials:m}=api;
+  const {x,half,left}=bodyTap,a=Z(0),cut=layout.cut*scale/2;
+  const rail=(layout.metal.S[2]-layout.metal.S[0])*scale/2;
+  const za=Z(layout.metal.S[3]),zb=Z(layout.metal.S[1]);
+  const bottom=stack.m1Bottom*scale,trim=.012*scale;
+  box('sti',m.oxide,left,x-half,-stack.field*scale,0,-a,a);
+  box('sd',m.tap,x-half,x+half,-stack.junction*scale,0,-a,a);
+  footprint('sd',x-half,x+half,-a,a,.0001);
+  for(const y of layout.sdY){
+    const z=Z(y);
+    footprint('via',x-cut,x+cut,z-cut,z+cut,bottom);
+    pad('via',m.plug,x-cut,x+cut,0,bottom,z-cut,z+cut,.017);
+  }
+  footprint('metal',x-rail,x+rail,za,zb,metalTop);
+  pad('metal',m.liner,x-rail,x+rail,bottom,bottom+trim,za,zb,.006);
+  pad('metal',m.metal,x-rail,x+rail,bottom+trim,metalTop,za,zb,.025);
+  mark('metal','B','#fff',x,metalTop+.009,(za+Math.min(front,zb))/2,.42,.44);
+  mark('metal','B','#fff',x,(metalTop+bottom)/2,front+.006,.455,.46,'end');
+  mark('metal','B','#fff',x,metalTop+.012,0,.74,.78,'plan');
+  if(tapLabel==='N⁺')mark('sd',tapLabel,'#255d93',x+.52,-.72,front+.012,.50,.29,'front');
+  else mark('sd',tapLabel,'#fff',x,-.87,front+.012,.50,.29,'front');
+}
+
+// Time in motion.js is measured in demonstration seconds. Dragging the
+// voltage controls is always immediate, independent of playback speed.
+const playbackTime=seconds=>seconds*.25;
+// Expand the first few nm without displacing the junction, STI or substrate
+// boundaries. Model coordinates and all physics retain micrometre units.
+const surfaceScale=(()=>{
+  const limit=.093,tau=.0026,fraction=.64;
+  function show(h){
+    if(h<=0||h>=limit)return h;
+    return (1-fraction)*h+fraction*limit*Math.expm1(-h/tau)/Math.expm1(-limit/tau);
+  }
+  function depth(y){
+    if(y<=0||y>=limit)return y;
+    let lo=0,hi=limit;
+    for(let i=0;i<25;i++){
+      const h=.5*(lo+hi);
+      if(show(h)<y)lo=h;else hi=h;
+    }
+    return (lo+hi)/2;
+  }
+  // The first 200 increments resolve the first 10 nm. After that use 1 nm steps.
+  const fromSlider=v=>v<=200?v/20000:(.01+(v-200)/1000);
+  const toSlider=h=>h<=.01?h*20000:200+1000*(h-.01);
+  return {show,depth,toSlider,fromSlider};
+})();
+
+// Quasi-static, low-VDS section. The effective doping, flat-band voltage and
+// oxide coupling illustrate this device's threshold and body coefficient.
+// They are independent of the exaggerated vertical scale of the drawing.
+// In the PMOS transform the potential and the signed biases are negated,
+// and normalized electrons are the physical holes. The same discrete flux
+// equations then apply, with the hole mobility and saturation velocity.
+function mosSection(device,m,{mobility=300,saturation=1e5}={}){
+  const {scale,stack,layout}=device,half=m.outer/scale,gate=m.gate/scale;
+  const vt=.02585,ni=1e10,na=3e16,nd=1e18,gamma=.42;
+  const phiP=vt*Math.log(na/ni),phiN=vt*Math.log(nd/ni);
+  const coupling=Math.sqrt(2*1.602176634e-19*na/(11.7*8.8541878e-14))*1e-4/gamma;
+  const flat=.49-2*phiP-gamma*Math.sqrt(2*phiP);
+  const depth=[0,.00025,.0005,.001,.0015,.002,.003,.004,.0055,.007,.009,.012,.016,.023,.034,.048,.065,.085];
+  for(let j=1;j<=38;j++)depth.push(.085+(stack.body-.085)*j/38);
+  const edge=gate-.016,contact=m.contact/scale;
+  const top=x=>Math.abs(Math.abs(x)-contact)<=layout.cut/2?{contact:true,offset:phiN}:
+      {oxide:Math.abs(x)<=gate+1e-9?coupling:0};
+  // Resolve the change of boundary at ±600 nm and the end of the
+  // extension at ±584 nm with cell faces, not whole cells of extra gate.
+  const right=[...Array.from({length:20},(_,i)=>(i+1)/40),
+    .524,.544,.560,.571,.578,.582,.586,.590,.594,.598,.602,.606,.610,.614,
+    .618,.622,.629,.640,.656,.676,.700,.730,.760,.790,.820,.850,.880,.910,
+    .940,.970,1,1.04,half];
+  const grid=Float64Array.from([...right.slice().reverse().map(x=>-x),0,...right]);
+  const setup={half,grid,columns:grid.length,depth,vt,ni,top,mobility,saturation,
+    dopant:(x,h)=>Math.abs(x)>=edge&&h<=m.junction(x*scale)/scale?nd:-na};
+  const solver=siliconPoisson(setup);
+  const transport=electronContinuity({...setup,dx:solver.dx,offset:phiN});
+  const coupled=coupledSection(solver,transport,2*edge);
+  let lastG,lastD,lastB,version=0,stats;
+  function solve(vg,vd,vb){
+    if(vg===lastG&&vd===lastD&&vb===lastB)return null;
+    stats=coupled.solve(vg-phiP-flat,vd,vb,vb-phiP);
+    lastG=vg;lastD=vd;lastB=vb;version++;
+    return stats;
+  }
+  function sample(x,h){
+    const s=solver.sample(x,h),fn=coupled.field.sample(x,h);
+    s.v=s.psi-phiN;s.u=-s.v;
+    s.vn=fn.psi;s.gx=-fn.ex;s.gy=-fn.ey;s.mobility=mobility/mobilityReduction(mobility,saturation,s.ex,s.ey);
+    s.n=ni*Math.exp((s.psi-s.vn)/vt);s.p=ni*Math.exp((lastB-s.psi)/vt);
+    return s;
+  }
+  const carriers=sample;
+  function surface(x){
+    if(Math.abs(x)>=edge)return x<0?'N⁺ source':'N⁺ drain';
+    const {p,n}=carriers(x,0);
+    if(p>na)return 'Accumulation';
+    if(n<p)return 'Depletion';
+    return n<na?'Weak inversion':'Strong inversion';
+  }
+  const threshold=b=>flat+2*phiP+gamma*Math.sqrt(2*phiP-b);
+  const deficit=psi=>Math.max(0,(psi+phiP-lastB)/vt);
+  const holeCost=(x,h)=>deficit(solver.sample(x,h).psi);
+  // Half density provides a length for particle placement only. The tint
+  // uses the continuous majority-carrier deficit all the way into the bulk.
+  function width(x){
+    let a=0,b=stack.body;
+    for(let k=0;k<16;k++){
+      const h=(a+b)/2;
+      if(holeCost(x,h)>Math.LN2)a=h;else b=h;
+    }
+    return (a+b)/2;
+  }
+  function tint(pixels,lines,depthAt){
+    solver.raster(lines,(i,psi,j,w,k,t)=>{
+      pixels[4*i]=Math.round(255*(1-Math.exp(-deficit(psi))));
+      const v=(1-t)*coupled.field.atColumn(k,j,w)+t*coupled.field.atColumn(k+1,j,w);
+      const n=ni*Math.exp((psi-v)/vt);
+      pixels[4*i+1]=Math.round(255*n/(n+2*nd));
+      pixels[4*i+3]=255;
+    },depthAt);
+  }
+  function restart(){coupled.reset();lastG=undefined;}
+  return {solve,sample,threshold,mobility,saturation,restart,get stats(){return stats;},nd,half,gate,contact,depth,grid,dx:solver.dx,phiP,phiN,
+    holeCost,width,tint,carriers,surface,na,vt,edge,columns:solver.columns,get version(){return version;}};
+}

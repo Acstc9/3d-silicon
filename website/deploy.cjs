@@ -1,0 +1,86 @@
+'use strict';
+// Cloudflare Pages Direct Upload. Send only the three known HTML files.
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { setTimeout: wait } = require('node:timers/promises');
+const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token, GITHUB_SHA: sha } = process.env;
+const project = '/accounts/' + account + '/pages/projects/silicon-3d';
+const files = ['index.html', 'pn-junction/index.html', 'nmos/index.html'];
+const site = 'https://silicon-3d.pages.dev/';
+function assets() {
+  return files.map(file => {
+    const data = fs.readFileSync(path.join(__dirname, 'public', file));
+    const value = data.toString('base64');
+    const key = createHash('sha256').update(value + 'html').digest('hex').slice(0,32);
+    return { file, data, upload: { key, base64: true, value, metadata: { contentType: 'text/html; charset=utf-8' } } };
+  });
+}
+async function api(endpoint, body, key = token) {
+  const headers = { Authorization: 'Bearer ' + key };
+  const method = body === undefined ? 'GET' : 'POST';
+  if (method === 'POST' && !(body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+    body = JSON.stringify(body);
+  }
+  const res = await fetch('https://api.cloudflare.com/client/v4' + endpoint, {
+    method, headers, body, signal: AbortSignal.timeout(60000), redirect: 'error'
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.success) {
+    const codes = (json.errors || []).map(e => e.code).join(',');
+    throw Error('Cloudflare ' + endpoint.split('/').pop() + ' returned ' + res.status + ' (' + codes + ')');
+  }
+  return json.result;
+}
+async function verify(items, version) {
+  for (let attempt = 0; attempt < 18; attempt++) {
+    const matches = await Promise.all(items.map(async ({file, data}) => {
+      const url = site + file.slice(0,-'index.html'.length) + '?build=' + version;
+      const res = await fetch(url,{redirect:'error', signal:AbortSignal.timeout(15000)});
+      return res.ok && data.equals(Buffer.from(await res.arrayBuffer()));
+    }));
+    if (matches.every(Boolean)) {
+      console.log('All three live pages match this build.');
+      return;
+    }
+    await wait(4000);
+  }
+  throw Error('Production files do not match this build.');
+}
+async function publish() {
+  const items = assets();
+  if (process.argv[2] === '--verify') return verify(items,sha || Date.now());
+  if (!account || !token || !/^[0-9a-f]{40}$/.test(sha) ||
+      process.env.GITHUB_REPOSITORY !== 'Acstc9/silicon-3d' || process.env.GITHUB_REF !== 'refs/heads/main') {
+    throw Error('Only the production workflow on main can publish.');
+  }
+  const target = await api(project);
+  if (target.subdomain !== 'silicon-3d.pages.dev' || target.production_branch !== 'main') {
+    throw Error('Unexpected Pages project or production branch.');
+  }
+  const {jwt} = await api(project + '/upload-token');
+  const manifest = Object.fromEntries(items.map(({file,upload})=>['/' + file,upload.key]));
+  const hashes = Object.values(manifest);
+  const missing = await api('/pages/assets/check-missing',{hashes},jwt);
+  if (missing.length) {
+    await api('/pages/assets/upload',items.map(item=>item.upload).filter(u=>missing.includes(u.key)),jwt);
+  }
+  await api('/pages/assets/upsert-hashes',{hashes},jwt);
+  const form = new FormData();
+  form.set('manifest', JSON.stringify(manifest));
+  form.set('branch','main');
+  form.set('commit_hash',sha);
+  form.set('commit_message','Silicon 3D ' + sha.slice(0,12));
+  const deployment = await api(project + '/deployments',form);
+  if (deployment.environment !== 'production') throw Error('Expected a production deployment.');
+  console.log('Deployment ' + deployment.id + ' for ' + sha);
+  for (let i = 0; i < 40; i++) {
+    const {latest_stage: stage} = await api(project + '/deployments/' + deployment.id);
+    if (stage?.status === 'failure' || stage?.status === 'canceled') throw Error('Pages deployment failed.');
+    if (stage?.name === 'deploy' && stage.status === 'success') return verify(items, sha);
+    await wait(3000);
+  }
+  throw Error('Timed out waiting for Pages.');
+}
+publish().catch(error => { console.error(error.message); process.exitCode = 1; });

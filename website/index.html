@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f9fc">
+<meta name="description" content="Explore charge carriers in a silicon PN junction and an NMOS transistor with interactive 3D models.">
+<title>Semiconductor Physics</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#162a3c;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:#f6f9fc}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(26px,7vw,92px) 6vw;background:radial-gradient(ellipse at 10% 0%,#e8f2fa,transparent 62%),radial-gradient(ellipse at 95% 100%,#e1f2ef,transparent 58%)}
+main{width:min(100%,720px)}
+header{margin:0 0 clamp(30px,6vh,52px)}
+p,h1,h2{margin:0}
+header p{font-size:12px;font-weight:650;letter-spacing:.15em;text-transform:uppercase;color:#207b75}
+h1{font-size:clamp(36px,6.2vw,59px);line-height:1.05;letter-spacing:-.05em;font-weight:630;margin-top:14px;text-wrap:balance}
+nav{border-block:1px solid #bdced9}
+a{color:inherit;text-decoration:none;display:grid;grid-template-columns:auto 1fr auto;gap:clamp(14px,3.7vw,34px);align-items:center;padding:clamp(23px,4.5vh,36px) 6px;transition:color .15s}
+a+a{border-top:1px solid #cbd9e2}
+a:focus-visible{outline:3px solid #176abb;outline-offset:5px}
+a:hover,a:focus-visible{color:#0067b8}
+small{font:500 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.04em;color:#677e92}
+h2{font-size:clamp(23px,3.8vw,31px);font-weight:610;line-height:1.25;letter-spacing:-.032em}
+a p{color:#526778;margin-top:6px;font-size:clamp(14px,1.7vw,16px);text-wrap:pretty}
+i{font:normal 25px/1 Arial;color:#175d9c;transition:transform .18s}
+a:hover i{transform:translateX(4px)}
+.intro{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.intro a{display:inline-flex;gap:4px;font-size:14px;font-weight:570;padding:6px 0 6px 6px;color:#175d9c}
+.intro a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:380px){header p{font-size:10.5px;letter-spacing:.11em}.intro a{font-size:13px}}
+@media(prefers-reduced-motion:reduce){a,i{transition:none}}
+</style>
+<link rel="help" type="text/markdown" href="https://raw.githubusercontent.com/Acstc9/silicon-3d/main/README.md">
+</head>
+<body>
+<main>
+<header><div class="intro"><p>Interactive 3D models</p><a href="https://github.com/Acstc9/silicon-3d" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></div><h1>Semiconductor Physics</h1></header>
+<nav aria-label="Device models">
+<a href="./pn-junction/"><small aria-hidden="true">01</small><div><h2>PN Junction</h2><p>Watch the junction form and see how bias moves charge carriers.</p></div><i aria-hidden="true">→</i></a>
+<a href="./nmos/"><small aria-hidden="true">02</small><div><h2>NMOS</h2><p>Switch the transistor and probe electron drift and diffusion.</p></div><i aria-hidden="true">→</i></a>
+</nav>
+</main>
+</body>
+</html>

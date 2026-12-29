@@ -1,0 +1,142 @@
+#panel{padding-top:14px;padding-bottom:10px}
+#subtitle{font-weight:530;font-size:12.5px;line-height:16px;display:flex;align-items:center;gap:6px}
+#subtitle:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--phase,#91a1b3)}
+#panel.plan #subtitle:before{display:none}
+#panel.plan #subtitle{font-size:11.5px}
+#panel.plan #drive,#panel.plan #playback,#panel [hidden]{display:none!important}
+nav{margin:12px 0}
+#panel.plan #field-key,#panel:not(.plan) #plan-note{display:none}
+#plan-note,#reference{font-size:11.5px;color:var(--sub);line-height:1.5;margin-bottom:8px}
+#reference{display:flex;justify-content:space-between;align-items:center}
+#reference b{font-weight:550;color:#335364;font-variant-numeric:tabular-nums}
+#drive sub{font-size:.72em;line-height:1}
+#drive label span{font-weight:470;color:var(--sub);padding-left:2px;font-size:12px}
+#drive input{margin:0;height:21px}
+.meter{display:grid;grid-template-columns:38px minmax(0,1fr);gap:9px;align-items:center;margin-top:5px}
+.meter svg{width:38px;height:30px;margin-top:-6px;color:#4a8f88}
+.meter .arc{stroke:#dce8e9;stroke-width:6}
+.meter .ticks{stroke:#729394;stroke-width:1.4}
+.meter .needle{stroke-width:2.5;stroke:#156557}
+.meter circle{fill:#156557;stroke:white;stroke-width:.7}
+#panel.plan #bulk,#panel.plan #condition{display:none}
+#condition{margin:7px 0 0;font-size:11.5px;font-weight:500;color:var(--sub)}
+#panel:not(.plan) #subtitle{margin-top:2px;font-weight:570;color:#304759}
+#field-key{container-type:inline-size;border-block:1px solid var(--line);margin:7px 0 9px;padding:5px 0}
+.probe-row,.picker{display:flex;align-items:center}
+.probe-row{--tone:#195a9b;gap:2px;height:27px;margin:0 -6px;color:var(--tone)}
+.picker{position:relative;gap:2px;flex:1;min-width:0;border-radius:6px;padding:0 1px 0 4px;height:100%;font-size:12px;line-height:13px;font-weight:570}
+.picker:hover{background:#eaf1f8}
+.picker:focus-within{box-shadow:inset 0 0 0 1px #6695c8}
+.picker select{position:absolute;inset:0;appearance:none;opacity:0;width:100%;height:100%;font:inherit;cursor:pointer;z-index:1}
+.picked{min-width:0;text-wrap:balance;letter-spacing:-.15px}
+.picker .chevron{margin-left:auto;width:11px;height:11px;stroke-width:2}
+.probe-row .layer{justify-content:center;flex:none;margin:0;padding:0;width:21px;height:26px}
+.probe-row .layer svg{margin:0}
+.probe-row .layer i,.probe-row .layer span{display:none}
+@container (max-width:191.99px){.picker{font-size:11.5px}}
+@container (max-width:171px){.picker{font-size:11px}.probe-row{height:29px}}
+.probe-row:has(.layer[aria-pressed=false]) .picker{opacity:.58}
+/* The label follows the probe. Only its selector intercepts a pointer. */
+#force-key{
+  position:absolute;top:0;left:0;pointer-events:none;box-sizing:border-box;
+  width:208px;padding:2px 9px 4px;border:1px solid #bacadba3;border-radius:9px;
+  background:rgba(252,254,255,.95);color:var(--tone);line-height:1.2;
+  font-variant-numeric:tabular-nums;white-space:nowrap
+}
+#force-key[hidden]{display:none}
+.vector-title,.component{display:flex;align-items:center;justify-content:space-between}
+.vector-title{height:21px;gap:2px}
+#force-key .picker{pointer-events:auto;flex:none;height:22px;margin-left:-4px;gap:3px;font-size:12px;font-weight:625}
+#force-key .chevron{width:11px;height:11px}
+#force-key output{font-weight:575;font-size:11.5px;letter-spacing:-.16px;line-height:15px;color:var(--tone)}
+#force-key .component{height:16px;font-size:11.5px;color:#52667a}
+#force-key .component output{display:flex;align-items:center;justify-content:space-between;min-width:90px;font-weight:510}
+#force-key .component output:before{content:attr(data-direction);font:600 15px/1 Arial}
+#force-key #magnitude{font-weight:650}
+@media(max-height:610px),(max-width:850px){
+  #force-key{padding:2px 7px 4px;width:194px}
+  #force-key .picker,#force-key output,#force-key .component{font-size:11px}
+  #force-key .component{height:14px}
+}
+#sample{--accent:#236fba;margin-top:5px}
+#sample .row,#sample output{font-size:12px}
+#sample label{font-weight:510;color:var(--sub)}
+#sample input{height:21px;margin:0}
+#panel:has(.field[aria-pressed=false]) #field-key:has(.energy[aria-pressed=false]) #sample{display:none!important}
+#bulk{container-type:inline-size;border-bottom:1px solid var(--line);margin:0 0 9px;padding-bottom:9px}
+#bulk h2{margin:0 0 7px;font-size:13px;line-height:16px;font-weight:570;text-wrap:balance}
+#thermal{display:flex;width:100%;align-items:center;justify-content:center;gap:5px;
+  padding:6px 4px;min-height:32px;border-radius:8px;background:#edf4fa;color:#245578;
+  font-size:clamp(11px,6cqi,12px);font-weight:560;line-height:15px;letter-spacing:-.10px;text-wrap:balance}
+#thermal svg{width:17px;flex:none}
+@container (max-width:210px){#thermal:enabled svg{display:none}}
+@container (max-width:182px){#thermal{min-height:42px}}
+#thermal:hover:enabled{background:#dfeefa}
+#thermal:disabled{background:#ecf4ff;color:#265f94;cursor:default}
+#playback h2{font-size:12.5px;font-weight:570;margin:0 0 6px}
+#layers .transfer i,#layers .valence i{background:radial-gradient(circle at 32% 25%,#e4f9ff,#439eff 21%,#075ee7 55%,#0435b4 80%,#5dcfff);border-radius:50%}
+#layers .transfer i:after{content:"";width:6px;height:6px;border:solid white;border-width:1.5px 1.5px 0 0;display:block;transform:translate(2px,3px) rotate(45deg)}
+#playback .timing{display:flex;gap:7px}
+#playback .timing button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;font-size:12px;font-weight:580;border-radius:8px;height:29px}
+#cycle{background:#eef2f5;color:#546775}
+#cycle:hover{background:#e8eef3}
+#cycle svg{height:15px;width:15px;stroke-width:2}
+#cycle[aria-pressed=true]{color:white;background:#237363}
+#playback .tempo{margin-top:9px}
+#playback input{margin:1px 0 7px}
+#layers .layer{height:25px;font-size:12.5px}
+#layers .layer.metal{margin-top:5px}
+summary{padding-top:9px}
+@media(max-height:745px){
+  #panel{padding-top:11px;padding-bottom:8px}
+  #panel #layers .layer{height:23px}
+  .meter{margin-top:2px}#field-key{margin:6px 0 8px;padding:4px 0}
+  #playback .tempo{margin-top:6px}
+  #playback input{margin-bottom:4px}
+  nav{margin:7px 0}#condition{margin-top:4px}
+  #reference{margin-bottom:3px}
+  #bulk{padding-bottom:7px;margin-bottom:6px}
+  #bulk h2{font-size:12.5px;line-height:15px;margin-bottom:5px}
+  #sample{margin-top:3px}
+  #drive input,#sample input{height:19px}
+}
+@media(orientation:landscape) and (max-height:490px){
+  .meter{grid-template-columns:29px minmax(0,1fr)}.meter svg{width:29px}
+  #drive label span{display:none}
+}
+@media(max-width:760px) and (orientation:portrait){
+  #panel{padding:10px 15px 9px}
+  nav{margin:8px 0}
+  #playback:not([hidden]){gap:10px}
+  #playback h2{display:none}
+  #playback .timing{gap:5px}
+  #drive .row,#playback .tempo,#playback input,#sample .row{margin:0}
+  #drive{margin-top:8px}#reference{margin:0}
+  #panel #playback .timing button{flex:none;min-width:0;width:70px}
+  #field-key{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:center}
+  #field-key #sample{display:contents}
+  #curve-key{grid-column:1/-1}
+  #location{grid-area:2/1}
+  #depth-control{grid-area:2/2}
+  .probe-row{height:32px}
+  .picker{font-size:11.5px;gap:2px}
+  #panel #layers .layer{height:29px}
+  #layers .layer.metal{margin-top:0}
+  #layers .dopants small{font-size:10px;gap:3px}
+  #condition{display:inline-block;margin-right:7px}
+  #panel:not(.plan) #subtitle{display:inline-flex;font-size:11.5px}
+  #bulk{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}
+  #bulk h2{margin:0;font-size:12px}
+  #thermal{font-size:11.5px;min-height:42px}
+  #thermal svg{display:none}
+}
+@media(max-width:369px) and (orientation:portrait),(max-height:490px) and (orientation:landscape){
+  #field-key{column-gap:6px}
+  .picker{font-size:11px}
+  #panel:not(.plan) #subtitle{display:flex}
+}
+@media(max-width:510px) and (orientation:portrait){
+  #field-key{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
+  #field-key .probe-row{grid-column:1/-1;height:28px}
+  #sample .row,#sample output{font-size:10.5px}
+}

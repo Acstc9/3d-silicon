@@ -43,19 +43,6 @@ function mosView(d,mos){
     home:{az:.154,el:.086,lens:.37,zoom:1.032},
     controls({panel,rows,setSubtitle,redraw,setPlaying,reduced}){
       const get=id=>panel.querySelector('#'+id);
-      const guide=get('study');
-      if(guide&&location.protocol==='file:'){
-        let resume=false;
-        const read=panel.querySelector('a.guide');
-        read.setAttribute('aria-haspopup','dialog');
-        read.onclick=event=>{
-          event.preventDefault();
-          resume=!get('play').classList.contains('still');
-          if(resume)setPlaying(false);
-          guide.showModal();guide.scrollTop=0;
-        };
-        guide.onclose=()=>{if(resume)setPlaying(true);};
-      }
       const cycle=get('cycle'),layers=panel.querySelector('details');
       const reset=get('reset');
       reset.title='Reset view, layers and voltages';reset.setAttribute('aria-label',reset.title);
@@ -382,7 +369,7 @@ function mosView(d,mos){
       const drawSection=sectionDisplay(api,section,{scale,front,ceiling:d.metalTop,probe,warp:surfaceScale});
       const particles=carrierRenderer(api,mos,{extent:[halfX,-base,dieZ],radius,capacity:mos.capacity,size:.77,latticeFade:true,separateBonds:true});
       return {
-        advance(dt){mos.advance(playbackTime(dt));},
+        advance(dt){mos.advance(dt);},
         present(camera,state,view,active){
           updateUI(false);
           rear.opacity=.038+.65*(1-Math.max(0,Math.cos(state.az)*Math.cos(state.el)));

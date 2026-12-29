@@ -67,18 +67,15 @@ details[open] summary svg{transform:rotate(180deg)}
 }
 @media(max-width:369px) and (orientation:portrait){.row,output{font-size:12px}.layer{padding:0 3px;font-size:11px}#layers{column-gap:3px}.layer svg{width:14px}}
 @media(orientation:landscape) and (max-height:490px){#panel{width:192px;padding:12px 14px}h1{font-size:20px}#subtitle,#process{display:none}}
-.guide{display:inline-block;line-height:20px;margin-top:3px;font-size:12px;font-weight:550;color:var(--accent);text-decoration:none}
-.guide:hover,.guide:focus-visible{text-decoration:underline;text-underline-offset:3px}
 /*CONTROL_STYLE*/</style>
 <!--GUIDE-->
 </head>
 <body>
 <main id="stage" aria-label="3D model"></main>
 <aside id="panel" aria-label="Model controls">
-<header><div><div id="process" hidden></div><h1 id="title"></h1><div id="subtitle"></div></div>
+<header><div><div id="process" hidden></div><h1 id="title"></h1><!--DOCUMENTATION--><div id="subtitle"></div></div>
 <button id="reset" aria-label="Reset view and layers" title="Reset view and layers"><svg viewBox="0 0 24 24"><path d="M3.6 11a8.5 8.5 0 1 1 2.1 6.6M3.6 5v6h6"/></svg></button>
 </header>
-<!--DOCUMENTATION-->
 <nav aria-label="View"><button data-view="orbit">3D</button><button data-view="front">Front</button><button data-view="top">Top</button></nav>
 <div id="slicing">
 <div class="row"><label for="cut">Cut depth</label><output id="depth" for="cut"></output></div>
@@ -93,6 +90,7 @@ details[open] summary svg{transform:rotate(180deg)}
 </div>
 <details open><summary>Layers<svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></summary><div id="layers"></div></details>
 </aside>
+<!--WALKTHROUGH-->
 <p id="fail" hidden>Open this model in a browser with WebGL support.</p>
 <script>
 /*LIB*/

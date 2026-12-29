@@ -4,14 +4,35 @@
 
 **Why can a reverse-biased diode collect an electron?** The barrier opposes an electron trying to cross from N to P. An electron already on the P side approaches the same barrier from the other direction. If it reaches the depletion region, the electric field sweeps it into N.
 
-## Try it in the model
+<!-- walkthrough -->
+Start with **Formation** to see how the barrier forms. Use **Bias** to change it with the external voltage source. P is on the left and N is on the right.
 
-1. Select **Formation**. Drag the timeline from **Intrinsic silicon** to **Doping**. Phosphorus donates an electron and leaves a fixed positive ion. Boron accepts a bond electron and leaves a mobile hole. Both dopants stay at their lattice sites.
-2. Advance through **Diffusion**. Electrons spread from N to P and holes spread from P to N. As carriers leave the junction, the uncompensated dopants create an electric field pointing from N to P. Pause at **Equilibrium**. Carriers still move. Drift and diffusion balance for each species.
-3. Select **Bias** and set **Bias (P − N)** to **−0.30 V**. In **Origin**, change **All origins** to **P-side electron**. Follow a blue particle from the P side into the violet region. Switch to **N-side hole** for the opposite path. Under **Depletion pair**, the electron and hole start together and the field separates them.
-4. Set **+0.30 V**. The barrier falls and the violet band narrows. More majority carriers can diffuse across the junction. The contacts supply and remove carriers as the voltage source maintains the bias.
+## Watch the junction form
 
-Use **Pause** or the space bar to freeze a frame. Toggle **Crystal lattice**, **Bond electrons** and **Holes** to see how a missing electron changes position.
+1. Choose **Formation**. Drag the **Formation timeline** to the left. Moving the slider pauses the animation. At **Intrinsic silicon**, follow the bonds across the whole crystal.
+2. Advance to **Doping**. Look for gold B⁻ on the left and green P⁺ on the right. A phosphorus donor releases an electron. A boron acceptor takes a bond electron and leaves a hole. The charged dopants stay on their lattice sites.
+3. Move slowly through **Diffusion** and **Built-in field**. Electrons spread from N to P and holes from P to N. Watch the violet band widen as the exposed ions create a field pointing from N to P.
+4. Stop at **Equilibrium** and press **Play** if paused. Mobile charges still move. Drift and diffusion balance for each species. Use **Replay formation** to start again.
+
+## Find the source of reverse current
+
+1. Choose **Bias**. Set **Bias (P − N)** to **0.00 V** and read **Junction barrier**. It is about **0.62 V**. Set **−0.30 V**. The barrier rises to **0.92 V**, the violet region widens and the **Origin** menu appears.
+2. Choose **P-side electron** and let the animation play. Follow the next marked blue sphere on the left. Once it reaches the violet region, the field sweeps it to the right into N.
+3. Switch to **N-side hole**. Follow the marked red vacancy from the right toward P. Then select **Depletion pair** and look inside the violet region. The electron and hole start together and separate in opposite directions.
+4. Return to **All origins**. Watch several events. Each choice highlights a path that can contribute to reverse current.
+
+## Compare forward bias
+
+1. Move **Bias (P − N)** from **0.00 V** to **+0.30 V**. Look for a **0.32 V** barrier and a narrower violet band. The reverse-only menu disappears.
+2. Watch carriers cross the junction and follow the external leads to the contacts. The source maintains the bias while the contacts replace or remove charge. Return to **0.00 V** and compare the current ratio.
+
+## Follow a single bond
+
+1. Set **Speed** to **0.25×**. Under **Layers**, keep **Crystal lattice**, **Bond electrons** and **Holes** visible. Watch a neighboring electron fill a red vacancy. The vacancy moves the other way.
+2. Use **Pause** or the space bar to freeze the frame. A cyan pulse marks thermal generation. A gold pulse marks recombination. At **1×**, one second of playback advances the teaching clock by a quarter of a second.
+<!-- /walkthrough -->
+
+## Carrier symbols
 
 | Mark | What to follow |
 | --- | --- |

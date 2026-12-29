@@ -1,18 +1,41 @@
 # PMOS switching
 
+[Open the four-terminal model](https://silicon-3d.pages.dev/pmos/) · [Controls](../models/pmos-switch/controls.html)
+
+<!-- walkthrough -->
+The source stays at **1.80 V**. Raising **Gate VSG** lowers the actual gate voltage. Use **Front** for the silicon cross section and read the terminal values above it.
+
 ## Start with zero drain bias
 
-Select **Front** and set **Drain VSD** to 0 V. Move **Gate VSG** from 0 to 1.80 V. The source stays at 1.80 V, so the gate falls from 1.80 V to 0 V. The well loses electrons near the gate. Holes enter from both P⁺ regions and form a surface channel. Choose **Net hole velocity**. The mean velocity is zero while individual carriers still move.
+1. Choose **Front**. Set **Gate VSG**, **Drain VSD** and **Well VBS** to **0.00 V**. Set **X · Position** to **Gate center** and **Y · Depth** to **Surface**. Choose **Hole concentration**.
+2. Raise **Gate VSG** to **1.80 V**. Watch G fall to 0 V. Electrons retreat from the surface and holes enter from both P⁺ regions. **Surface condition** reaches **Strong inversion**.
+3. Choose **Net hole velocity** above the arrow. The mean velocity is zero while individual carriers still move. Raise **Drain VSD** to **0.10 V**. D now reads **1.70 V**. The net hole motion points right toward D.
+4. With playback running, return **Gate VSG** to zero. Watch holes leave the channel. **Cycle** repeats the gate sweep.
 
 ## Watch a hole move
 
-Use **Pause** or the space bar, then try **0.25×**. A red ring marks a vacancy. A neighboring valence electron travels along two bonds through their shared atom to fill it. The ring moves the other way. Toggle **Bond transfers**, **Bond electrons** and **Free electrons** separately. Blue spheres in the N-well are conduction electrons.
+1. Set **Gate VSG** to **1.80 V**, **Drain VSD** to **0.10 V**, **Well VBS** to **0.00 V** and **Speed** to **0.25×**. Press **Play** if paused.
+2. Open **Layers**. Leave **Holes** and **Bond transfers** visible. Look for a red vacancy near the gate. A neighboring valence electron moves through the shared silicon atom to fill it. The vacancy moves the other way.
+3. Use **Pause** to inspect the bond. Toggle **Bond electrons** and **Free electrons** separately to distinguish the occupied bonds from the mobile blue electrons in the well.
 
-## Turn the current on and off
+## Compare drift and diffusion
 
-Keep VSG at 1.80 V and raise **Drain VSD** to 0.10 V. The drain is now at 1.70 V. Holes travel on average from source to drain. Return VSG to zero while playback runs. Watch the remaining channel holes move back to the P⁺ regions. **Cycle** repeats the gate sweep.
+1. In **Front**, set **Gate VSG** to **1.80 V**, **Drain VSD** to **0.10 V** and **Well VBS** to **0.00 V**. Select **Hole concentration** and **Surface**. Move **X · Position** from **+590 nm** to **+610 nm** using the arrow keys for fine steps. The concentration falls to the right.
+2. At **+610 nm**, compare **Horizontal** in the arrow menu. **Hole drift velocity** points left at about 4,210 m/s. **Hole diffusion velocity** points right at about 4,345 m/s. **Net hole velocity** points right at about 135 m/s.
+3. Compare **Electric field** with **Force on hole** at that point. They point the same way. **Electrostatic potential** reads 1.80 V at the source contact. **Hole potential energy** uses that contact as its zero. A 0.1 V drop lowers the energy by 0.1 eV.
+4. Drag **Y · Depth** downward. The profile follows the chosen depth. **Surface condition** stays at the surface above the probe. Positive vertical arrows point up.
 
-**Well VBS** is the well voltage minus the source voltage. More positive VBS increases the magnitude of the threshold voltage. The N⁺ tap connects B to the N-well. The view ends inside this well.
+## Change the well bias
+
+1. Return to **Gate center** and **Surface**. Set **Gate VSG** to **0.60 V**, **Drain VSD** and **Well VBS** to **0.00 V**. Check for **Strong inversion**.
+2. Raise **Well VBS** to **+0.60 V**. Check for **Weak inversion** at the same gate setting. VBS is the well voltage minus the source voltage. More positive VBS increases the threshold magnitude.
+3. Choose **Top**. Find B, then return to **3D** to see how the N⁺ contact connects to the N-well.
+
+## Follow a thermal pair
+
+1. Choose **Front**. Under **Source of Bulk Leak Current**, press **Track a thermally generated pair**. The gate holds its voltage and the cyan pulse marks generation.
+2. Follow the red vacancy and blue electron. A hole can reach the channel or a P⁺ region while the electron moves through the well toward B. A gold pulse marks recombination. These selected events are separate from the steady transport calculation.
+<!-- /walkthrough -->
 
 ## Read the probe
 
@@ -21,14 +44,6 @@ Drag the ring in silicon or use **X · Position** and **Y · Depth**. Depth incr
 **Electrostatic potential** uses 1.80 V at the source contact. **Hole potential energy** uses that contact as its zero, so a 0.1 V drop lowers hole energy by 0.1 eV. **Hole concentration** is in cm⁻³. The D reference is the value beneath the drain contact.
 
 **Force on hole** points with the **Electric field**. **Hole drift velocity** follows that force. **Hole diffusion velocity** points down the local concentration gradient. Their sum gives the mean velocity. At the oxide boundary the two vertical components cancel.
-
-## Try the drain edge
-
-Set VSG to 1.80 V, VSD to 0.10 V and VBS to 0 V. At the surface, compare +590 and +610 nm. At +610 nm the concentration falls to the right. Horizontal drift points left at about 4,210 m/s. Diffusion points right at about 4,345 m/s. The net speed to the right is about 135 m/s.
-
-## Follow a thermal pair
-
-Choose **Track a thermally generated pair** to hold the gate voltage and follow a new pair from birth. A cyan pulse marks generation. A hole can reach the channel or a P⁺ region while the electron moves through the well to B. A gold pulse marks recombination. The animation shows selected events separately from the steady transport calculation.
 
 ## Model and units
 
@@ -46,6 +61,6 @@ Run **node --test tests/pmos-switch.cjs** for the bias and motion checks. Rebuil
 
 ## Source
 
-[Open the four-terminal model](https://silicon-3d.pages.dev/pmos/) · [Hole motion](../models/pmos-switch/motion.js) · [Section solver](../engine/mos-section.js) · [Transport](../engine/continuity.js) · [Probe](../engine/field-view.js) · [Tests](../tests/pmos-switch.cjs)
+[Hole motion](../models/pmos-switch/motion.js) · [Section solver](../engine/mos-section.js) · [Transport](../engine/continuity.js) · [Probe](../engine/field-view.js) · [Tests](../tests/pmos-switch.cjs)
 
 [PMOS bias convention, UC San Diego](https://web.eng.ucsd.edu/ece/groups/electromagnetics/Classes/ECE65Fall2010/FN-Notes/main/transistor-1.pdf#page=23) · [Drift and diffusion, University of Illinois](https://courses.physics.illinois.edu/phys525/sp2024/units/Semiconductors.pdf#page=10)

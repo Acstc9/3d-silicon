@@ -4,12 +4,40 @@
 
 **How can the electric force point left while electrons flow right?** The force controls the drift component. A local concentration gradient contributes diffusion. Near the drain the two components can point in opposite directions. The sign of their sum tells you which way the electron population moves on average.
 
+<!-- walkthrough -->
+Use **Front** to see the silicon cross section. Moving **Gate** takes manual control. **Cycle** restarts the gate sweep. The source stays at 0 V.
+
+## Form a channel before applying drain bias
+
+1. Set **Gate VGS**, **Drain VDS** and **Bulk VBS** to **0.00 V**. Set **X · Position** to **Gate center** and **Y · Depth** to **Surface**. Choose **Electron concentration** above the position sliders.
+2. Raise **Gate VGS** slowly to **1.80 V**. Watch the red holes retreat and blue electrons enter from both N⁺ regions. Look for **Strong inversion** under **Surface condition**.
+3. Choose **Net electron velocity** above the arrow. At zero drain bias the average velocity is zero, even with a populated channel. Raise **Drain VDS** to **0.10 V**. The horizontal net velocity now points right toward D.
+
 ## Reproduce the drain-edge peak
 
-1. Choose **Front**. Drag **Gate** to **1.80 V** to take manual control. Set **Drain** to **0.10 V** and **Bulk** to **0.00 V**. The source is the 0 V reference.
-2. Select **Electron concentration** and set **Y · Depth** to **Surface**. Move **X · Position** from **+590 nm** to **+610 nm**. The gate edge lies between these points, at +600 nm.
-3. At +610 nm, switch the menu above the arrow between the three velocity readings. Compare the **Horizontal** components. The arrow shows the full two-dimensional vector.
-4. Change **Drain** to **0.00 V**. Drift and diffusion balance even though the individual electrons still move.
+1. Choose **Front**, set **Gate VGS** to **1.80 V**, **Drain VDS** to **0.10 V** and **Bulk VBS** to **0.00 V**. Press **Pause**. The probe still responds.
+2. Set **Y · Depth** to **Surface**. Select **Electron concentration** and move **X · Position** from **+590 nm** to **+610 nm**. The gate edge lies at +600 nm. Use the arrow keys on the slider for fine steps. The local electron density falls to the right.
+3. Leave X at **+610 nm**. Use the menu above the arrow. Compare **Horizontal** for **Electron drift velocity** (left), **Electron diffusion velocity** (right) and **Net electron velocity** (right). Diffusion slightly exceeds drift here.
+4. Change **Drain VDS** to **0.00 V**. The two contributions cancel. Press **Play** to see that thermal motion continues.
+
+## Change the body bias
+
+1. In **Front**, set X to **Gate center**, Y to **Surface**, **Drain VDS** and **Bulk VBS** to **0.00 V** and **Gate VGS** to **0.60 V**. Check **Surface condition** for **Strong inversion**.
+2. Keep the gate fixed. Set **Bulk VBS** to **−0.60 V**. The label changes to **Weak inversion**. More gate voltage is now needed to restore the same electron density.
+
+## Read the profile and arrow together
+
+1. Set **Gate VGS** to **1.80 V**, **Drain VDS** to **0.10 V** and **Bulk VBS** to **0.00 V**. At the gate center, switch from **Electrostatic potential** to **Electron potential energy**. The sign reverses because an electron has negative charge.
+2. Use the arrow menu to compare **Electric field** and **Force on electron** at the same point. They point in opposite directions. The graph samples horizontally. The arrow also includes the vertical component.
+3. Move **Y · Depth** down from **Surface**. Watch the curve change. **Surface condition** still samples the surface directly above the probe.
+
+## Trace a thermal pair and locate the body tap
+
+1. Choose **Front**. Under **Source of Bulk Leak Current**, press **Track a thermally generated pair**. The gate holds its voltage. Follow the two marks from the cyan pulse to collection or recombination. A gold pulse marks recombination.
+2. Choose **Top** to find B beside the source. In **3D**, rotate the device to connect this P⁺ tap to the P-type body. Return to **Front** for the probe.
+<!-- /walkthrough -->
+
+## Horizontal velocity at the drain edge
 
 | Horizontal component at +610 nm, $V_{DS}=0.10$ V | Direction | Approximate speed |
 | --- | --- | ---: |
@@ -21,11 +49,7 @@ The [transport test](../tests/transport.cjs) computes the three readings before 
 
 This peak depends on the modeled gate edge, junction profile and carrier statistics. Moving the probe a few nanometers into silicon changes the curve. The location and height are predictions of this example.
 
-## Watch the channel form
-
-Keep **Front** selected. Set the drain to 0 V and move the probe to the gate center. Raise the gate from 0 V to 1.80 V. Holes retreat, leaving fixed ionized acceptors. Electrons supplied by both N⁺ contacts populate the surface. The inversion layer can form with zero steady net flow between the contacts. Now raise the drain voltage and compare the net velocity at the same position.
-
-Move **Bulk** toward −0.60 V. The body effect raises the gate voltage required to reach the same inversion condition. **Cycle** repeats the gate sweep. **Pause** freezes motion while leaving the bias and probe controls active.
+## Surface condition
 
 **Surface condition** samples the silicon surface at the probe's current X, even when the probe is deeper. Over the N⁺ extensions the label identifies source or drain. Elsewhere the model applies the following tests in order, using the local electron density $n$, hole density $p$ and body acceptor density $N_A$.
 

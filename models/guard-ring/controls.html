@@ -1,0 +1,56 @@
+<section class="settings" aria-label="Injection">
+  <div class="row">
+    <label for="drive">N⁺ injection</label><output id="bias" for="drive">0.50 µA</output>
+  </div>
+  <input type="range" min="0" max="0.60" step="0.01" value="0.50" id="drive" title="Electron current injected into P-type silicon">
+</section>
+<section class="compare" aria-labelledby="choices">
+  <h2 id="choices">Guard configuration</h2>
+  <div class="subrow" aria-hidden="true"><span>Structure</span><span title="Potential change beneath the gate at a fixed depth of 1.30 µm">ΔV<sub>body</sub><small id="probe-depth" hidden>1.30 µm</small></span><span title="Fraction reaching the sensitive transistor">At S/D</span></div>
+  <div role="group" aria-label="Choose guard configuration" id="modes">
+    <button type="button" data-mode="0" aria-label="No guard ring" aria-pressed="false" title="Only the distant P⁺ body tap is grounded"><span>None</span><b></b><b></b></button>
+    <button type="button" data-mode="1" aria-label="P plus ring" aria-pressed="false" title="Inner P⁺ ring at 0 V"><span>P⁺</span><b></b><b></b></button>
+    <button type="button" data-mode="2" aria-label="Double guard ring" aria-pressed="true" title="Inner P⁺ ring at 0 V and outer N-well at +1.80 V"><span>Double</span><b></b><b></b></button>
+    <button type="button" data-mode="3" aria-label="Triple well" aria-pressed="false" title="An isolated P-well enclosed by the N-well ring and a buried deep N-well"><span>Triple well</span><b></b><b></b></button>
+  </div>
+  <div class="row" id="pBias" hidden>
+    <span>P-well bias</span>
+    <div role="group" aria-label="P-well bias">
+      <button type="button" aria-pressed="true" value="0">0 V</button>
+      <button type="button" aria-pressed="false" value="-0.30">−0.30 V</button>
+    </div>
+  </div>
+</section>
+<section id="observe">
+  <div class="row">
+    <label for="focus">Observe</label>
+    <div class="cutrow"><span>Cutaway</span><button type="button" role="switch" aria-checked="true" aria-label="Cutaway" id="section"></button></div>
+  </div>
+  <select id="focus">
+    <option value="stream">Carrier stream</option>
+    <option value="collection">Electron collection</option>
+    <option value="below">Under the ring</option>
+    <option value="recombination">Recombination</option>
+    <option value="supply">Hole supply</option>
+    <option value="voltage">Substrate voltage drop</option>
+  </select>
+  <div id="clip" hidden>
+    <output id="phase" for="timeline"></output>
+    <input type="range" aria-label="Replay position" id="timeline" min="0" max="1000" step="1" value="0">
+    <div class="row"><button type="button" id="replay">↻ Replay</button><button type="button" id="meet" title="Pause as the electron fills the hole">Pause at contact</button></div>
+  </div>
+  <div id="field" hidden>
+    <div class="row"><span title="Electrostatic potential change from zero injection">Local ΔV</span><span class="flowKey">Hole current</span></div>
+    <div class="ramp"></div>
+    <div class="row" id="limits"><span>−9 mV</span><span>0 mV</span></div>
+    <div class="row"><label for="sampleDepth">Sample depth</label><output for="sampleDepth" id="depthValue"></output></div>
+    <input id="sampleDepth" type="range" min="0.9" max="5.5" step="0.1" value="1.3">
+  </div>
+</section>
+<section class="dest" aria-label="Electron destinations">
+  <h2>Electron destinations</h2>
+  <div id="split"><i></i><i></i><i></i></div>
+  <div class="item"><span>NMOS source / drain</span><output id="mos"></output></div>
+  <div class="item"><span id="wellTitle">N-well ring</span><output id="well"></output></div>
+  <div class="item"><span>Recombination</span><output id="bulk"></output></div>
+</section>

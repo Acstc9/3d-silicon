@@ -1,4 +1,8 @@
 'use strict';
+// One demonstration second for every four seconds of real time at 1×.
+// Only carrier playback uses this clock. Camera moves and inputs are live.
+const playbackTime=(seconds,rate=1)=>seconds*rate*.25;
+
 function createViewer(spec) {
   const T = THREE, el = id => document.getElementById(id);
   const stage=el('stage'), panel=el('panel'), cut=el('cut'), details=panel.querySelector('details');
@@ -355,15 +359,32 @@ function createViewer(spec) {
     };
     slider.oninput();
     window.addEventListener('keydown',e=>{
-      if(e.code!=='Space'||e.repeat||e.target.closest('button,summary,input,select')||(spec.fullPlan&&planMode))return;
+      if(e.code!=='Space'||e.repeat||e.target.closest('button,summary,input,select,dialog')||(spec.fullPlan&&planMode))return;
       e.preventDefault();play(!playing);
     });
     document.addEventListener('visibilitychange',()=>{
       lastTime=null;if(!document.hidden)redraw();
     });
   }
+  const study=el('study'),guide=el('guide');
+  if(study&&guide&&study.showModal){
+    let resume=false;
+    guide.setAttribute('aria-haspopup','dialog');
+    guide.onclick=event=>{
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      resume=playing;
+      if(resume)el('play').click();
+      study.showModal();
+      study.scrollTop=0;
+    };
+    study.onclose=()=>{
+      if(resume&&!playing)el('play').click();
+      resume=false;
+    };
+  }
   // Optional project controls adjust live parameters without rebuilding meshes.
-  const controls=spec.controls?.({panel,reduced,redraw,rows,setPlaying:on=>{if(playing!==on)el('play').click();},setSubtitle(text){
+  const controls=spec.controls?.({panel,reduced,redraw,rows,showSection:spot=>setView('front',false,spot),setPlaying:on=>{if(playing!==on)el('play').click();},setSubtitle(text){
     if(el('subtitle').textContent===text)return;
     el('subtitle').textContent=text;
     document.title=[spec.title,spec.technology,text].filter(Boolean).join(' · ');
@@ -402,7 +423,7 @@ function createViewer(spec) {
     }
     redraw();
   }
-  const home={az:.175,el:.51,zoom:1,dx:0,dy:0,lens:1,reveal:0,...spec.home};
+  const home={az:.175,el:.51,zoom:1,dx:0,dy:0,focusX:0,focusY:0,lens:1,reveal:0,...spec.home};
   let state={...home},motion=null,raf=0,view='orbit',size,needCut=false;
   function resize(){
     const w=stage.clientWidth,h=stage.clientHeight,rect=panel.getBoundingClientRect();
@@ -416,7 +437,7 @@ function createViewer(spec) {
     const reveal=spec.fullPlan?state.reveal:0;
     const visibleFront=front+(spec.depth/2-front)*reveal;
     const mid=(visibleFront-spec.depth/2)/2;
-    const centre=new T.Vector3(0,(spec.base+spec.top)/2,mid);
+    const centre=new T.Vector3(state.focusX,state.focusY+(spec.base+spec.top)/2,mid);
     // Fit the entire cut volume before applying user zoom. Use projected corners
     // to keep a full-depth sample clear of the controls even in a narrow window.
     const t=Math.tan(T.MathUtils.degToRad(14))*lens;
@@ -473,7 +494,7 @@ function createViewer(spec) {
     if(needCut){needCut=false;build();}
     const adjusting=controls?.update?.(now);
     const running=playing&&!document.hidden&&!(spec.fullPlan&&view==='top');
-    if(running&&lastTime!==null)dynamics.advance(clamp((now-lastTime)/1000,0,.075)*rate);
+    if(running&&lastTime!==null)dynamics.advance(playbackTime(clamp((now-lastTime)/1000,0,.075),rate));
     lastTime=running?now:null;
     frame();raf=0;
     if(motion||running||adjusting)redraw();
@@ -481,10 +502,11 @@ function createViewer(spec) {
   function updateButtons(){
     for(const b of panel.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
   }
-  function setView(next,reset=false){
+  function setView(next,reset=false,spot=null){
     view=next;updateButtons();
     const to={...home};
     if(next==='front')Object.assign(to,{az:0,el:0,lens:0,zoom:1.09},spec.front);
+    if(spot)Object.assign(to,{focusX:spot.x,focusY:spot.y-(spec.base+spec.top)/2,zoom:spot.zoom});
     if(next==='top')Object.assign(to,{az:0,el:Math.PI/2-.00001,lens:0,zoom:1.04,reveal:1},spec.topView);
     const endCut=reset||next==='front'||spec.fullPlan?spec.cut:next==='top'?0:Number(cut.value);
     state.az=to.az+Math.atan2(Math.sin(state.az-to.az),Math.cos(state.az-to.az));

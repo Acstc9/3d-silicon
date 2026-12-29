@@ -1,9 +1,0 @@
-#study{width:min(570px,92vw);max-height:80svh;padding:0;border:none;border-radius:15px;color:var(--ink);box-shadow:0 16px 62px #17385133;user-select:text}
-#study::backdrop{background:#15314e44;backdrop-filter:blur(3px)}
-#study form{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:18px 24px 14px;background:white;border-bottom:1px solid var(--line)}
-#study h2{font-size:21px;font-weight:640;letter-spacing:-.4px;margin:0}
-#study h3{font-size:15px;margin:20px 0 6px;color:#1b7262}
-#study p{font-size:14px;line-height:1.56;margin:6px 0 10px}
-#study section{padding:0 24px 14px}
-#study button{border-radius:7px;background:#e5f2ef;color:#19685b;font-size:13px;font-weight:600;padding:5px 10px}
-#panel .guide{padding:0}

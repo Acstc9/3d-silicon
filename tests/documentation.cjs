@@ -1,23 +1,63 @@
 'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
-const assert = require('node:assert/strict');
-const root = path.resolve(__dirname,'..');
-for (const file of ['README.md','docs/nmos.md','docs/pmos.md','docs/pn-junction.md']) {
-  const guide = path.join(root, file);
-  const markdown = fs.readFileSync(guide, 'utf8');
-  for (const [,target] of markdown.matchAll(/\]\(([^)]+)\)/g)) {
-    if (target.startsWith('https://')) continue;
-    const absolute = path.resolve(path.dirname(guide),target.split('#')[0]);
-    assert(absolute.startsWith(root+path.sep) && fs.existsSync(absolute),file+' → '+target);
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const assert=require('node:assert/strict');
+const {models,site,sections,published,files}=require('../website/catalog.cjs');
+const {guideIndex,webGuide,directory}=require('../website/library.cjs');
+const {guideMarkup}=require('../engine/guide.cjs');
+const root=path.resolve(__dirname,'..');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const included=(s,t)=>assert(s.includes(t),'Missing '+t);
+function checkLinks(file){
+  const markdown=read(file);
+  for(const [,target] of markdown.matchAll(/\]\(([^)]+)\)/g)){
+    if(target.startsWith('https://'))continue;
+    const absolute=path.resolve(root,path.dirname(file),target.split('#')[0]);
+    assert(absolute.startsWith(root+path.sep)&&fs.existsSync(absolute),file+' → '+target);
   }
-  if (file.startsWith('docs/')) {
-    const slug = path.basename(file,'.md');
-    const model = slug === 'pn-junction' ? slug : slug + '-switch';
-    const controls = fs.readFileSync(path.join(root,'models',model,'controls.html'),'utf8');
-    for (const [,label] of controls.matchAll(/<option [^>]*>([^<]+)<\/option>/g)) {
-      assert(markdown.includes(label), 'Missing control: ' + label);
-    }
-  }
+  return markdown;
 }
-console.log('Verified guide links and probe choices.');
+checkLinks('README.md');
+const template=read('website/index.html'),home=directory(template),index=guideIndex();
+assert.deepEqual(sections.map(s=>s.route),['devices','characterization','layout','gds']);
+assert(!published.includes('nmos'),'Static layout is offline');
+for(const section of sections){
+  const page=directory(template,section);
+  included(home,'href="./'+section.route+'/"');
+  included(page,'href="../"');
+  assert(!page.includes('{{'));
+  assert.equal((page.match(/class="entry model"/g)||[]).length,section.entries.length);
+  for(const [id] of section.entries)included(page,'href="../'+models[id].guide+'/"');
+}
+const panel=read('engine/page.html');
+assert.match(panel,/<h1 id="title"><\/h1><!--DOCUMENTATION--><div id="subtitle">/);
+const modelFolders=fs.readdirSync(path.join(root,'models'),{withFileTypes:true}).filter(d=>d.isDirectory());
+assert.deepEqual(modelFolders.map(d=>d.name).sort(),Object.keys(models).sort());
+for(const [id,model] of Object.entries(models)){
+  const slug=model.guide,file='docs/'+slug+'.md',md=checkLinks(file);
+  const {link,dialog,help}=guideMarkup(model,md);
+  included(link,'Documentation');included(link,file);included(help,file);
+  assert((dialog.match(/<li>/g)||[]).length>=3,id+' needs steps');
+  assert(!dialog.includes('**')&&!dialog.includes('<!--'));
+  if(published.includes(id)){
+    const address=site+slug+'/';
+    included(md,address);included(index,address);included(index,site+file);
+    included(files,file);included(files,slug+'/index.html');
+    assert(!/\]\((?!https:\/\/)/.test(webGuide(md)),'Relative URL in public guide '+id);
+  }
+  if(!fs.existsSync(path.join(root,'models',id,'controls.html')))continue;
+  const controls=read('models/'+id+'/controls.html');
+  for(const [,label] of controls.matchAll(/<option [^>]*>([^<]+)<\/option>/g))
+    included(dialog,label);
+}
+// Reproduce the body-bias exercise in both polarities.
+for(const polarity of ['n','p']){
+  const dir='models/'+polarity+'mos-switch/';
+  const modules=JSON.parse(read(dir+'modules.json')).map(n=>read('engine/'+n+'.js'));
+  const device=vm.compileFunction([read('engine/thermal.js'),...modules,read(dir+'motion.js'),
+    polarity==='p'?'return pmosTransport()':'return mosTransport(switchingDevice)'].join('\n;\n'))();
+  device.setBias(0,0);device.setManual(.60);
+  assert.equal(device.status(0),'Strong inversion');
+  device.setBias(0,polarity==='p'?.60:-.60);
+  assert.equal(device.status(0),'Weak inversion');
+}
+console.log('Verified the catalog, guide links, control names and MOS body-bias walkthroughs.');

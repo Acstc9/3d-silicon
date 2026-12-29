@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const read=name=>fs.readFileSync(path.join(__dirname,'../models/nmos-switch',name),'utf8');
 const {mosTransport,switchingDevice,nmos2v,addBodyTerminal,bodyTap,mosSection,siliconPoisson,surfaceScale,playbackTime,electronForce,probeVector,probeLabelPosition}=vm.compileFunction([
-  read('../../engine/thermal.js'),
+  read('../../engine/viewer.js'),read('../../engine/thermal.js'),
   ...JSON.parse(read('modules.json')).map(id=>read('../../engine/'+id+'.js')),
   read('motion.js'),'return ({mosTransport,switchingDevice,nmos2v,addBodyTerminal,bodyTap,mosSection,siliconPoisson,surfaceScale,playbackTime,electronForce,probeVector,probeLabelPosition})'
 ].join('\n;\n'))();
@@ -291,7 +291,7 @@ for(let j=0;j<=maxY;j++){
   close(surfaceScale.depth(surfaceScale.show(h)),h,2e-9);
   close(surfaceScale.toSlider(h),j,1e-7);
 }
-for(const rate of [.25,.5,.75,1,1.5,2])close(playbackTime(4*rate),rate,1e-9);
+for(const rate of [.25,.5,.75,1,1.5,2])close(playbackTime(4,rate),rate,1e-9);
 console.log('Verified local surface classification, off-grid force and profile at both gate edges, depth transformation, screening baseline and speed.');
 // One net electric force, in pN. Verify its direction against the
 // potential in physical coordinates, with depth increasing downwards.

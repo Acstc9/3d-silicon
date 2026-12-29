@@ -33,9 +33,6 @@ function addBodyTerminal(device,api,front,tapLabel='P⁺'){
   else mark('sd',tapLabel,'#fff',x,-.87,front+.012,.50,.29,'front');
 }
 
-// Time in motion.js is measured in demonstration seconds. Dragging the
-// voltage controls is always immediate, independent of playback speed.
-const playbackTime=seconds=>seconds*.25;
 // Expand the first few nm without displacing the junction, STI or substrate
 // boundaries. Model coordinates and all physics retain micrometre units.
 const surfaceScale=(()=>{

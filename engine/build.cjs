@@ -43,34 +43,16 @@ for (const [placeholder, js] of Object.entries(slots)) {
   if (/<\/script\b/i.test(js)) throw Error('Embedded script end tag in ' + placeholder);
   new Script(js, {filename: placeholder === '/*LIB*/' ? 'three.min.js' : 'app.js'});
 }
-const guides = {
-  'pn-junction': ['PN Junction', 'pn-junction'],
-  'pmos-switch': ['PMOS Switching', 'pmos'],
-  'nmos-switch': ['NMOS Switching', 'nmos'],
-  'nmos': ['NMOS Layout', 'nmos']
-};
-const [title, guide] = Object.hasOwn(guides, name) ? guides[name] : ['Semiconductor 3D', null];
-const repo = 'Acstc9/silicon-3d';
-const link = guide ? 'docs/' + guide + '.md' : null;
-// Keep the PMOS lesson readable when opening the file offline.
-function localGuide(file) {
-  const md = read(root,file).split('\n## Source\n')[0].trim();
-  const [title,...lines] = md.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').split(/\n\n+/);
-  const content = lines.map(line=>line.startsWith('## ') ?
-    '<h3>'+line.slice(3)+'</h3>' : '<p>'+line+'</p>').join('\n');
-  return '<dialog id="study" aria-labelledby="lesson-title"><form method="dialog">'+
-    '<h2 id="lesson-title">'+title.replace(/^# /,'')+'</h2><button autofocus>Close</button></form>'+
-    '<section>'+content+'</section></dialog>';
-}
-const local = name === 'pmos-switch';
-const help = link ? '<link rel="help" type="text/markdown" href="https://raw.githubusercontent.com/'+repo+'/main/'+link+'">' : '';
-const docs = link ? '<a class="guide" href="https://github.com/'+repo+'/blob/main/'+link+'" target="_blank" rel="noopener noreferrer">Documentation <span aria-hidden="true">↗</span></a>' : '';
+const models = require('./models.json');
+const model = Object.hasOwn(models,name) ? models[name] : null;
+const title = model?.title || 'Semiconductor 3D';
+const {help,link,dialog} = require('./guide.cjs').guideMarkup(model,model && read(root,'docs/'+model.guide+'.md'));
 const html = page
   .replace('<title>Semiconductor 3D</title>', '<title>' + title + ' · Silicon 3D</title>')
   .replace('<!--GUIDE-->', () => help)
-  .replace('<!--DOCUMENTATION-->', () => docs + (local ? localGuide(link) : ''))
-  .replace('/*CONTROL_STYLE*/', () => [motion ? read(__dirname,'carriers.css') : '',...(moduleNames.includes('mos-view')?[read(__dirname,'mos-controls.css')]:[]),optional('controls.css')].join('\n'))
+  .replace('<!--DOCUMENTATION-->', () => link)
+  .replace('<!--WALKTHROUGH-->', () => dialog)
+  .replace('/*CONTROL_STYLE*/', () => [read(__dirname,'guide.css'),motion ? read(__dirname,'carriers.css') : '',...(moduleNames.includes('mos-view')?[read(__dirname,'mos-controls.css')]:[]),optional('controls.css')].join('\n'))
   .replace('<!--CONTROLS-->', () => optional('controls.html'))
   .replace(/\/\*(?:LIB|APP)\*\//g, key => slots[key]);
 if (option === '--check') {

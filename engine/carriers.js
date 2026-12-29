@@ -19,7 +19,7 @@ function bondExchange(empty,filled,via,f){
 // Keep one set of meshes and materials for the lifetime of a specimen.
 // begin() paints occupied valence slots. The project adds its mobile charges
 // and contact exchanges, then end() flushes the instance buffers once.
-function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radius,capacity,size=1,latticeFade=false,separateBonds=false}){
+function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radius,capacity,size=1,latticeFade=false,separateBonds=false,waveLayer='lattice'}){
   let camera;
   const transform=new T.Matrix4(),up=new T.Vector3(0,1,0),q=new T.Quaternion();
   const diff=new T.Vector3(),center=new T.Vector3(),scale=new T.Vector3();
@@ -120,7 +120,7 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
     ink=mix(vec3(.76,.038,.07),vec3(1.,.245,.14),.5+.55*st.y);
     ink=mix(ink,vec3(1.,.84,.69),gleam*.87);
     alpha=heat*ring;`,5);
-  const wave=batch('lattice',new T.PlaneGeometry(2,2),64,`
+  const wave=batch(waveLayer,new T.PlaneGeometry(2,2),64,`
     float d=length(st);if(d>1.)discard;
     float ridge=exp(-pow(abs(d-.73)/(heat>0. ? .077 : .078),2.));
     float pulse=exp(-d*d*5.);
@@ -280,7 +280,7 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
       }
     }
   }
-  const hole=(p,f=1)=>billboard(vacant,p,radius/.74,f,camera);
+  const hole=(p,f=1,scale=1)=>billboard(vacant,p,scale*radius/.74,f,camera);
   const track=(p,isHole=false,amount=1)=>billboard(isHole?holeMark:electronMark,p,.274,amount,camera);
   function showHole(h,mark=false){
     const p=h.b.points[h.side??h.b.missing];

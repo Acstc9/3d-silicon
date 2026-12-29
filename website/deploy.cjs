@@ -1,19 +1,21 @@
 'use strict';
-// Cloudflare Pages Direct Upload. Send only the listed HTML files.
+// Cloudflare Pages Direct Upload. Send only the catalog and its public models and guides.
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { setTimeout: wait } = require('node:timers/promises');
 const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token, GITHUB_SHA: sha } = process.env;
 const project = '/accounts/' + account + '/pages/projects/silicon-3d';
-const files = ['index.html', 'pn-junction/index.html', 'nmos/index.html', 'pmos/index.html'];
-const site = 'https://silicon-3d.pages.dev/';
+const {files,site} = require('./catalog.cjs');
+const mime = {html:'text/html',md:'text/markdown',txt:'text/plain'};
 function assets() {
   return files.map(file => {
     const data = fs.readFileSync(path.join(__dirname, 'public', file));
     const value = data.toString('base64');
-    const key = createHash('sha256').update(value + 'html').digest('hex').slice(0,32);
-    return { file, data, upload: { key, base64: true, value, metadata: { contentType: 'text/html; charset=utf-8' } } };
+    const ext = path.extname(file).slice(1);
+    if (!Object.hasOwn(mime,ext)) throw Error('Unknown asset type '+file);
+    const key = createHash('sha256').update(value + ext).digest('hex').slice(0,32);
+    return { file, data, upload: { key, base64: true, value, metadata: { contentType: mime[ext]+'; charset=utf-8' } } };
   });
 }
 async function api(endpoint, body, key = token) {
@@ -38,12 +40,12 @@ async function api(endpoint, body, key = token) {
 async function verify(items, version) {
   for (let attempt = 0; attempt < 18; attempt++) {
     const matches = await Promise.all(items.map(async ({file, data}) => {
-      const url = site + file.slice(0,-'index.html'.length) + '?build=' + version;
+      const url = site + file.replace(/(^|\/)index\.html$/,'$1') + '?build=' + version;
       const res = await fetch(url,{redirect:'error', signal:AbortSignal.timeout(15000)});
       return res.ok && data.equals(Buffer.from(await res.arrayBuffer()));
     }));
     if (matches.every(Boolean)) {
-      console.log('All ' + items.length + ' live pages match this build.');
+      console.log('All ' + items.length + ' live files match this build.');
       return;
     }
     await wait(4000);

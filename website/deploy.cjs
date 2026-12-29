@@ -29,7 +29,9 @@ async function api(endpoint, body, key = token) {
   const json = await res.json().catch(() => ({}));
   if (!res.ok || !json.success) {
     const codes = (json.errors || []).map(e => e.code).join(',');
-    throw Error('Cloudflare ' + endpoint.split('/').pop() + ' returned ' + res.status + ' (' + codes + ')');
+    const error = Error('Cloudflare ' + endpoint.split('/').pop() + ' returned ' + res.status + ' (' + codes + ')');
+    error.status = res.status;
+    throw error;
   }
   return json.result;
 }
@@ -75,11 +77,16 @@ async function publish() {
   const deployment = await api(project + '/deployments',form);
   if (deployment.environment !== 'production') throw Error('Expected a production deployment.');
   console.log('Deployment ' + deployment.id + ' for ' + sha);
+  // Pages can return a deployment ID before the status endpoint can see it.
   for (let i = 0; i < 40; i++) {
-    const {latest_stage: stage} = await api(project + '/deployments/' + deployment.id);
+    await wait(3000);
+    const record = await api(project + '/deployments/' + deployment.id).catch(error => {
+      if (error.status === 404 && i < 10) return null;
+      throw error;
+    });
+    const stage = record?.latest_stage;
     if (stage?.status === 'failure' || stage?.status === 'canceled') throw Error('Pages deployment failed.');
     if (stage?.name === 'deploy' && stage.status === 'success') return verify(items, sha);
-    await wait(3000);
   }
   throw Error('Timed out waiting for Pages.');
 }

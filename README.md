@@ -1,19 +1,19 @@
 # Silicon 3D
 
-[Open the interactive models](https://silicon-3d.pages.dev/) · [PN junction](https://silicon-3d.pages.dev/pn-junction/) · [NMOS](https://silicon-3d.pages.dev/nmos/) · [PMOS](https://silicon-3d.pages.dev/pmos/) · [Guard Rings](https://silicon-3d.pages.dev/guard-ring/)
+[Open the interactive models](https://3d-silicon.linearili.com/) · [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [NMOS](https://3d-silicon.linearili.com/nmos/) · [PMOS](https://3d-silicon.linearili.com/pmos/) · [Guard Rings](https://3d-silicon.linearili.com/guard-ring/)
 
 Explore analog integrated circuit design with interactive 3D models. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
 
-Open [Basic Semiconductor Devices](https://silicon-3d.pages.dev/devices/) for junctions and transistors or [Layout Techniques](https://silicon-3d.pages.dev/layout/) for guard rings. The other sections are [Device Characterization](https://silicon-3d.pages.dev/characterization/), [Operational Amplifiers](https://silicon-3d.pages.dev/operational-amplifiers/), [Data Converters](https://silicon-3d.pages.dev/data-converters/), [GDS to 3D](https://silicon-3d.pages.dev/gds/), [RF Effects](https://silicon-3d.pages.dev/rf-effects/) and [Signal Chains](https://silicon-3d.pages.dev/signal-chains/). They have no published models yet.
+Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) for junctions and transistors or [Layout Techniques](https://3d-silicon.linearili.com/layout/) for guard rings. The other sections are [Device Characterization](https://3d-silicon.linearili.com/characterization/), [Operational Amplifiers](https://3d-silicon.linearili.com/operational-amplifiers/), [Data Converters](https://3d-silicon.linearili.com/data-converters/), [GDS to 3D](https://3d-silicon.linearili.com/gds/), [RF Effects](https://3d-silicon.linearili.com/rf-effects/) and [Signal Chains](https://3d-silicon.linearili.com/signal-chains/). They have no published models yet.
 
 | Start with a question | Model and guide | Source |
 | --- | --- | --- |
-| If a reverse-biased junction blocks majority carriers, where does its current come from? | [PN junction](https://silicon-3d.pages.dev/pn-junction/) · [Formation, bias and carrier collection](docs/pn-junction.md) | [Junction physics](models/pn-junction/motion.js) |
-| Near the drain, how can electrons move right while the electric force points left? | [NMOS](https://silicon-3d.pages.dev/nmos/) · [Gate control, drift and diffusion](docs/nmos.md) | [Device model](models/nmos-switch/motion.js) · [Transport test](tests/transport.cjs) |
-| How does lowering the gate voltage form a channel of holes? | [PMOS](https://silicon-3d.pages.dev/pmos/) · [Hole transport and well bias](docs/pmos.md) | [Device model](models/pmos-switch/motion.js) · [Switching test](tests/pmos-switch.cjs) |
-| Can a carrier pass underneath a double guard ring? | [Guard Rings](https://silicon-3d.pages.dev/guard-ring/) · [Compare a double ring with a triple well](docs/guard-ring.md) | [Cross section and transport](models/guard-ring/motion.js) · [Path and voltage tests](tests/guard-ring.cjs) |
+| If a reverse-biased junction blocks majority carriers, where does its current come from? | [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [Formation, bias and carrier collection](docs/pn-junction.md) | [Junction physics](models/pn-junction/motion.js) |
+| Near the drain, how can electrons move right while the electric force points left? | [NMOS](https://3d-silicon.linearili.com/nmos/) · [Gate control, drift and diffusion](docs/nmos.md) | [Device model](models/nmos-switch/motion.js) · [Transport test](tests/transport.cjs) |
+| How does lowering the gate voltage form a channel of holes? | [PMOS](https://3d-silicon.linearili.com/pmos/) · [Hole transport and well bias](docs/pmos.md) | [Device model](models/pmos-switch/motion.js) · [Switching test](tests/pmos-switch.cjs) |
+| Can a carrier pass underneath a double guard ring? | [Guard Rings](https://3d-silicon.linearili.com/guard-ring/) · [Compare a double ring with a triple well](docs/guard-ring.md) | [Cross section and transport](models/guard-ring/motion.js) · [Path and voltage tests](tests/guard-ring.cjs) |
 
-Choose **Documentation** below the model title for a walkthrough. Closing the guide restores the previous playback state. The [guide index](https://silicon-3d.pages.dev/llms.txt) pairs each public model with its plain Markdown guide. A reader or AI assistant can follow the numbered steps directly. For example, open Guard Rings, set **N⁺ injection** to **0.50 µA** and compare **Double** with **Triple well** using **Under the ring** and **Pause below ring**.
+Choose **Documentation** below the model title for a walkthrough. Closing the guide restores the previous playback state. The [guide index](https://3d-silicon.linearili.com/llms.txt) pairs each public model with its plain Markdown guide. A reader or AI assistant can follow the numbered steps directly. For example, open Guard Rings, set **N⁺ injection** to **0.50 µA** and compare **Double** with **Triple well** using **Under the ring** and **Pause below ring**.
 
 Each guide includes an experiment, expected observations, the equations behind the readouts and links to the implementation. For a text reader or an AI assistant, use the [plain PN guide](https://raw.githubusercontent.com/Acstc9/silicon-3d/main/docs/pn-junction.md), [plain NMOS guide](https://raw.githubusercontent.com/Acstc9/silicon-3d/main/docs/nmos.md), [plain PMOS guide](https://raw.githubusercontent.com/Acstc9/silicon-3d/main/docs/pmos.md) or [plain Guard Rings guide](https://raw.githubusercontent.com/Acstc9/silicon-3d/main/docs/guard-ring.md). A useful question is “At the NMOS surface, compare the horizontal drift and diffusion velocities at +610 nm. Which one determines the sign of the net velocity here?”
 
@@ -31,10 +31,10 @@ Open any file in `Exports/` directly. Each file includes its own walkthrough. Th
 
 | Browser route | Standalone file | Model |
 | --- | --- | --- |
-| [`/pn-junction/`](https://silicon-3d.pages.dev/pn-junction/) | `Exports/pn-junction.html` | [Junction formation and bias](models/pn-junction/) |
-| [`/nmos/`](https://silicon-3d.pages.dev/nmos/) | `Exports/nmos-switch.html` | [Four-terminal NMOS](models/nmos-switch/) |
-| [`/pmos/`](https://silicon-3d.pages.dev/pmos/) | `Exports/pmos-switch.html` | [PMOS switching](models/pmos-switch/) · [Hole transport guide](docs/pmos.md) |
-| [`/guard-ring/`](https://silicon-3d.pages.dev/guard-ring/) | `Exports/guard-ring.html` | [Guard rings and triple wells](models/guard-ring/) |
+| [`/pn-junction/`](https://3d-silicon.linearili.com/pn-junction/) | `Exports/pn-junction.html` | [Junction formation and bias](models/pn-junction/) |
+| [`/nmos/`](https://3d-silicon.linearili.com/nmos/) | `Exports/nmos-switch.html` | [Four-terminal NMOS](models/nmos-switch/) |
+| [`/pmos/`](https://3d-silicon.linearili.com/pmos/) | `Exports/pmos-switch.html` | [PMOS switching](models/pmos-switch/) · [Hole transport guide](docs/pmos.md) |
+| [`/guard-ring/`](https://3d-silicon.linearili.com/guard-ring/) | `Exports/guard-ring.html` | [Guard rings and triple wells](models/guard-ring/) |
 | Offline layout reference | `Exports/nmos.html` | [Static NMOS geometry](models/nmos/) · [Layout guide](docs/nmos-layout.md) |
 
 ## Change a model

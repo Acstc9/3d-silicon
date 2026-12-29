@@ -1,6 +1,6 @@
 # NMOS switching
 
-[Open the four-terminal model](https://silicon-3d.pages.dev/nmos/) · [Device physics](../models/nmos-switch/motion.js) · [Controls](../models/nmos-switch/controls.html) · [Transport test](../tests/transport.cjs)
+[Open the four-terminal model](https://3d-silicon.linearili.com/nmos/) · [Device physics](../models/nmos-switch/motion.js) · [Controls](../models/nmos-switch/controls.html) · [Transport test](../tests/transport.cjs)
 
 **How can the electric force point left while electrons flow right?** The force controls the drift component. A local concentration gradient contributes diffusion. Near the drain the two components can point in opposite directions. The sign of their sum tells you which way the electron population moves on average.
 

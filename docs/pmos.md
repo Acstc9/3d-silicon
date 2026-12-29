@@ -1,6 +1,6 @@
 # PMOS switching
 
-[Open the four-terminal model](https://silicon-3d.pages.dev/pmos/) · [Controls](../models/pmos-switch/controls.html)
+[Open the four-terminal model](https://3d-silicon.linearili.com/pmos/) · [Controls](../models/pmos-switch/controls.html)
 
 <!-- walkthrough -->
 The source stays at **1.80 V**. Raising **Gate VSG** lowers the actual gate voltage. Use **Front** for the silicon cross section and read the terminal values above it.

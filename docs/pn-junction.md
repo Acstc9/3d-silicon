@@ -1,6 +1,6 @@
 # PN junction
 
-[Open the model](https://silicon-3d.pages.dev/pn-junction/) · [Junction physics](../models/pn-junction/motion.js) · [Scene and controls](../models/pn-junction/scene.js) · [Tests](../tests/pn-junction.cjs)
+[Open the model](https://3d-silicon.linearili.com/pn-junction/) · [Junction physics](../models/pn-junction/motion.js) · [Scene and controls](../models/pn-junction/scene.js) · [Tests](../tests/pn-junction.cjs)
 
 **Why can a reverse-biased diode collect an electron?** The barrier opposes an electron trying to cross from N to P. An electron already on the P side approaches the same barrier from the other direction. If it reaches the depletion region, the electric field sweeps it into N.
 

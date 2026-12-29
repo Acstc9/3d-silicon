@@ -1,6 +1,6 @@
 'use strict';
 const models = require('../engine/models.json');
-const site = 'https://silicon-3d.pages.dev/';
+const site = 'https://3d-silicon.linearili.com/';
 const project = 'https://github.com/Acstc9/silicon-3d';
 
 // Only models listed in a section get a public route. The static layout

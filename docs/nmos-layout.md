@@ -25,7 +25,7 @@ Open **Exports/nmos.html** for the one-finger NMOS layout. The gate crosses a si
 
 ## Geometry
 
-This is the static TSMC 180 nm layout reference. The plan uses the measured nmos2v contact centers, gate and active outlines and three Metal 1 runs. The viewer enlarges the gate oxide for visibility. The junction profile and spacers illustrate a cross section. The [switching model](https://silicon-3d.pages.dev/nmos/) adds a body tap and voltage controls.
+This is the static TSMC 180 nm layout reference. The plan uses the measured nmos2v contact centers, gate and active outlines and three Metal 1 runs. The viewer enlarges the gate oxide for visibility. The junction profile and spacers illustrate a cross section. The [switching model](https://3d-silicon.linearili.com/nmos/) adds a body tap and voltage controls.
 
 ## Verify the implementation
 

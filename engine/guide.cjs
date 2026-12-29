@@ -24,8 +24,8 @@ function guideMarkup(model,md) {
   if (!model) return {help:'',link:'',dialog:''};
   const {title,guide} = model;
   const file = 'docs/'+guide+'.md';
-  const github = 'https://github.com/Acstc9/silicon-3d/blob/main/'+file;
-  const plain = 'https://raw.githubusercontent.com/Acstc9/silicon-3d/main/'+file;
+  const github = 'https://github.com/Acstc9/3d-silicon/blob/main/'+file;
+  const plain = 'https://raw.githubusercontent.com/Acstc9/3d-silicon/main/'+file;
   const help = '<link rel="help" type="text/markdown" href="'+plain+'">';
   const link = '<a class="guide" id="guide" href="'+github+'" target="_blank" rel="noopener noreferrer">Documentation <span aria-hidden="true">↗</span></a>';
   const dialog = '<dialog id="study" aria-labelledby="lesson-title">'+

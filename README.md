@@ -15,15 +15,15 @@ Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) fo
 
 Choose **Documentation** below the model title for a walkthrough. Closing the guide restores the previous playback state. The [guide index](https://3d-silicon.linearili.com/llms.txt) pairs each public model with its plain Markdown guide. A reader or AI assistant can follow the numbered steps directly. For example, open Guard Rings, set **N⁺ injection** to **0.50 µA** and compare **Double** with **Triple well** using **Under the ring** and **Pause below ring**.
 
-Each guide includes an experiment, expected observations, the equations behind the readouts and links to the implementation. For a text reader or an AI assistant, use the [plain PN guide](https://raw.githubusercontent.com/Acstc9/silicon-3d/main/docs/pn-junction.md), [plain NMOS guide](https://raw.githubusercontent.com/Acstc9/silicon-3d/main/docs/nmos.md), [plain PMOS guide](https://raw.githubusercontent.com/Acstc9/silicon-3d/main/docs/pmos.md) or [plain Guard Rings guide](https://raw.githubusercontent.com/Acstc9/silicon-3d/main/docs/guard-ring.md). A useful question is “At the NMOS surface, compare the horizontal drift and diffusion velocities at +610 nm. Which one determines the sign of the net velocity here?”
+Each guide includes an experiment, expected observations, the equations behind the readouts and links to the implementation. For a text reader or an AI assistant, use the [plain PN guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/pn-junction.md), [plain NMOS guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/nmos.md), [plain PMOS guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/pmos.md) or [plain Guard Rings guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/guard-ring.md). A useful question is “At the NMOS surface, compare the horizontal drift and diffusion velocities at +610 nm. Which one determines the sign of the net velocity here?”
 
 ## Run offline
 
 Use Node.js 24 and a WebGL browser. The repository includes Three.js r160. No package installation or local server is required.
 
 ```sh
-git clone https://github.com/Acstc9/silicon-3d.git
-cd silicon-3d
+git clone https://github.com/Acstc9/3d-silicon.git
+cd 3d-silicon
 node website/build.cjs
 ```
 

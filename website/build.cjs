@@ -47,7 +47,7 @@ for (const id of published) {
   }
   if (!html.includes('href="'+project+'/blob/main/'+file+'"') || !html.includes('id="study"'))
     throw Error('Missing guide in '+id);
-  const online = html.replaceAll('https://raw.githubusercontent.com/Acstc9/silicon-3d/main/'+file,site+file);
+  const online = html.replaceAll('https://raw.githubusercontent.com/Acstc9/3d-silicon/main/'+file,site+file);
   if (!online.includes('rel="help" type="text/markdown" href="'+site+file+'"')) throw Error('Missing Markdown in '+id);
   copy(guide+'/index.html',online);
   copy(file,webGuide(read(file)));

@@ -56,7 +56,7 @@ async function publish() {
   const items = assets();
   if (process.argv[2] === '--verify') return verify(items,sha || Date.now());
   if (!account || !token || !/^[0-9a-f]{40}$/.test(sha) ||
-      process.env.GITHUB_REPOSITORY !== 'Acstc9/silicon-3d' || process.env.GITHUB_REF !== 'refs/heads/main') {
+      process.env.GITHUB_REPOSITORY !== 'Acstc9/3d-silicon' || process.env.GITHUB_REF !== 'refs/heads/main') {
     throw Error('Only the production workflow on main can publish.');
   }
   const target = await api(project);

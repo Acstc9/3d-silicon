@@ -11,7 +11,8 @@ const sections = [
     entries:[
       ['pn-junction','Watch the junction form and follow carriers under forward and reverse bias.'],
       ['nmos-switch','Form an electron channel and compare drift with diffusion near the drain.'],
-      ['pmos-switch','Lower the gate voltage and follow holes through the channel.']
+      ['pmos-switch','Lower the gate voltage and follow holes through the channel.'],
+      ['npn','Follow an electron through the base and see how bias changes the collector current.']
     ]},
   {route:'characterization', title:'Device Characterization',
     summary:'Relate device measurements to operating conditions.', entries:[]},

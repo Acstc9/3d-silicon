@@ -7,3 +7,6 @@
 node_modules/
 *.tmp
 *.log
+
+# Local measurements, never part of the published library
+/models/*/local/

@@ -3,5 +3,6 @@
   "nmos-switch": {"title":"NMOS","guide":"nmos"},
   "pmos-switch": {"title":"PMOS","guide":"pmos"},
   "guard-ring": {"title":"Guard Rings","guide":"guard-ring"},
+  "npn": {"title":"NPN","guide":"npn","deviceData":true},
   "nmos": {"title":"NMOS Layout","guide":"nmos-layout"}
 }

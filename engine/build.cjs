@@ -17,6 +17,8 @@ const vendor = path.join(__dirname, 'vendor', 'three-r160');
 const target = path.join(root, 'Exports', name + '.html');
 const read = (base, file) => fs.readFileSync(path.join(base, file), 'utf8');
 
+const models = require('./models.json');
+const model = Object.hasOwn(models,name) ? models[name] : null;
 const shared = fs.existsSync(path.join(source, 'scene.js'));
 // Animated projects share the particle integrator. Static exports stay offline
 // and do not load the animation code.
@@ -27,8 +29,11 @@ const modules = moduleNames.map(name=>{
   if(!/^[a-z0-9-]+$/.test(name))throw Error('Invalid module: '+name);
   return read(__dirname,name+'.js');
 });
+// Only an explicitly selected public table may be included in a published page.
+const table = model?.local ? 'local/device.json' : model?.deviceData ? 'device.json' : null;
+const data = table ? ['const deviceData='+JSON.stringify(JSON.parse(read(source,table)))] : [];
 const app = shared ? [read(__dirname, 'viewer.js'),
-                      ...(motion ? [read(__dirname, 'thermal.js')] : []), ...modules,
+                      ...(motion ? [read(__dirname, 'thermal.js')] : []), ...modules, ...data,
                       ...(motion ? [read(source,'motion.js')] : []),
                       read(source, 'scene.js')].join('\n;\n')
                    : read(source, 'app.js');
@@ -43,8 +48,6 @@ for (const [placeholder, js] of Object.entries(slots)) {
   if (/<\/script\b/i.test(js)) throw Error('Embedded script end tag in ' + placeholder);
   new Script(js, {filename: placeholder === '/*LIB*/' ? 'three.min.js' : 'app.js'});
 }
-const models = require('./models.json');
-const model = Object.hasOwn(models,name) ? models[name] : null;
 const title = model?.title || 'Semiconductor 3D';
 const {help,link,dialog} = require('./guide.cjs').guideMarkup(model,model && read(root,'docs/'+model.guide+'.md'));
 const html = page

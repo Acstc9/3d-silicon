@@ -24,6 +24,17 @@ function guideMarkup(model,md) {
   if (!model) return {help:'',link:'',dialog:''};
   const {title,guide} = model;
   const file = 'docs/'+guide+'.md';
+  if (model.local) {
+    const data='data:text/markdown;charset=utf-8;base64,'+Buffer.from(md,'utf8').toString('base64');
+    const download='href="'+data+'" download="'+guide+'.md"';
+    return {
+      help:'<link rel="help" title="'+file+'" type="text/markdown" href="'+data+'">',
+      link:'<a class="guide" id="guide" title="'+file+'" href="#study">Documentation <span aria-hidden="true">↗</span></a>',
+      dialog:'<dialog id="study" aria-labelledby="lesson-title">'+
+        '<form method="dialog"><h2 id="lesson-title">'+title+'</h2><button autofocus>Close</button></form>'+
+        '<section>'+walkthrough(md)+'</section><footer><a '+download+'>Download full guide ↓</a></footer></dialog>'
+    };
+  }
   const github = 'https://github.com/Acstc9/3d-silicon/blob/main/'+file;
   const plain = 'https://raw.githubusercontent.com/Acstc9/3d-silicon/main/'+file;
   const help = '<link rel="help" type="text/markdown" href="'+plain+'">';

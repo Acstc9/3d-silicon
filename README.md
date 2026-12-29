@@ -1,6 +1,6 @@
 # Silicon 3D
 
-[Open the interactive models](https://3d-silicon.linearili.com/) · [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [NMOS](https://3d-silicon.linearili.com/nmos/) · [PMOS](https://3d-silicon.linearili.com/pmos/) · [Guard Rings](https://3d-silicon.linearili.com/guard-ring/)
+[Open the interactive models](https://3d-silicon.linearili.com/) · [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [NMOS](https://3d-silicon.linearili.com/nmos/) · [PMOS](https://3d-silicon.linearili.com/pmos/) · [NPN](https://3d-silicon.linearili.com/npn/) · [Guard Rings](https://3d-silicon.linearili.com/guard-ring/)
 
 Explore analog integrated circuit design with interactive 3D models. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
 
@@ -11,11 +11,12 @@ Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) fo
 | If a reverse-biased junction blocks majority carriers, where does its current come from? | [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [Formation, bias and carrier collection](docs/pn-junction.md) | [Junction physics](models/pn-junction/motion.js) |
 | Near the drain, how can electrons move right while the electric force points left? | [NMOS](https://3d-silicon.linearili.com/nmos/) · [Gate control, drift and diffusion](docs/nmos.md) | [Device model](models/nmos-switch/motion.js) · [Transport test](tests/transport.cjs) |
 | How does lowering the gate voltage form a channel of holes? | [PMOS](https://3d-silicon.linearili.com/pmos/) · [Hole transport and well bias](docs/pmos.md) | [Device model](models/pmos-switch/motion.js) · [Switching test](tests/pmos-switch.cjs) |
+| How do electrons reach the collector through a thin base? | [NPN](https://3d-silicon.linearili.com/npn/) · [Injection, diffusion and collection](docs/npn.md) | [Device model](models/npn/motion.js) · [Geometry and current tests](tests/npn.cjs) |
 | Can a carrier pass underneath a double guard ring? | [Guard Rings](https://3d-silicon.linearili.com/guard-ring/) · [Compare a double ring with a triple well](docs/guard-ring.md) | [Cross section and transport](models/guard-ring/motion.js) · [Path and voltage tests](tests/guard-ring.cjs) |
 
 Choose **Documentation** below the model title for a walkthrough. Closing the guide restores the previous playback state. The [guide index](https://3d-silicon.linearili.com/llms.txt) pairs each public model with its plain Markdown guide. A reader or AI assistant can follow the numbered steps directly. For example, open Guard Rings, set **N⁺ injection** to **0.50 µA** and compare **Double** with **Triple well** using **Under the ring** and **Pause below ring**.
 
-Each guide includes an experiment, expected observations, the equations behind the readouts and links to the implementation. For a text reader or an AI assistant, use the [plain PN guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/pn-junction.md), [plain NMOS guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/nmos.md), [plain PMOS guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/pmos.md) or [plain Guard Rings guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/guard-ring.md). A useful question is “At the NMOS surface, compare the horizontal drift and diffusion velocities at +610 nm. Which one determines the sign of the net velocity here?”
+Each guide includes an experiment, expected observations, the equations behind the readouts and links to the implementation. For a text reader or an AI assistant, use the [plain PN guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/pn-junction.md), [plain NMOS guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/nmos.md), [plain PMOS guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/pmos.md), [plain NPN guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/npn.md) or [plain Guard Rings guide](https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/guard-ring.md). A useful question is “At the NMOS surface, compare the horizontal drift and diffusion velocities at +610 nm. Which one determines the sign of the net velocity here?”
 
 ## Run offline
 
@@ -34,6 +35,7 @@ Open any file in `Exports/` directly. Each file includes its own walkthrough. Th
 | [`/pn-junction/`](https://3d-silicon.linearili.com/pn-junction/) | `Exports/pn-junction.html` | [Junction formation and bias](models/pn-junction/) |
 | [`/nmos/`](https://3d-silicon.linearili.com/nmos/) | `Exports/nmos-switch.html` | [Four-terminal NMOS](models/nmos-switch/) |
 | [`/pmos/`](https://3d-silicon.linearili.com/pmos/) | `Exports/pmos-switch.html` | [PMOS switching](models/pmos-switch/) · [Hole transport guide](docs/pmos.md) |
+| [`/npn/`](https://3d-silicon.linearili.com/npn/) | `Exports/npn.html` | [Vertical NPN](models/npn/) · [Bias and carrier transport](docs/npn.md) |
 | [`/guard-ring/`](https://3d-silicon.linearili.com/guard-ring/) | `Exports/guard-ring.html` | [Guard rings and triple wells](models/guard-ring/) |
 | Offline layout reference | `Exports/nmos.html` | [Static NMOS geometry](models/nmos/) · [Layout guide](docs/nmos-layout.md) |
 

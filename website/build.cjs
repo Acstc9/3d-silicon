@@ -22,6 +22,10 @@ function copy(relative, text) {
   console.log('Verified website/' + relative);
 }
 for (const id of Object.keys(models)) {
+  if (models[id].local) {
+    if (published.includes(id)) throw Error('Local measurements cannot be published: '+id);
+    continue;
+  }
   const args = [path.join(root,'engine','build.cjs'), id];
   if (check) args.push('--check');
   execFileSync(process.execPath,args,{stdio:'inherit'});

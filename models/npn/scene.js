@@ -119,13 +119,13 @@ function npnSolid(api,front,layout,plan){
     add('metal',new T.Mesh(geom,mat),0,lo+bevel,0).rotation.x=-Math.PI/2;
   }
   for(const [x1,x2,z1,z2] of layout.metal){
-    if(front<=0||x1===-2.5){
+    if(front<Math.max(Math.abs(x1),Math.abs(x2),z2)||x1===-2.5){
       pad('metal',m.liner,x1,x2,.75,.786,z1,z2,.012);
       pad('metal',m.metal,x1,x2,.786,1.28,z1,z2,.028);
     }
     footprint('metal',x1,x2,z1,z2,1.43);
   }
-  if(front>0)for(const [a,b] of [[3.5,4.5],[6.5,8.5]]){
+  for(const [a,b] of [[3.5,4.5],[6.5,8.5]])if(front>=b){
     conductor(a,b,m.liner,.75,.786,.006);
     conductor(a,b,m.metal,.786,1.28,.014);
   }
@@ -273,7 +273,8 @@ function npnLabels(){
   };
   return {
     hide(){tags.hidden=true;},
-    present(camera,state,view,groups,whole,bias,plot){
+    present(camera,state,view,groups,plane,bias,plot){
+      const whole=plane>=10;
       camera.updateMatrixWorld();tags.hidden=false;
       const front=Math.cos(state.az)*Math.cos(state.el)>.42;
       const size=Math.abs(point(0,0,0,camera)[1]-point(0,-1,0,camera)[1]);
@@ -282,10 +283,14 @@ function npnLabels(){
       for(const entry of items){
         const {label,el,x,y,z,layer}=entry;
         const terminal=layer==='metal';
-        el.hidden=!groups[layer].visible||!groups.labels.visible||
+        const r=Math.abs(plane),end=label==='C'?8.5:label==='B'?4.5:2.5;
+        const edge=x===0?2.5:Math.abs(x)===4?4.5:8.5;
+        const absent=terminal?plane<=-end:layer==='active'?r>edge:
+          label==='STI'?r>=6.5:label==='P-well'?r>=5.5:label==='Deep N-well'?r>7.5:false;
+        el.hidden=absent||!groups[layer].visible||!groups.labels.visible||
           (!terminal&&(whole||!front||size<13))||(terminal&&Math.abs(Math.cos(state.az))<.57);
         if(el.hidden)continue;
-        const [px,py]=point(x,y,whole&&terminal?-1:z,camera);
+        const [px,py]=point(x,y,terminal?Math.min(0,plane+.02):plane+z,camera);
         const font=npnClip(entry.size*Math.min(size/36,1.24),small?8:9.5,17);
         el.style.left=px+'px';el.style.top=(py-(terminal?font*.67:0))+'px';
         el.style.fontSize=font+'px';
@@ -298,7 +303,7 @@ function npnLabels(){
         }
       }
       let ceiling=innerHeight;
-      for(const x of [-10,10])for(const z of [-10,whole?10:0]){
+      for(const x of [-10,10])for(const z of [-10,plane]){
         ceiling=Math.min(ceiling,point(x,1.36,z,camera)[1]);
       }
       const rect=npnEl('panel').getBoundingClientRect();
@@ -347,12 +352,12 @@ function npnViewer(table){
   let planMode=false,detailsWasOpen=false;
   createViewer({
     title:'NPN',subtitle:'Vertical NPN',technology:'TSMC 180 nm  ·  npn5',
-    device:'tsmc18rf / npn5 · 5 × 5 µm emitter',animation:true,
+    device:'tsmc18rf / npn5 · 5 × 5 µm emitter',animation:true,secondsPerUnit:npnSecondsPerUnit,
     width:20,depth:20,base:-npnSection.floor,top:1.28,baseLayer:'body',gridStep:1,
     home:{az:.125,el:.258,zoom:1.002,lens:.62,focusY:1.30},
     front:{zoom:1.065,focusY:1.68},topView:{zoom:1.02,focusY:0},cut:50,fullPlan:true,plan,layers,
     controls({panel,rows,redraw,setPlaying,setSubtitle}){
-      const el=npnEl,be=el('vbe'),ce=el('vce'),cut=el('cut'),slice=el('slice'),details=panel.querySelector('details');
+      const el=npnEl,be=el('vbe'),ce=el('vce'),cut=el('cut'),details=panel.querySelector('details');
       const txt=(id,s)=>el(id).textContent=s;
       details.open=false;
       el('reset').title='Reset view, layers and voltages';
@@ -383,19 +388,10 @@ function npnViewer(table){
       be.oninput=ce.oninput=()=>{refresh();redraw();};
       el('quantity').onchange=()=>redraw();
       el('follow').onclick=()=>{
-        if(!tr.track())return;
+        if(!tr.track(cutPlane(20,+cut.value)))return;
         if(rows.electrons.getAttribute('aria-pressed')!=='true')rows.electrons.click();
         setPlaying(true);redraw();
       };
-      function section(cutaway){
-        slice.checked=cutaway;
-        cut.value=cutaway?50:0;cut.oninput();
-      }
-      slice.onchange=()=>section(slice.checked);
-      panel.querySelector('nav').addEventListener('click',e=>{
-        if(e.target.closest('[data-view]')&&!slice.checked)section(true);
-      },true);
-      el('reset').addEventListener('click',()=>{if(!slice.checked)section(true);},true);
       refresh();
       return {
         reset(){
@@ -415,9 +411,8 @@ function npnViewer(table){
     },
     build(api,front){
       const crystal=npnSolid(api,front,layout,plan);
-      const gfx=carrierRenderer(api,tr,{extent:[10,4,1.7],radius:.103,capacity:240,
+      const gfx=carrierRenderer(api,tr,{extent:[10,4,10],latticeDepth:1.78,radius:.103,capacity:480,
           size:.94,latticeFade:true,separateBonds:true,waveLayer:'events'});
-      const whole=front>0;
       return {
         advance:dt=>tr.advance(dt),
         present(camera,state,view,active){
@@ -425,10 +420,9 @@ function npnViewer(table){
           const status=tr.status(),phase=npnEl('phase');
           phase.hidden=!status;
           if(phase.textContent!==status)phase.textContent=status;
-          npnEl('follow').disabled=tr.packets.length===0||whole;
-          npnEl('cut-label').hidden=view!=='orbit';
+          npnEl('follow').disabled=!tr.canTrack(front);
           tr.draw(gfx,camera,state,active);
-          labels.present(camera,state,view,api.groups,whole,tr.bias,plot);
+          labels.present(camera,state,view,api.groups,front,tr.bias,plot);
         }
       };
     }

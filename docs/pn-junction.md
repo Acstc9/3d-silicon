@@ -5,7 +5,7 @@
 **Why can a reverse-biased diode collect an electron?** The barrier opposes an electron trying to cross from N to P. An electron already on the P side approaches the same barrier from the other direction. If it reaches the depletion region, the electric field sweeps it into N.
 
 <!-- walkthrough -->
-Start with **Formation** to see how the barrier forms. Use **Bias** to change it with the external voltage source. P is on the left and N is on the right.
+Start with **Formation** to see how the barrier forms. Use **Bias** to change it with the external voltage source. P is on the left and N is on the right. The **+** beside the meter marks the higher voltage. The signs swap when you reverse the bias and disappear at zero.
 
 ## Watch the junction form
 

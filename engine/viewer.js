@@ -1,7 +1,9 @@
 'use strict';
 // One demonstration second for every four seconds of real time at 1×.
 // Only carrier playback uses this clock. Camera moves and inputs are live.
-const playbackTime=(seconds,rate=1)=>seconds*rate*.25;
+const playbackTime=(seconds,rate=1,secondsPerUnit=4)=>seconds*rate/secondsPerUnit;
+const cutPlane=(depth,percent)=>depth*(.5-percent/100);
+const cutForView=(value,home,reset)=>reset?home:value;
 
 function createViewer(spec) {
   const T = THREE, el = id => document.getElementById(id);
@@ -319,7 +321,7 @@ function createViewer(spec) {
     if(!spec.plan || (enabled===planMode&&!rebuilt))return;
     const changed=planMode!==enabled;
     planMode=enabled;
-    if(spec.fullPlan){panel.classList.toggle('plan',enabled);controls?.view?.(enabled);}
+    if(spec.fullPlan&&changed){panel.classList.toggle('plan',enabled);controls?.view?.(enabled);}
     for(const [id,name,tone,help] of spec.layers){
       const layer=spec.plan[id];
       if(!layer){
@@ -337,10 +339,27 @@ function createViewer(spec) {
       row.title=enabled?layer[4]:help;
     }
   }
-  const api={T,box,paint,profile,pad,mark,materials,footprint,texture,add,groups};
+  // The cut changes the exposed solids only. Keep the same simulation, clocks
+  // and instance buffers when the user scrubs, including on a paused frame.
+  const retained=new Map();
+  function retain(id,make){
+    if(!retained.has(id)){
+      const sizes=Object.values(groups).map(g=>g.children.length);
+      retained.set(id,make());
+      Object.values(groups).forEach((g,i)=>{
+        for(const m of g.children.slice(sizes[i]))m.userData.retained=true;
+      });
+    }
+    return retained.get(id);
+  }
+  const api={T,box,paint,profile,pad,mark,materials,footprint,texture,add,groups,retain,
+    get plane(){return spec.fullPlan?front:Infinity;}};
+  const slicing=el('slicing');
+  slicing.hidden=!spec.fullPlan;
+  panel.querySelector('[data-cutaway]')?.replaceWith(slicing);
   let dynamics=null,playing=false,rate=1,lastTime=null;
   if(spec.animation){
-    el('slicing').hidden=true;el('playback').hidden=false;
+    el('playback').hidden=false;
     const btn=el('play'),slider=el('rate');
     const play=enabled=>{
       playing=enabled;lastTime=null;
@@ -393,11 +412,24 @@ function createViewer(spec) {
   function build(){
     lightUp(null);
     used=new Set();
-    for(const [id,group] of Object.entries(groups)){
-      for(const m of group.children)if(m.geometry!==unitBox&&m.geometry!==unitPlane&&!m.geometry.userData.cached)m.geometry.dispose();
-      group.clear();
+    const shared=new Set([...paints.values(),...inks.values(),...stamps.values()]);
+    const transient=new Set();
+    for(const group of Object.values(groups)){
+      for(const m of [...group.children]){
+        if(m.userData.retained)continue;
+        group.remove(m);
+        if(m.geometry!==unitBox&&m.geometry!==unitPlane&&!m.geometry.userData.cached)m.geometry.dispose();
+        if(!shared.has(m.material))transient.add(m.material);
+        if(m.isInstancedMesh)m.dispose();
+      }
     }
-    front=spec.depth*(.5-Number(cut.value)/100);
+    for(const mat of transient){
+      mat.map?.dispose();
+      for(const u of Object.values(mat.uniforms||{}))if(u.value?.isTexture&&!u.value.userData.retained)u.value.dispose();
+      mat.dispose();
+    }
+    front=cutPlane(spec.depth,Number(cut.value));
+    cut.setAttribute('aria-valuetext',cut.value+'%');
     el('depth').textContent=Number(cut.value)+'%';
     cut.style.setProperty('--progress',Number(cut.value)*100/Number(cut.max)+'%');
     dynamics=spec.build(api,front);
@@ -494,7 +526,7 @@ function createViewer(spec) {
     if(needCut){needCut=false;build();}
     const adjusting=controls?.update?.(now);
     const running=playing&&!document.hidden&&!(spec.fullPlan&&view==='top');
-    if(running&&lastTime!==null)dynamics.advance(playbackTime(clamp((now-lastTime)/1000,0,.075),rate));
+    if(running&&lastTime!==null)dynamics.advance(playbackTime(clamp((now-lastTime)/1000,0,.075),rate,spec.secondsPerUnit));
     lastTime=running?now:null;
     frame();raf=0;
     if(motion||running||adjusting)redraw();
@@ -508,7 +540,7 @@ function createViewer(spec) {
     if(next==='front')Object.assign(to,{az:0,el:0,lens:0,zoom:1.09},spec.front);
     if(spot)Object.assign(to,{focusX:spot.x,focusY:spot.y-(spec.base+spec.top)/2,zoom:spot.zoom});
     if(next==='top')Object.assign(to,{az:0,el:Math.PI/2-.00001,lens:0,zoom:1.04,reveal:1},spec.topView);
-    const endCut=reset||next==='front'||spec.fullPlan?spec.cut:next==='top'?0:Number(cut.value);
+    const endCut=cutForView(Number(cut.value),spec.cut,reset);
     state.az=to.az+Math.atan2(Math.sin(state.az-to.az),Math.cos(state.az-to.az));
     motion={from:{...state},to,startCut:Number(cut.value),endCut,start:performance.now(),ms:reduced.matches?1:500};
     redraw();
@@ -516,7 +548,7 @@ function createViewer(spec) {
   if(spec.orbitOnly)panel.querySelector('nav').remove();
   else {
     for(const b of panel.querySelectorAll('[data-view]'))b.onclick=()=>setView(b.dataset.view);
-    panel.querySelector('[data-view=front]').title=spec.cut?'Front projection at '+spec.cut+'% cut depth':'Front projection';
+    panel.querySelector('[data-view=front]').title='Front projection at the current cut';
     panel.querySelector('[data-view=top]').title=spec.plan?'Top view · Virtuoso drawing colors':'Top view of the full device';
   }
   el('reset').onclick=()=>{

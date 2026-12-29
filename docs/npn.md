@@ -5,7 +5,7 @@
 <!-- walkthrough -->
 ## Follow an electron through the base
 
-1. Select **Front**. Set **Base** to **0.750 V** and **Collector** to **1.000 V**. The emitter stays at **0 V**.
+1. Select **Front** with **Cutaway** at **50%**. Set **Base** to **0.750 V** and **Collector** to **1.000 V**. The emitter stays at **0 V**.
 2. Click **Track an electron**. Follow the blue ring from the central N⁺ emitter into the pink P-well. Use **Pause** or the space bar to stop the motion.
 3. Look below the emitter. The electron diffuses through the neutral base and crosses the violet base–collector depletion region. It enters the deep N-well, moves sideways and rises to one of the two C contacts in the section.
 4. Compare **Collector** and **Emitter** under **DC operating point**. The emitter current equals the collector current plus the base current. The two C contacts connect to the same collector.
@@ -31,9 +31,9 @@
 
 ## Match the section to the layout
 
-1. Select **3D** and clear **Cutaway**. Rotate the complete device to see how the two sides of each electrode join.
+1. Select **3D** and press **Pause**. Drag **Cutaway** from **50%** to **0%**. Watch the front contacts and carriers come into view. Rotate the complete device to see how the two sides of each electrode join.
 2. Choose **Top**. Under **Layers**, hide **METAL1** to reveal the red **DIFF** rings. Hide **CONT** to remove the green contacts. The emitter is the central square.
-3. Turn **METAL1** back on. The base and collector conductors are open on one side. Both diffusion rings are closed. Return to **Front** to find the same regions in section.
+3. Turn **METAL1** back on. The base and collector conductors are open on one side. Both diffusion rings are closed. Return to **Front**. Move **Cutaway** from **0%** through the middle at **50%** and on to **90%**. The emitter disappears before the outer collector. Return to **50%** and press **Play**.
 
 ## What the measurements cover
 

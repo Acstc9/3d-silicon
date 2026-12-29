@@ -6,6 +6,7 @@
 #panel.plan #drive,#panel.plan #playback,#panel [hidden]{display:none!important}
 nav{margin:12px 0}
 #panel.plan #field-key,#panel:not(.plan) #plan-note{display:none}
+#panel.outside-channel :is(#field-key,#bulk){opacity:.42}
 #plan-note,#reference{font-size:11.5px;color:var(--sub);line-height:1.5;margin-bottom:8px}
 #reference{display:flex;justify-content:space-between;align-items:center}
 #reference b{font-weight:550;color:#335364;font-variant-numeric:tabular-nums}

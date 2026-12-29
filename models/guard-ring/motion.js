@@ -211,21 +211,22 @@ function guardSection(mode){
 function guardBondNetwork(){
   const g=guardGeometry;
   const {atoms,bonds}=diamondLattice({
-    pitch:.395,ix:[-24,24],iy:[-14,0],iz:[-15,0],offset:[.036,-.14,-.18],
-    inside:a=>Math.abs(a.x)<g.X-.10&&a.z>-g.Z+.11&&a.y>-g.H+.10&&a.y<-.81
+    pitch:.395,ix:[-24,24],iy:[-14,0],iz:[-15,15],offset:[.036,-.14,-.18],
+    inside:a=>Math.abs(a.x)<g.X-.10&&Math.abs(a.z)<g.Z-.11&&a.y>-g.H+.10&&a.y<-.81
   });
   const length2=(b,p)=>(b.x-p.x)**2+(b.y-p.y)**2+(b.z-p.z)**2;
-  const validBond=(b,s)=>b.a.z> -2.95&&b.b.z> -2.95&&
+  const validBond=(b,s,sign)=>[b.a,b.b].every(a=>a.z*sign>0&&a.z*sign<2.95)&&
     s.clearPath(b.a.x,-b.a.y,b.b.x,-b.b.y);
   const byMode=new Map();
-  function routes(s){
-    if(byMode.has(s.mode))return byMode.get(s.mode);
-    const candidates=bonds.filter(b=>validBond(b,s));
+  function routes(s,sign){
+    const key=sign*(1+s.mode);
+    if(byMode.has(key))return byMode.get(key);
+    const candidates=bonds.filter(b=>validBond(b,s,sign));
     const valid=new Set(candidates);
     const base=guardBands(g.p).concat([g.remote]);
     const walks=base.map(([l,r],region)=>{
       const list=candidates.filter(b=>b.x>l&&b.x<r&&b.y> -1.28&&
-        b.slots[0].z> (region===2?-1.5:-2.8));
+        Math.abs(b.slots[0].z)<(region===2?1.5:2.8));
       const count=new Map(list.map(b=>[b,0]));
       for(const b of list){
         for(const edge of b.nb){
@@ -238,7 +239,7 @@ function guardBondNetwork(){
       return count;
     });
     const out={candidates,walks};
-    byMode.set(s.mode,out);return out;
+    byMode.set(key,out);return out;
   }
   function originTap(s,i,rng){
     for(let n=0;n<s.nodes.length;n++){
@@ -259,7 +260,7 @@ function guardBondNetwork(){
     throw Error('Cyclic flow');
   }
   function supply(s,i,p,rng){
-    const region=originTap(s,i,rng),{candidates,walks}=routes(s);
+    const region=originTap(s,i,rng),{candidates,walks}=routes(s,p.z>0?1:-1);
     const d=walks[region];
     let end=null,best=Infinity;
     for(const b of candidates){
@@ -286,7 +287,46 @@ function guardBondNetwork(){
     const first=path[0].slots[0],tap=region===2?8.4:g.cx+(region?1:-1)*g.p[0];
     return {hops,point:end.slots[side],region,start:{x:tap,y:-.10,z:first.z}};
   }
-  return {atoms,bonds,supply};
+  const sites=new Map();
+  for(const a of atoms){
+    if(a.links.length<4)continue;
+    const key=[a.x,a.y,a.z].map(v=>Math.floor(v/1.75));
+    const d=length2(a,{x:1.75*(key[0]+.5),y:1.75*(key[1]+.5),z:1.75*(key[2]+.5)});
+    if(!sites.has(key.join())||d<sites.get(key.join()).d)sites.set(key.join(),{a,d});
+  }
+  const dopants=Array.from(sites.values(),p=>p.a);
+  function inWell(p,mode){
+    const x=Math.abs(p.x-g.cx),z=Math.abs(p.z),h=-p.y;
+    const [rx,rz,w]=g.well;
+    if(mode>=2&&h<=g.wellDepth&&x<rx+w/2&&z<rz+w/2&&
+      (x>rx-w/2||z>rz-w/2))return true;
+    return mode===3&&h>=g.wellDepth&&h<=g.deep[2]&&x<g.deep[0]&&z<g.deep[1];
+  }
+  // Leave the injection strip to the junction walks. In the outer silicon
+  // reserve disjoint pairs of bonds for local majority-carrier exchange.
+  const edge=[],taken=new Set(),rnd=guardRandom(3620);
+  const allowed=b=>Math.abs(b.a.z)>3&&Math.abs(b.b.z)>3&&!taken.has(b);
+  for(const b of bonds){
+    if(!allowed(b)||rnd()>.047)continue;
+    const choices=b.nb.filter(k=>allowed(k.to));
+    if(!choices.length)continue;
+    const next=choices[Math.floor(rnd()*choices.length)];
+    taken.add(b);taken.add(next.to);
+    edge.push({b,next,phase:rnd()*6.28,speed:1.9+rnd()});
+  }
+  function background(mode,time,out){
+    for(const {b,next,phase,speed} of edge){
+      const t=phase+time*speed;
+      if(inWell(b,mode)){
+        const p={x:b.x+.13*Math.sin(2.3*t),y:b.y+.10*Math.sin(1.7*t),z:b.z+.12*Math.cos(t)};
+        if(!inWell(p,mode)||p.y>-.84||Math.abs(p.z)>g.Z-.08)Object.assign(p,{x:b.x,y:b.y,z:b.z});
+        out.electrons.push({p,size:1});
+      }else if(!inWell(next.to,mode)&&!inWell(next.via,mode)){
+        out.holes.push({b,side:0,next,f:(1+Math.sin(t))/2});
+      }
+    }
+  }
+  return {atoms,bonds,supply,dopants,inWell,background};
 }
 
 function guardRandom(id){
@@ -315,14 +355,14 @@ function guardWalk(s,id,draw=true){
   throw Error('Unterminated walk');
 }
 
-function guardJourney(s,id,network,checkpoint=Infinity){
+function guardJourney(s,id,network,checkpoint=Infinity,volume=false){
   const g=guardGeometry,rng=guardRandom(id+33321);
   const {path,fate,steps,i}=guardWalk(s,id);
   const pts=[];
   const push=(t,x,y,z)=>pts.push({t,x,y,z});
-  // Z offsets separate markers in the finite teaching slice. Only x and
-  // depth enter the transport equation. Preserve turns around well corners.
-  let z=-.28-1.13*rng();
+  // Inject across the full three-micron contact. Keep a focused replay
+  // behind the middle plane so its meeting point remains visible.
+  let z=volume?2.8*rng()-1.4:-.28-1.13*rng();
   const at=(k,t,depth)=>{
     const j=path[k];
     push(t,s.xOf(j),-(depth??s.hOf(j)),z);
@@ -333,7 +373,7 @@ function guardJourney(s,id,network,checkpoint=Infinity){
   for(let k=0;k<path.length-1;){
     let j=Math.min(k+20,path.length-1,k<checkpoint?checkpoint:Infinity);
     while(j>k+1&&s.mode>=2&&!inPath(path[k],path[j]))j--;
-    z=Math.max(-1.45,Math.min(-.18,z+(rng()-.5)*.26));
+    z=Math.max(-1.45,Math.min(volume?1.45:-.18,z+(rng()-.5)*.26));
     at(j,.34+j/220);k=j;
   }
   const hit=pts.at(-1).t;
@@ -447,7 +487,7 @@ function guardSimulation(){
     const id=++serial;
     let trip=histories.get(id);
     if(!trip){
-      trip=sections.map(s=>guardJourney(s,id+612,network));
+      trip=sections.map(s=>guardJourney(s,id+612,network,Infinity,true));
       if(id<=185)histories.set(id,trip);
     }
     let start=at;
@@ -501,7 +541,7 @@ function guardSimulation(){
   const sharedSpan=Math.max(...below.map(j=>j.duration))/.48+.4;
   const duration=()=>lesson==='below'?sharedSpan:path()?path().duration/.48+.4:
     isClip()?capture[mode].duration-clipStart()+hold+pulse+.14:0;
-  function frame(){
+  function frame(includeBackground=false){
     const out={holes:[],waves:[],electrons:[],fills:[],stage:''};
     if(path()){
       const j=path(),t=elapsed*.48;
@@ -515,6 +555,7 @@ function guardSimulation(){
     }else if(isClip()){
       guardCapture(capture[mode],clipStart()+elapsed,out,true);
     }else if(lesson==='stream'){
+      if(includeBackground)network.background(mode,time,out);
       for(const event of live){
         if(event.level>=drive)continue;
         const j=event.trip[mode],t=time-event.start,left=j.duration-t;

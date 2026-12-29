@@ -72,7 +72,10 @@ s.restart();s.solve(1.8,.1,0);
 near(sample(.61,0).n/point.n,1,1e-4);
 m.reset();m.setManual(1.8);
 let cyan=new Set(),gold=new Set(),surface=0,deep=0;
-for(let i=0;i<24*20;i++){
+// Generation is counted when the pair separates, after the cyan pulse.
+// Stop between events so neither the pulse nor its later fate is truncated.
+for(let i=0;i<40*20;i++){
+  if(i>=24*20&&cyan.size===m.tally.generated&&m.tally.generated===m.tally.recombined+m.tally.tap)break;
   m.advance(.05);
   for(const w of m.waves)(w.heat?gold:cyan).add(w);
   if(i<120)continue;

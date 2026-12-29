@@ -1,8 +1,13 @@
 'use strict';
+function meterReading(bias){
+  const volts=Math.round(bias*100)/100||0;
+  const left=Math.sign(volts);
+  return {volts,left,right:left?-left:0};
+}
 (()=>{
   const {width,height,depth,radius,contactTime}=pnPhysics;
   const X=width/2,Y=height/2,Z=depth/2;
-  const sourceY=4.47,sourceZ=-1.15,caseRadius=1.59,reach=X+1.31;
+  const sourceY=4.47,sourceZ=0,caseRadius=1.59,reach=X+1.31;
   const read=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+' V';
   const population=pnPhysics.population(),lesson=pnPhysics.formation(population);
   let forming=false,elapsed=0,film=null,circuitOn=true,sync;
@@ -352,16 +357,13 @@
     const wire=paint('lead',0x596a81,.68,.14,.94);
     const graphite=paint('graphite',0x26354b,.43,.21,.82);
     const gold=materials.plug;
-    const red=paint('P terminal',0xd33422,.15,.16,.65);
-    const blue=paint('N terminal',0x1464bc,.15,.17,.63);
+    const red=paint('positive terminal',0xd33422,.15,.16,.65);
+    const blue=paint('negative terminal',0x1464bc,.15,.17,.63);
     const basic=color=>new T.MeshBasicMaterial({color,toneMapped:false});
     const image=map=>new T.MeshBasicMaterial({map,toneMapped:false});
     const mount=(g,m,x,y,z)=>add('circuit',new T.Mesh(g,m),x,y,z);
-    const tilt=-.14,ct=Math.cos(tilt),st=Math.sin(tilt);
     function dial(g,m,z,x=0,y=0){
-      const piece=mount(g,m,x,sourceY+y*ct-z*st,sourceZ+y*st+z*ct);
-      piece.rotation.x=tilt;
-      return piece;
+      return mount(g,m,x,sourceY+y,sourceZ+z);
     }
     function disk(r,z,thickness,material,x=0,y=0){
       const g=new T.CylinderGeometry(r,r,thickness,r>1?128:36).rotateX(Math.PI/2);
@@ -462,22 +464,35 @@
     function terminal(side,x,y,z,m){
       function barrel(a,b,r,finish,segments=40){
         const g=new T.CylinderGeometry(r,r,b-a,segments).rotateZ(Math.PI/2);
-        mount(g,finish,side*(x+(a+b)/2),y,z);
+        return mount(g,finish,side*(x+(a+b)/2),y,z);
       }
-      barrel(0,.069,.218,graphite);barrel(.069,.122,.195,m);
+      barrel(0,.069,.218,graphite);const collar=barrel(.069,.122,.195,m);
       barrel(.122,.241,.173,gold,8);barrel(.241,.349,.117,gold);
       barrel(.349,.377,.122,bright);barrel(.377,.463,.085,graphite);
+      return collar;
     }
     const leads=[],count=9;
+    const positive=basic(0xd63b25),negative=basic(0x1464bc);
+    function polarity(side){
+      const post=terminal(side,caseRadius-.06,sourceY,sourceZ,steel);
+      const x=side*(caseRadius+.27);
+      const bar=dial(new T.BoxGeometry(.285,.055,.047),negative,.04,x,.396);
+      const stem=dial(new T.BoxGeometry(.055,.285,.047),positive,.04,x,.396);
+      return sign=>{
+        post.material=sign>0?red:sign<0?blue:steel;
+        bar.material=sign>0?positive:negative;
+        bar.visible=sign!==0;stem.visible=sign>0;
+      };
+    }
     for(const side of [-1,1]){
       plateAt(side,depth-.30,height-.30,0,.044,inner);
       plateAt(side,depth-.32,height-.32,.044,.104,steel);
       terminal(side,X+.148,0,0,gold);
-      terminal(side,caseRadius-.06,sourceY,sourceZ,side<0?red:blue);
+      const mark=polarity(side);
       // Parameterize both paths from contact to source, with the same bend
       // radius. Carriers wrap inside opaque connectors, never in open metal.
       const path=new T.CurvePath(),bend=.38;
-      const xy=(x,y)=>new T.Vector3(side*x,y,sourceZ*y/sourceY);
+      const xy=(x,y)=>new T.Vector3(side*x,y,sourceZ);
       let p=xy(X+.224,0);
       function segment(x,y,via){
         const end=xy(x,y);
@@ -490,13 +505,14 @@
       segment(reach-bend,sourceY,xy(reach,sourceY));
       segment(caseRadius+.02,sourceY);
       mount(new T.TubeGeometry(path,192,.033,14,false),wire,0,0,0);
-      leads.push({path,side,length:path.getLength()});
+      leads.push({path,side,mark,length:path.getLength()});
     }
     let last;
     function present(population,mobile){
       const bias=pnPhysics.bias;
       needle.rotation.z=spine.rotation.z=-arc*bias/pnPhysics.limit;
-      const label=read(Math.round(bias*100)/100);
+      const {volts,left,right}=meterReading(bias),label=read(volts);
+      for(const {side,mark} of leads)mark(side<0?left:right);
       if(last!==label){
         const c=readout.image.getContext('2d');
         c.fillStyle='#102537';c.fillRect(0,0,512,128);

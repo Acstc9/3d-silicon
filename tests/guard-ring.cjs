@@ -202,7 +202,7 @@ for(const s of sections){
   let pulses=0;
   for(let i=0;i<1750;i++){
     sim.advance(.023);
-    const frame=sim.frame(),used=new Set();
+    const frame=sim.frame(true),used=new Set();
     for(const h of frame.holes){
       assert(h.f>=0&&h.f<=1);
       for(const b of h.next?[h.b,h.next.to]:[h.b]){
@@ -220,7 +220,7 @@ for(const s of sections){
       assert(seen.has(w.origin));
       if(!finished.has(w.origin)){finished.add(w.origin);pulses++;}
     }
-    if(i%40===0){sim.advance(0);assert.deepEqual(sim.frame(),frame);}
+    if(i%40===0){sim.advance(0);assert.deepEqual(sim.frame(true),frame);}
   }
   assert(pulses>6);
 }

@@ -13,9 +13,9 @@ Open **Exports/nmos.html** for the one-finger NMOS layout. The gate crosses a si
 
 ## Follow a connection down to silicon
 
-1. Choose **3D** and set **Cut depth** to **0%**. Rotate slightly to see the three cyan conductors. The contact plugs are gold in 3D.
+1. Choose **3D** and set **Cutaway** to **0%**. Rotate slightly to see the three cyan conductors. The contact plugs are gold in 3D.
 2. Toggle **Metal 1** and **Contacts** separately. Look at the base of each gold plug. The source and drain plugs land on doped silicon. The two gate plugs land on the extension of the polysilicon.
-3. Choose **Front**. The cut returns to **50%**. Find N⁺ on each side under the two conductors. The gate contacts sit outside this center section. Return to **Top** to find them again.
+3. Choose **Front**. Move **Cutaway** to **50%**. Find N⁺ on each side under the two conductors. The gate contacts sit outside this center section. Return to **Top** to find them again.
 
 ## Expose the gate oxide
 

@@ -3,7 +3,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
   const {X,Z,L,layout,scale,dieX,base,stack,dieZ}=device;
   const gate=X(L),outer=X(layout.diff[2]),depth=stack.junction*scale;
   const extent=Z(0),contact=X(layout.sdX[1]),mouth=gate+.155*scale;
-  const ports=layout.sdY.map(Z).filter(z=>z<0);
+  const ports=layout.sdY.map(Z);
   const dt=1/120,radius=.063,limit=1.8;
   let drain=.10,bulk=0,threshold=.49;
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -59,7 +59,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     flow=mobility*section.stats.flux.total*span/physical;
     sigma=Math.sqrt(mobility*weighted/(section.mobility*physical)*section.vt/relax);
     kick=sigma*Math.sqrt(1-decay*decay);
-    return Math.floor(270*2*section.gate*average);
+    return Math.floor(540*2*section.gate*average);
   }
   function setGate(v){
     if(!Number.isFinite(v))throw Error('Gate voltage must be finite');
@@ -124,10 +124,10 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     return 0;
   }
   const pitch=.423;
-  const inSi=p=>p.y>base+.08&&p.y<0&&p.x>bodyTap.left+.08&&p.x<dieX-.08&&p.z>-dieZ+.08&&p.z<0&&
-    (((Math.abs(p.x)<outer||Math.abs(p.x-bodyTap.x)<bodyTap.half)&&p.z> -extent)||p.y< -stack.field*scale-.045);
-  const nType=p=>Math.abs(p.x)>=gate-.016*scale&&Math.abs(p.x)<=outer&&p.z>=-extent&&p.y>=-junction(p.x);
-  const graph=diamondLattice({pitch,ix:[-18,13],iy:[-8,0],iz:[-22,0],offset:[0,-.176,-.19],inside:inSi});
+  const inSi=p=>p.y>base+.08&&p.y<0&&p.x>bodyTap.left+.08&&p.x<dieX-.08&&Math.abs(p.z)<dieZ-.08&&
+    (((Math.abs(p.x)<outer||Math.abs(p.x-bodyTap.x)<bodyTap.half)&&Math.abs(p.z)<extent)||p.y< -stack.field*scale-.045);
+  const nType=p=>Math.abs(p.x)>=gate-.016*scale&&Math.abs(p.x)<=outer&&Math.abs(p.z)<=extent&&p.y>=-junction(p.x);
+  const graph=diamondLattice({pitch,ix:[-18,13],iy:[-8,0],iz:[-22,22],offset:[0,-.176,-.19],inside:inSi});
   const {atoms,bonds}=graph;
   // Use nearest fully coordinated sites, never a free-floating impurity.
   function dopant(symbol,x,y,z){
@@ -136,35 +136,35 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     if(!site)throw Error('Missing interior site');
     site.dopant=symbol;
   }
-  for(const side of [-1,1]){
+  for(const face of [-1,1])for(const side of [-1,1]){
     for(const [x,y,z] of [[3.75,-.58,-.6],[3,-.63,-2.2],[3.7,-.55,-3.65],[3.02,-.61,-5.1]])
-      dopant('P',side*x,y,z);
+      dopant('P',side*x,y,face*z);
     for(const [x,y,z] of [[.77,-.72,-1.4],[1.62,-1.08,-3.6],[3.58,-2.35,-1.4],[1.33,-2.65,-2.8],[4.33,-2.57,-4.5],[2.62,-2.7,-6.85]])
-      dopant('B',side*x,y,z);
+      dopant('B',side*x,y,face*z);
   }
-  for(const z of [-.64,-2.25,-3.84,-5.05])dopant('B',bodyTap.x,-.60,z);
+  for(const face of [-1,1])for(const z of [-.64,-2.25,-3.84,-5.05])dopant('B',bodyTap.x,-.60,face*z);
   // Holes transfer by neighbor-to-neighbor valence hops, on the exact same
   // bond graph as in the PN specimen. Only the energy landscape changes.
   const holes=[];
   for(const b of bonds){
     b.gap=junctionGap(b.x,b.y);b.near=fringe(b.gap);
-    b.inside=b.z> -extent&&Math.abs(b.x)<gate;
-    b.pType=!nType(b)&&fringe(b.gap)<.96&&b.z> -extent-.9;
+    b.inside=Math.abs(b.z)<extent&&Math.abs(b.x)<gate;
+    b.pType=!nType(b)&&fringe(b.gap)<.96&&Math.abs(b.z)<dieZ;
   }
   const available=bonds.filter(b=>b.pType);
   function vacancy(b,surface){
     b.missing=uniform()<.5?0:1;
     holes.push({b,home:b,surface,next:null,wait:uniform()*.45});
   }
-  for(let i=0;i<11;i++){
-    const x=-1.74+3.48*(i%6)/5,z=i<6?between(-1.9,-.4):between(-4.9,-2.6);
+  for(const face of [-1,1])for(let i=0;i<11;i++){
+    const x=-1.74+3.48*(i%6)/5,z=face*(i<6?between(.4,1.9):between(2.6,4.9));
     const candidates=available.filter(b=>b.missing===-1&&b.inside&&b.y>-.88&&b.near<.12);
     const score=b=>Math.abs(b.x-x)+.33*Math.abs(b.z-z);
     vacancy(candidates.sort((a,b)=>score(a)-score(b))[0],true);
   }
-  for(let i=0;i<26;i++)vacancy(pick(available.filter(b=>b.missing===-1&&b.y< -1.55&&b.near<.12)),false);
+  for(let i=0;i<52;i++)vacancy(pick(available.filter(b=>b.missing===-1&&b.y< -1.55&&b.near<.12)),false);
   // A few majority holes make the ohmic P+ connection recognizable.
-  for(const z of [-.6,-2.1,-3.6,-4.95]){
+  for(const z of [-.6,-2.1,-3.6,-4.95,.6,2.1,3.6,4.95]){
     const nearest=available.filter(b=>b.missing===-1&&Math.abs(b.x-bodyTap.x)<.8&&b.y> -1.2);
     vacancy(nearest.sort((a,b)=>Math.abs(a.z-z)-Math.abs(b.z-z))[0],false);
   }
@@ -173,7 +173,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     // spatial preference keeps a few representative vacancies in view.
     if(b.version!==section.version){
       b.version=section.version;
-      b.cost=Math.abs(b.x)<=outer&&b.z>=-extent?
+      b.cost=Math.abs(b.x)<=outer&&Math.abs(b.z)<=extent?
         section.holeCost(b.x/scale,surfaceScale.depth(-b.y/scale)):7*b.near;
     }
     const surface=h.surface ? .86*Math.abs(b.x-h.home.x)+1.85*Math.abs(-b.y-.48):0;
@@ -353,7 +353,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     }
     h.wait=.12;
   }
-  const electrons=[],carriersPerSide=24;
+  const electrons=[],carriersPerSide=48;
   const tally={source:0,drain:0,supply:0,extracted:0,through:0,reverse:0,fromS:0,fromD:0,returnS:0,returnD:0,
     generated:0,recombined:0,surface:0,tap:0};
   // Contact exchange supplies the main population. Separately count the
@@ -362,7 +362,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     const e={side,mode:initial?'pool':'in',age:0,vx:0,vy:0,vz:0,
       x:side*(initial?between(mouth+.05,outer-.1):contact+between(-.32,.32)),
       y:initial?between(-depth+.1,-.1):0,
-      z:initial?between(-extent+.12,-.12):pick(ports)+between(-.3,.3)};
+      z:initial?between(-extent+.12,extent-.12):pick(ports)+between(-.3,.3)};
     if(!initial)tally.supply++;
     electrons.push(e);
   }
@@ -382,11 +382,8 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
   }
   function launch(side,speed){
     const candidates=electrons.filter(c=>c.mode==='pool'&&c.side===side);
-    // Representative paths nearer the exposed section remain visible
-    // through the glass as the camera rotates away from the front.
-    const foreground=candidates.filter(c=>c.z> -extent*.56);
     if(!candidates.length)return false;
-    const e=pick(foreground.length&&uniform()<.57?foreground:candidates);
+    const e=pick(candidates);
     e.mode='enter';e.age=0;e.exit=0;e.from={x:e.x,y:e.y};
     e.fraction=between(.02,.98);
     e.level=sheetHeight(e);
@@ -398,7 +395,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     return true;
   }
   const clipZ=e=>{
-    if(e.z< -extent+.09||e.z>-.09){e.vz*=-1;e.z=clamp(e.z,-extent+.09,-.09);}
+    if(Math.abs(e.z)>extent-.09){e.vz*=-1;e.z=clamp(e.z,-extent+.09,extent-.09);}
   };
   function scatter(e){
     e.vx=.948*e.vx+.30*noise();e.vy=.943*e.vy+.31*noise();e.vz=.955*e.vz+.34*noise();
@@ -538,7 +535,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     electrons.splice(0,electrons.length,...initialE.map(e=>({...e})));
   }
   return {atoms,bonds,holes,electrons,section,reset,advance:seconds=>timer.advance(seconds),junctionGap,fringeWidth,junction,nType,inDiffusion:nType,inSi,
-    gate,outer,depth,contact,ports,mouth,radius,limit,period,tally,carriersPerSide,capacity:256,
+    gate,outer,depth,contact,ports,mouth,radius,limit,period,tally,carriersPerSide,capacity:512,
     setManual,setCycle,setBias,status,driftSpeed,generatePair,pairSite,waves,viewPoint,viewHole,
     get eventLabel(){return pair?.focus?pair.label:'';},
     get pairFocused(){return !!pair?.focus;},

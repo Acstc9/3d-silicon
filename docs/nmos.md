@@ -7,6 +7,11 @@
 <!-- walkthrough -->
 Use **Front** to see the silicon cross section. Moving **Gate** takes manual control. **Cycle** restarts the gate sweep. The source stays at 0 V.
 
+## Move the cut
+
+1. Select **3D** and press **Pause**. Move **Cutaway** to **0%** to see the whole device. Slide to **50%** to expose the channel and its probe.
+2. Choose **Top** to see all the contacts. Return to **Front**. The cut stays at **50%**. Move past the far end of the channel to see the isolation, then return to **50%** and press **Play**.
+
 ## Form a channel before applying drain bias
 
 1. Set **Gate VGS**, **Drain VDS** and **Bulk VBS** to **0.00 V**. Set **X · Position** to **Gate center** and **Y · Depth** to **Surface**. Choose **Electron concentration** above the position sliders.

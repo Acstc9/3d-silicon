@@ -6,6 +6,7 @@
     <div class="meter"><div class="row"><label for="vce">Collector <small>V<sub>CE</sub></small></label><output id="c-read" for="vce"></output></div>
       <input type="range" id="vce" min="0" max="1800" step="1" value="1000" aria-label="Collector voltage in millivolts"></div>
   </div>
+  <div data-cutaway></div>
   <div id="junctions">
     <div class="row"><span>B–E</span><span id="be-kind"></span><span id="be-value"></span></div>
     <div class="row"><span>B–C</span><span id="bc-kind"></span><span id="bc-value"></span></div>
@@ -22,7 +23,6 @@
       <option value="gummel">Gummel plot</option>
       <option value="output">Output characteristic</option>
     </select>
-    <label id="cut-label"><input type="checkbox" id="slice" checked>Cutaway</label>
   </div>
   <button id="follow" type="button">Track an electron</button>
   <div id="phase" aria-live="polite" hidden></div>

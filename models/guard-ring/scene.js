@@ -1,18 +1,18 @@
 'use strict';
 (()=>{
 const sim=guardSimulation(),g=guardGeometry,{X,H,Z,cx}=g;
-const ui={depth:g.probe[1],cut:true,plan:false,refresh:()=>{},report:()=>{}};
+const ui={depth:g.probe[1],plan:false,refresh:()=>{},report:()=>{}};
 const percentage=f=>(100*f).toFixed(1)+'%';
 const volts=v=>(v===0?'0.00':v.toFixed(2).replace('-','−'))+' mV';
 const layers=[
-  ['electrons','Injected electrons','#1876fc','Blue spheres from the N⁺ injector'],
-  ['holes','Holes','#e74333','Holes supplied by grounded P⁺ contacts'],
+  ['electrons','Free electrons','#1876fc','Injected electrons and mobile electrons in N-type silicon'],
+  ['holes','Holes','#e74333','Vacancies in P-type silicon and holes from P⁺ contacts'],
   ['events','Recombination pulse','#ffa232','Energy transfer after an empty bond is filled'],
   ['potential','Local voltage','#4d85ba','Electrostatic potential change relative to zero injection'],
   ['current','Hole current','#df4a32','Direction of the net hole current from grounded contacts'],
   ['transfer','Bond transfers','#1675ed','Valence electrons filling adjacent vacancies'],
   ['valence','Bond electrons','#1675ed','Occupied valence sites',false],
-  ['lattice','Crystal lattice','#aab6cc','Covalent bonds in the central slice of silicon'],
+  ['lattice','Crystal lattice','#aab6cc','Covalent bonds in silicon'],
   ['dopants','Dopants','#e5a632','Fixed ionized acceptors and donors in the silicon lattice',false],
   ['depletion','Depletion region','#a692dc','Collecting edges in the P-type substrate'],
   ['probe','Body probe','#3755af','Change of potential below the center of the gate'],
@@ -38,12 +38,12 @@ const plan={
 createViewer({
   title:'Guard Rings',technology:'Bulk CMOS   ·   1.8 V',subtitle:'P-type substrate',
   device:'Guard rings around a sensitive NMOS',width:X*2,depth:Z*2,base:-H,top:3.0,
-  layers,plan,fullPlan:true,animation:true,cut:0,baseLayer:'body',gridStep:1,
+  layers,plan,fullPlan:true,animation:true,cut:50,baseLayer:'body',gridStep:1,
   home:{az:.166,el:.364,zoom:1.085,lens:.54},front:{zoom:1.105},topView:{zoom:1.05},
   controls({panel,redraw,rows,setPlaying,showSection,reduced}){
     const get=id=>panel.querySelector('#'+id);
     const btns=Array.from(get('modes').querySelectorAll('button'));
-    const bars=get('split').children,drive=get('drive'),cut=get('section'),details=panel.querySelector('details');
+    const bars=get('split').children,drive=get('drive'),cut=get('cut'),details=panel.querySelector('details');
     let open=false;
     for(const key in rows)rows[key].classList.add(key);
     details.open=false;
@@ -61,7 +61,6 @@ createViewer({
     };
     function refresh(redrawNow=true){
       const {mode,section,drive:I,lesson}=sim;
-      cut.setAttribute('aria-checked',ui.cut);
       progress(drive,I);
       get('bias').value=I.toFixed(2)+' µA';drive.setAttribute('aria-valuetext',get('bias').value);
       btns.forEach((b,i)=>{
@@ -110,18 +109,11 @@ createViewer({
       if(close&&!sim.focus)showSection();
       refresh();
     };
-    cut.onclick=()=>{
-      ui.cut=!ui.cut;
-      if(!ui.cut&&panel.querySelector('[data-view=front]').getAttribute('aria-pressed')==='true')
-        panel.querySelector('[data-view=orbit]').click();
-      refresh();
-    };
-    panel.querySelector('[data-view=front]').addEventListener('click',()=>{ui.cut=true;refresh();});
     focus.onchange=()=>{
       const previous=sim.lesson;
       sim.setLesson(focus.value);
       if(sim.lesson!=='stream'||previous==='recombination'){
-        ui.cut=true;
+        if(sim.lesson!=='stream'){cut.value=50;cut.oninput();}
         showSection(sim.lesson==='recombination'?closeUp():null);
       }
       if(!reduced.matches)setPlaying(true);
@@ -150,10 +142,11 @@ createViewer({
         if(on!==ui.plan){if(on){open=details.open;details.open=true;}else details.open=open;}
         ui.plan=on;refresh();
       },
-      reset(){sim.reset();ui.cut=true;open=false;details.open=false;ui.depth=g.probe[1];get('rate').value=1;get('rate').oninput();refresh();}
+      reset(){sim.reset();open=false;details.open=false;ui.depth=g.probe[1];get('rate').value=1;get('rate').oninput();refresh();}
     };
   },
-  build(api){
+  build(api,front){
+    const cut=front<Z-.0001,limit=front,central=Math.abs(front)<1.46;
     const {T,groups,materials:m,paint,mark,box,pad,footprint,add,texture}=api;
     const cuts=[],masks=[],rearBars=[];
     function batch(min,max,side,draw){
@@ -161,6 +154,22 @@ createViewer({
       draw();
       const meshes=[];
       for(const [k,v] of Object.entries(groups))meshes.push(...v.children.slice(counts[k]));
+      if(side==='any'&&front<=-1.46)for(const m of meshes){
+        if(m.userData.layer==='labels'&&!m.userData.plan)m.userData.absent=true;
+      }
+      if(side==='any')for(const m of meshes){
+        if(m.userData.layer==='labels'&&!m.userData.plan)m.position.z=Math.min(front,m.position.z);
+      }
+      if(side==='cut')for(const mesh of meshes){
+        if(mesh.userData.layer!=='labels')continue;
+        mesh.position.z+=front;
+        const text=mesh.userData.text;
+        if(text==='P-type substrate')continue;
+        if(text?.startsWith('Deep N-well'))mesh.userData.absent=Math.abs(front)>=g.deep[1];
+        else if(text?.startsWith('Isolated P-well'))mesh.userData.absent=Math.abs(front)>=3.2;
+        else if(mesh.userData.span)mesh.userData.absent=Math.abs(front)>mesh.userData.span;
+        else mesh.userData.absent=!central;
+      }
       masks.push({min,max,side,meshes});
     }
     const glass=(key,tone,a)=>{
@@ -172,7 +181,12 @@ createViewer({
     const nwell=glass('N-well',0x3dacf5,.23),isolation=glass('STI',0xd6e9f3,.49);
     const deepGlass=glass('Deep N-well',0x248feb,.30),pinkWell=glass('P-well',0xff8869,.14);
     const layerGate=paint('guard poly',0x234fea,.15,.19,.6,.6);
-    const markFace=(text,x,y,w,h,tone='#ffffff',z=.017)=>mark('labels',text,tone,x,y,z,w,h,'front');
+    let ringSpan=0;
+    function markFace(text,x,y,w,h,tone='#ffffff',z=.017){
+      const mesh=mark('labels',text,tone,x,y,z,w,h,'front');
+      mesh.userData.span=ringSpan;
+      return mesh;
+    }
     const stamp=(text,x,z,w,h)=>mark('labels',text,'#ffffff',x,1.43,z,w,h,'plan');
     const config={value:sim.mode},depl={value:1},wellColor={value:1},deepColor={value:1};
     const biasLabels=[],probeExtras=[];
@@ -181,8 +195,7 @@ createViewer({
       biasLabels.push(labels);
       return labels;
     }
-    for(const cut of [true,false]){
-      const limit=cut?0:Z;
+    {
       batch(0,3,cut?'cut':'whole',()=>{
         const lit=crystalGlass(api,{extent:[X,H/2,(Z+limit)/2],origin:[0,-H/2,(limit-Z)/2],cut:.083,
           uniforms:{config,band:depl,wellColor,deepColor},
@@ -264,16 +277,16 @@ createViewer({
         else stamp('N-well   ·   +1.8 V',cx,band[1],4.3,.47);
       });
     }
-    for(const cut of [true,false]){
-      const limit=cut?0:Z,face=cut?'cut':'whole';
+    {
+      const face=cut?'cut':'whole';
       function slab(layer,mat,x0,x1,y0,y1,z0,z1){
         const mesh=box(layer,mat,x0,x1,y0,y1,z0,Math.min(z1,limit));
-        if(mesh&&cut&&z1<= -1.99&&z1+z0< -3.9)rearBars.push(mesh);
+        if(mesh&&central&&z1<= -1.99&&z1+z0< -3.9)rearBars.push(mesh);
         return mesh;
       }
       function block(layer,mat,x0,x1,y0,y1,z0,z1,r=.026){
         const mesh=pad(layer,mat,x0,x1,y0,y1,z0,Math.min(z1,limit),r);
-        if(mesh&&cut&&z1<=-1.99)rearBars.push(mesh);
+        if(mesh&&central&&z1<=-1.99)rearBars.push(mesh);
         return mesh;
       }
       function metal(a,b,c,d){
@@ -331,6 +344,7 @@ createViewer({
       substrateLabel=caption('labels','P-type substrate',cx,-5.24,.028,3.94,.405,'#754157');
     });
     for(const [level,band] of [[1,g.p],[2,g.n]])batch(level,3,'cut',()=>{
+      ringSpan=band[1]-.4;
       for(const [a,b] of guardBands(band)){
         const x=(a+b)/2;
         if(level===1)pTag(v=>markFace(v,x,1.09,.65,.30));
@@ -339,13 +353,12 @@ createViewer({
         if(level===2)markFace('N-well',x,-1.87,1.54,.34,'#1a497a');
       }
     });
-    // Views share the same world positions. Turn off the cut to see
-    // both closed loops without changing a camera or a carrier history.
-    batch(0,3,'whole',()=>{
+    // Labels on the tops of the closed loops are only needed at 0%.
+    if(!cut)batch(0,3,'whole',()=>{
       for(const {x,title} of rails)mark('labels',title,'#fff',x,MT+.015,0,.64,.48);
       mark('labels','G','#fff',cx,MT+.015,-1.73,.48,.41);
     });
-    for(const [level,band] of [[1,g.p],[2,g.n]])batch(level,3,'whole',()=>{
+    if(!cut)for(const [level,band] of [[1,g.p],[2,g.n]])batch(level,3,'whole',()=>{
       if(level===1)pTag(v=>mark('labels','P⁺   ·   '+v,'#fff',cx,MT+.016,band[1],3.1,.46));
       else mark('labels','N-well   ·   +1.8 V','#fff',cx,MT+.016,band[1],4.1,.46);
     });
@@ -360,6 +373,7 @@ createViewer({
       });
       const sprite=new T.Sprite(new T.SpriteMaterial({map,depthTest:false,depthWrite:false,toneMapped:false}));
       sprite.scale.set(w,h,1);sprite.renderOrder=8;sprite.userData.passThrough=true;
+      sprite.userData.text=text;
       return add(layer,sprite,x,y,z);
     }
     function stem(layer,x,y,y2,z,color){
@@ -496,28 +510,16 @@ createViewer({
     sampleLine.renderOrder=6;sampleLine.userData.passThrough=true;
     caption('potential','0 V',8.4,.47,.065,1,.39,'#1a4567');
     const network=sim.network;
-    // Each symbol stays at its silicon site as the well implants change.
-    const sites=[];
-    for(const y of [-1.46,-3.10,-4.68])for(let i=0;i<11;i++){
-      const x=-8.14+i*1.6,z=i%2?-1.65:-.86;
-      const cost=a=>(a.x-x)**2+(a.y-y)**2+(a.z-z)**2;
-      const a=network.atoms.filter(a=>a.links.length===4).reduce((b,c)=>cost(b)<cost(c)?b:c);
-      sites.push(a);
-    }
     const particles=carrierRenderer(api,{...network,holes:[]},
-      {extent:[X,H,Z],radius:.084,capacity:270,size:.79,latticeFade:true,separateBonds:true,waveLayer:'events'});
+      {extent:[X,H,Z],radius:.084,latticeDepth:4.5,capacity:512,size:.79,latticeFade:true,separateBonds:true,waveLayer:'events'});
     ui.refresh=()=>{
-      const which=ui.cut?'cut':'whole';
+      const which=cut?'cut':'whole';
       config.value=sim.mode;
       for(const draw of indicators)draw();
-      for(const a of sites){
-        const wall=sim.mode>=2&&-a.y<g.wellDepth&&guardBands(g.well).some(b=>inBand(a.x,b));
-        const buried=sim.mode===3&&-a.y>=g.wellDepth&&-a.y<=g.deep[2]&&Math.abs(a.x-cx)<=g.deep[0];
-        a.dopant=wall||buried?'P':'B';
-      }
+      for(const a of network.dopants)a.dopant=network.inWell(a,sim.mode)?'P':'B';
       for(const {min,max,side,meshes} of masks){
         const on=sim.mode>=min&&sim.mode<=max&&(side==='any'||side===which);
-        for(const mesh of meshes)mesh.layers.set(on?0:1);
+        for(const mesh of meshes)mesh.layers.set(on&&!mesh.userData.absent?0:1);
       }
       for(const [zero,negative] of biasLabels)(sim.bodyBias<0?zero:negative).layers.set(1);
       if(sim.mode===3)for(const obj of probeExtras)obj.layers.set(1);
@@ -531,7 +533,8 @@ createViewer({
       }
       for(const key of ['potential','current'])
         for(const child of groups[key].children)child.layers.set(mapping?0:1);
-      for(const group of Object.values(groups))group.position.z=ui.cut&&!ui.plan?Z*.5:0;
+      for(const group of [groups.current,groups.potential,groups.probe])group.position.z=front;
+      if(!central)for(const child of groups.probe.children)child.layers.set(1);
     };
     ui.refresh();
     return {
@@ -539,13 +542,13 @@ createViewer({
       present(camera,state,view,active){
         // At normal incidence the far crossbars would appear to short
         // every terminal in the section. Keep only the intersected sides.
-        const normal=ui.cut&&Math.abs(Math.sin(state.az))<.08&&state.el<.135;
+        const normal=central&&Math.abs(Math.sin(state.az))<.08&&state.el<.135;
         for(const mesh of rearBars)mesh.visible=!normal;
         for(const lit of cuts)lit.value=active==='body'?1:0;
         depl.value=Number(groups.depletion.visible);wellColor.value=Number(groups.well.visible);
         deepColor.value=Number(groups.deep.visible);
         if(sim.lesson==='voltage')drawFlow();
-        const {electrons,holes,waves,fills,stage}=sim.frame();
+        const {electrons,holes,waves,fills,stage}=sim.frame(true);
         for(const b of network.bonds)b.missing=-1;
         for(const h of holes){
           h.b.missing=h.side;if(h.next)h.next.to.missing=h.next.side;

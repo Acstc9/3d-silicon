@@ -45,6 +45,7 @@ function npnDC(table){
 
 // Mask dimensions in micrometers, centered on the emitter. Below the
 // surface these are display coordinates. The layout has no depth profile.
+const npnSecondsPerUnit=16;
 const npnSection={emitter:.92,base:3.14,deep:6.26,side:4.62,floor:7.64,sti:.35};
 const npnClip=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
 function npnRegion(x,depth,z=0){
@@ -79,16 +80,20 @@ function npnBias(point,ref){
 
 // Continuous trajectories connecting physical emitter and collector contacts.
 // Use piecewise cubic interpolation so the change of direction is continuous.
-function npnRoute(reverse,rnd,side){
-  const start=side*(.25+.5*Math.floor(rnd()*4)),z=-.25-.5*Math.floor(rnd()*3);
-  const dest=-.25-.5*Math.floor(rnd()*3);
+function npnRoute(reverse,rnd,side,central=false){
+  // Contacts on both side rails and on the positive-Z crossbar. The
+  // negative-Z edge has active silicon but no crossbar or contact row.
+  const crossbar=rnd()<.35&&!central;
+  if(crossbar)side=1;
+  const start=side*(.25+.5*Math.floor(rnd()*4)),z=central?-1.75+.5*Math.floor(rnd()*3):-2.25+.5*Math.floor(rnd()*10);
+  const dest=central?-2.25+.5*Math.floor(rnd()*4):crossbar?-6.25+.5*Math.floor(rnd()*26):-7.25+.5*Math.floor(rnd()*30);
   const a=side*(.68+1.48*rnd()),b=side*(.3+1.92*rnd());
   const depth=-4.18-rnd()*1.14;
   const path=[
     [0,start,0,z],[.085,start,-.55,z],[.14,start,-1.08,z],
     [.24,a,-1.68,z],[.35,b,-2.35,z],[.42,b,-2.91,z],
     [.49,b+.17*side,-3.81,z],[.59,3.62*side,depth,z],
-    [.70,6.37*side,-4.03,dest],[.81,7.40*side,-2.86,dest],
+    [.70,6.37*side,-4.03,z+.52*(dest-z)],[.81,7.40*side,-2.86,dest],
     [.955,7.5*side,-.55,dest],[1,7.5*side,0,dest]
   ];
   if(reverse){path.reverse();for(const slot of path)slot[0]=1-slot[0];}
@@ -107,9 +112,10 @@ function npnRoute(reverse,rnd,side){
     const base=npnClip((f-.12)*16)*npnClip((.43-f)*16);
     const motion=npnClip(Math.min(t,1-t)*12);
     const jiggle=p=>.63*Math.sin(58*t+p)+.37*Math.sin(112*t+1.3*p);
-    return {x:axis(1)+motion*(.16+.16*base)*jiggle(phase),
-      y:axis(2)+motion*(.08+.20*base)*jiggle(phase2),
-      z:axis(3)+motion*.11*jiggle(phase2+1)};
+    const x=axis(1)+motion*(.16+.16*base)*jiggle(phase);
+    const y=axis(2)+motion*(.08+.20*base)*jiggle(phase2);
+    const w=axis(3)+motion*.11*jiggle(phase2+1);
+    return crossbar?{x:w,y,z:x}:{x,y,z:w};
   };
 }
 
@@ -125,7 +131,7 @@ function npnTransport(table){
     return bias;
   }
   setBias(.750,1);
-  const {atoms,bonds}=diamondLattice({pitch:.238,ix:[-41,41],iy:[-31,0],iz:[-6,0],
+  const {atoms,bonds}=diamondLattice({pitch:.238,ix:[-41,41],iy:[-31,0],iz:[-41,42],
     offset:[0,-.135,-.135],inside:a=>!['sti','outside'].includes(npnRegion(a.x,-a.y,a.z))});
   const sq=(p,x,y,z)=>(p.x-x)**2+(p.y-y)**2+(p.z-z)**2;
   function nearest(set,x,y,z,allow=()=>true){
@@ -136,19 +142,19 @@ function npnTransport(table){
     }
     return hit;
   }
-  function ions(x,y,kind,charge){
-    const atom=nearest(atoms,x,-y,-.6,a=>!a.dopant&&npnRegion(a.x,-a.y,a.z)===kind);
-    if(atom&&sq(atom,x,-y,-.6)<.5)atom.dopant=charge;
+  // Take the nearest lattice site to the center of each regular volume
+  // element. The ring implants and substrate have different spacings.
+  const ions=new Map();
+  for(const a of atoms){
+    if(a.links.length<4)continue;
+    const kind=npnRegion(a.x,-a.y,a.z);
+    const pitch=kind==='emitter'||kind.endsWith('Tap')?.91:kind==='substrate'?3.6:2.45;
+    const cell=[a.x,a.y,a.z].map(v=>Math.floor(v/pitch));
+    const key=kind+cell.join('/');
+    const d=sq(a,...cell.map(n=>(n+.5)*pitch));
+    if(!ions.has(key)||d<ions.get(key).d)ions.set(key,{a,kind,d});
   }
-  for(const side of [-1,1]){
-    for(const x of [.36,1.08,1.8])ions(side*x,.45,'emitter','P');
-    for(const x of [3.78,4.23])ions(side*x,.45,'baseTap','B');
-    for(const x of [6.82,7.52,8.22])ions(side*x,.45,'collectorTap','P');
-    for(const x of [.9,2.85,4.65])ions(side*x,2.12,'base','B');
-    for(const y of [1.74,3.5])ions(side*8.7,y,'collector','P');
-    for(const x of [1.55,4.47,6.94])ions(side*x,5.45,'collector','P');
-    for(const x of [2.8,7.9])ions(side*x,7.05,'substrate','B');
-  }
+  for(const {a,kind} of ions.values())a.dopant=['base','baseTap','substrate'].includes(kind)?'B':'P';
 
   // Plan disjoint chains of neighboring bonds from a P+ terminal to each
   // exchange site. One moving vacancy and one opposite electron per hop.
@@ -158,12 +164,14 @@ function npnTransport(table){
     if(region!=='base')return true;
     // Keep the background majority population outside the widest displayed
     // space-charge bands. Directed carriers can cross both junctions.
-    return Math.abs(b.x)<4.96&&b.y>-2.60&&(Math.abs(b.x)>3.18||b.y< -1.68);
+    const r=Math.max(Math.abs(b.x),Math.abs(b.z));
+    return r<4.96&&b.y>-2.60&&(r>3.18||b.y< -1.68);
   }
-  function addLane(kind,sign,endX,endY,z){
-    const allow=b=>!reserved.has(b)&&sign*b.x>.05&&b.y>=-4&&Math.abs(b.z-z)<.67;
-    const source=nearest(bonds,sign*4,-.2,z,allow);
-    const goal=nearest(bonds,sign*endX,-endY,z,allow);
+  function addLane(kind,sign,endX,endY,z,crossbar=false){
+    const axis=b=>crossbar?b.z:b.x,across=b=>crossbar?b.x:b.z;
+    const allow=b=>!reserved.has(b)&&sign*axis(b)>.05&&b.y>=-4&&Math.abs(across(b)-z)<.67;
+    const point=(x,h)=>nearest(bonds,crossbar?z:sign*x,-h,crossbar?sign*x:z,allow);
+    const source=point(4,.2),goal=point(endX,endY);
     const parent=new Map([[source,null]]),queue=[source];
     for(let p=0;p<queue.length&&!parent.has(goal);p++){
       const u=queue[p];
@@ -176,7 +184,7 @@ function npnTransport(table){
     const chain=[];
     for(let b=goal;b;b=parent.get(b)){chain.unshift(b);reserved.add(b);}
     if(kind==='generation')chain.reverse();
-    lanes.push({kind,sign,chain,time:-.4-random()*.5,duration:.96+.2*random(),h:null,phase:'idle'});
+    lanes.push({kind,sign,chain,crossbar,z,time:-.4-random()*.5,duration:.96+.2*random(),h:null,phase:'idle'});
   }
   for(const s of [-1,1]){
     addLane('recombination',s,1.35,2.05,-.33);
@@ -184,6 +192,11 @@ function npnTransport(table){
     addLane('collector',s,6.14,1.52,-1.28);
   }
   addLane('generation',-1,4.05,3.18,-.8);
+  for(const s of [-1,1]){
+    addLane('recombination',s,1.35,2.05,1.25);
+    addLane('collector',s,6.14,1.52,3.25);
+    addLane('emitter',1,2,.55,s*1.75,true);
+  }
   const waves=[],thermalHoles=[],packets=[];
   function occupy(b,side=0){
     b.missing=side;
@@ -201,7 +214,7 @@ function npnTransport(table){
   function land(h){
     h.b.missing=-1;h.b=h.next.to;h.side=h.next.side;h.next=null;h.f=0;
   }
-  for(const [region,count] of [['base',17],['baseTap',8],['substrate',8]]){
+  for(const [region,count] of [['base',49],['baseTap',34],['substrate',55]]){
     const pool=bonds.filter(b=>neutral(b,region));
     pool.sort((a,b)=>a.x-b.x);
     for(let i=0;i<count&&pool.length;i++){
@@ -224,19 +237,22 @@ function npnTransport(table){
   // Mobile majority carriers in neutral N material use the same stochastic
   // bath as the other devices. Moving packets below show the directed flux.
   const baths=[];
-  function bath(count,x,y,w,h){
-    const gas=thermalEnsemble({count,bounds:[w,h,.65],sigma:1.6,correlation:.085,seed:Math.floor(1e8*random()),energy:()=>0,force:()=>0});
-    baths.push({gas,x,y});
+  function bath(count,x,y,z,w,h,d){
+    const gas=thermalEnsemble({count,bounds:[w,h,d],sigma:1.6,correlation:.085,seed:Math.floor(1e8*random()),energy:()=>0,force:()=>0});
+    baths.push({gas,x,y,z});
   }
-  bath(19,0,-.43,2.30,.26);
-  bath(13,0,-5.02,6.31,.68);
+  bath(36,0,-.43,0,2.30,.26,2.30);
+  bath(41,0,-5.02,0,6.31,.68,6.31);
   for(const sign of [-1,1]){
-    bath(8,sign*7.5,-.45,.86,.29);
-    bath(8,sign*7.9,-2.69,1.28,1.45);
+    bath(16,sign*7.5,-.45,0,.86,.29,8.35);
+    bath(12,0,-.45,sign*7.5,6.45,.29,.86);
+    bath(19,sign*7.9,-2.69,0,1.28,1.45,9.33);
+    bath(13,0,-2.69,sign*7.9,6.38,1.45,1.28);
   }
   function spawn(reverse,initial=0){
     const side=(serial++&1)?1:-1;
-    const p={reverse,f:initial,duration:1.81+.46*random(),path:npnRoute(reverse,random,side)};
+    // Stratify the samples so the middle cut regularly shows a whole path.
+    const p={reverse,f:initial,duration:1.81+.46*random(),path:npnRoute(reverse,random,side,serial%4===1)};
     packets.push(p);return p;
   }
   for(let i=0;i<18;i++)spawn(false,(i+random())/18);
@@ -313,11 +329,22 @@ function npnTransport(table){
     const last=l.chain.at(-2).nb.find(e=>e.to===l.chain.at(-1)),end=last.to.slots[last.side];
     const start=l.kind==='collector'?7.5:l.kind==='emitter'?2.25:1.25;
     const jitter=Math.sin(Math.PI*f);
-    return {x:s*start*(1-f)+end.x*f+.11*jitter*Math.sin(18*f),y:end.y*f+.11*jitter*Math.cos(23*f),z:-.25*(1-f)+end.z*f};
+    const u=npnClip(Math.floor(l.z*2)*.5+.25,-2.25,2.25);
+    return {x:(l.crossbar?u:s*start)*(1-f)+end.x*f+.11*jitter*Math.sin(18*f),
+      y:end.y*f+.11*jitter*Math.cos(23*f),z:(l.crossbar?s*start:u)*(1-f)+end.z*f};
   }
-  function track(){
-    let best=null;
-    for(const p of packets)if(!best||p.f<best.f)best=p;
+  function canTrack(p,plane){
+    return p.path(p.f+clock.remainder/p.duration).z<=plane;
+  }
+  function track(plane=Infinity){
+    // Prefer a path that will remain in the retained material through collection.
+    let best=null,rank=Infinity;
+    for(const p of packets){
+      if(!canTrack(p,plane))continue;
+      let score=p.f;
+      for(let j=1;j<=40;j++)if(p.path(p.f+(1-p.f)*j/40).z>plane){score++;break;}
+      if(score<rank){rank=score;best=p;}
+    }
     if(best){tag=best;hold=0;return true;}
     return false;
   }
@@ -344,24 +371,24 @@ function npnTransport(table){
   },dt=>{for(const {gas} of baths)gas.advance(dt);});
   function draw(gfx,camera,state,active){
     gfx.begin(camera,state,active,waves);
-    for(const {gas,x,y} of baths){
+    for(const {gas,x,y,z} of baths){
       const pos=gas.display;
-      for(let i=0;i<pos.length;i+=3)gfx.mobile({x:x+pos[i],y:y+pos[i+1],z:pos[i+2]-.83});
+      for(let i=0;i<pos.length;i+=3)gfx.mobile({x:x+pos[i],y:y+pos[i+1],z:z+pos[i+2]});
     }
     for(const p of packets){
-      const xyz=p.path(p.f);
+      const xyz=p.path(p.f+clock.remainder/p.duration);
       gfx.mobile(xyz);if(tag===p)gfx.track(xyz);
     }
-    for(const h of thermalHoles)gfx.showHole(h);
+    for(const h of thermalHoles)gfx.showHole(h.next?{...h,f:h.f+clock.remainder/.15}:h);
     for(const l of lanes){
-      if(l.h)gfx.showHole(l.h);
-      const e=eventElectron(l);if(e)gfx.mobile(e);
+      if(l.h)gfx.showHole(l.h.next?{...l.h,f:l.h.f+clock.remainder*(l.chain.length-1)/l.duration}:l.h);
+      const e=eventElectron({...l,time:l.time+clock.remainder});if(e)gfx.mobile(e);
     }
     gfx.end();
   }
   // Stagger the supply paths while retaining a deterministic opening frame.
   lanes[0].time=0;lanes[4].time=-.12;lanes[3].time=-.37;
   clock.advance(.79);
-  return {atoms,bonds,holes:thermalHoles,packets,lanes,waves,measure,setBias,track,status,draw,eventElectron,untrack(){tag=null;hold=0;},
+  return {atoms,bonds,holes:thermalHoles,packets,lanes,waves,measure,setBias,track,status,draw,canTrack:plane=>packets.some(p=>canTrack(p,plane)),eventElectron,untrack(){tag=null;hold=0;},
     get bias(){return bias;},get time(){return clockTime;},advance:dt=>clock.advance(dt)};
 }

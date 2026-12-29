@@ -36,7 +36,7 @@ function mosView(d,mos){
     ['depletion','Depletion region','#b3a6de','Depleted silicon at the two junctions and under the gate']
   ];
   const chartSpace=3.57;
-  let updateUI,headroom=chartSpace;
+  let updateUI,headroom=chartSpace,across=true;
   createViewer({
     ...spec,get top(){return spec.top+headroom;},width:2*halfX,subtitle:mos.status(),device:spec.device+' · '+measured,
     layers:[...carriers,...parts],animation:true,fullPlan:true,
@@ -227,7 +227,7 @@ function mosView(d,mos){
         'Strong inversion':'#219775','N⁺ source':'#368de0','N⁺ drain':'#368de0','P⁺ source':'#da554b','P⁺ drain':'#da554b'};
       let lastStatus,auto;
       updateUI=plan=>{
-        const label=plan?measured:mos.status(probe.x);
+        const label=plan?measured:across?mos.status(probe.x):'STI';
         if(label!==lastStatus){
           setSubtitle(label);panel.style.setProperty('--phase',colors[label]||'#92a2b0');lastStatus=label;
         }
@@ -281,7 +281,7 @@ function mosView(d,mos){
       materials.sd.userData.baseGlow.copy(materials.sd.emissive);
       const rear=glass('rear isolation',0xe2eff5,.1);
       // Preserve the complete layout polygons in Top. Crop the solid device
-      // through mid-channel in 3D/Front and insert the transparent silicon.
+      // at the visible plane in 3D/Front and insert the transparent silicon.
       const terminals={B:[],S:[],G:[],D:[]};
       function terminal(layer,name,color,x,y,z,w,h,where){
         if(layer==='metal'&&where!=='plan'){
@@ -293,8 +293,8 @@ function mosView(d,mos){
       spec.build({...api,materials,
         box(layer,mat,...args){
           if(layer==='body')return;
-          const behind=layer==='sti'&&args[2]<0&&args[5]<=-Z(0);
-          if(behind)args[0]=bodyTap.left;
+          const behind=layer==='sti'&&args[2]<0&&args[5]<=-Z(0)&&front>-Z(0);
+          if(layer==='sti'&&args[2]<0&&(args[5]<=-Z(0)||args[4]>=Z(0)))args[0]=bodyTap.left;
           return api.box(layer,behind?rear:mat,...args);
         },
         profile(layer,mat,path,...args){
@@ -303,7 +303,7 @@ function mosView(d,mos){
             path=path.map(([x,y])=>[x===-dieX?bodyTap.x+bodyTap.half:x,y]);
           return api.profile(layer,mat,path,...args);
         },
-        mark(layer,...args){if(layer==='metal')return terminal(layer,...args);}
+        mark(layer,...args){if(layer==='metal'&&args.at(-1)!=='plan')return terminal(layer,...args);}
       },front);
       addBodyTerminal(d,{...api,materials,mark:terminal},front,pChannel?'N⁺':'P⁺');
       if(pChannel)api.footprint('body',bodyTap.left,dieX,-dieZ,dieZ,base);
@@ -313,34 +313,41 @@ function mosView(d,mos){
       for(const mesh of groups.sd.children)if(!mesh.userData.plan)mesh.renderOrder=1.2;
       // In the PMOS projection the bond chains align with the center of
       // each diffusion. Leave the middle of the chains clear for vacancies.
-      for(const side of [-1,1]){
-        if(pChannel)mark('sd','P⁺','#983843',side*(outer-.26),-.72,.012,.50,.29,'front');
-        else mark('sd','N⁺','#fbfdff',side*3.55,-.87,.012,.50,.29,'front');
+      across=Math.abs(front)<Z(0);
+      document.getElementById('panel').classList.toggle('outside-channel',!across);
+      for(const id of ['field-key','bulk'])document.getElementById(id).inert=!across;
+      if(across)for(const side of [-1,1]){
+        if(pChannel)mark('sd','P⁺','#983843',side*(outer-.26),-.72,front+.012,.50,.29,'front');
+        else mark('sd','N⁺','#fbfdff',side*3.55,-.87,front+.012,.50,.29,'front');
       }
       // Draw each tag on the cut face of its own trench, not on silicon.
-      for(const [left,right] of [[bodyTap.left,bodyTap.x-bodyTap.half],[bodyTap.x+bodyTap.half,-outer],[outer,dieX]])
+      for(const [left,right] of across?[[bodyTap.left,bodyTap.x-bodyTap.half],[bodyTap.x+bodyTap.half,-outer],[outer,dieX]]:[[bodyTap.left,dieX]])
         mark('sti','STI','#476077',(left+right)/2,-.87,front+.025,.60,.29,'front');
-      mark('body',pChannel?'N-well':'P-type','#fffcf6',0,base+.29,.013,1.10,.31,'front');
+      mark('body',pChannel?'N-well':'P-type','#fffcf6',0,base+.29,front+.013,1.10,.31,'front');
       // Keep the metallurgical junction separate from the continuous
       // majority carrier deficit, which comes from the live potential solution.
-      const cols=512,lines=160,pixels=new Uint8Array(cols*lines*4);
-      for(let j=0;j<lines;j++)for(let i=0;i<cols;i++){
-        const x=cx+halfX*(2*(i+.5)/cols-1),y=base*(j+.5)/lines;
-        const pixel=4*(j*cols+i);
-        pixels[pixel]=mos.inDiffusion({x,y,z:0})?255:0;
-        pixels[pixel+3]=255;
-      }
-      const fieldMap=new T.DataTexture(pixels,cols,lines,T.RGBAFormat);
-      fieldMap.minFilter=fieldMap.magFilter=T.LinearFilter;fieldMap.needsUpdate=true;
-      const samples=192,values=new Uint8Array(section.columns*samples*4);
-      const density=new T.DataTexture(values,section.columns,samples,T.RGBAFormat);
-      density.minFilter=density.magFilter=T.LinearFilter;
+      const {fieldMap,density,samples,values}=api.retain('profile',()=>{
+        const cols=512,lines=160,pixels=new Uint8Array(cols*lines*4);
+        for(let j=0;j<lines;j++)for(let i=0;i<cols;i++){
+          const x=cx+halfX*(2*(i+.5)/cols-1),y=base*(j+.5)/lines;
+          const pixel=4*(j*cols+i);
+          pixels[pixel]=mos.inDiffusion({x,y,z:0})?255:0;
+          pixels[pixel+3]=255;
+        }
+        const fieldMap=new T.DataTexture(pixels,cols,lines,T.RGBAFormat);
+        fieldMap.minFilter=fieldMap.magFilter=T.LinearFilter;fieldMap.needsUpdate=true;
+        const samples=192,values=new Uint8Array(section.columns*samples*4);
+        const density=new T.DataTexture(values,section.columns,samples,T.RGBAFormat);
+        density.minFilter=density.magFilter=T.LinearFilter;
+        fieldMap.userData.retained=density.userData.retained=true;
+        return {fieldMap,density,samples,values};
+      });
       const channel={value:0},band={value:1},implants={value:1};
       let version=-1;
       const dimensions=new T.Vector4(gate,outer,Z(0),stack.field*scale);
       const tap={value:new T.Vector2(bodyTap.x,bodyTap.half)};
       const activeBody=crystalGlass(api,{
-        extent:[halfX,-base/2,dieZ/2],origin:[cx,base/2,-dieZ/2],cut:.078,
+        extent:[halfX,-base/2,(dieZ+front)/2],origin:[cx,base/2,(front-dieZ)/2],cut:.078,
         uniforms:{band,implants,channel,tap,density:{value:density},texel:{value:new T.Vector2(1/section.columns,1/samples)},device:{value:dimensions},crossSection:{value:fieldMap}},
         declarations:'uniform vec4 device; uniform vec2 texel,tap; uniform sampler2D crossSection,density; uniform float channel,implants;',
         region:`
@@ -366,7 +373,9 @@ function mosView(d,mos){
           opacity=clamp(opacity+.27*implant+.33*sheet+.29*depletion,0.,.96);
         `
       });
-      const drawSection=sectionDisplay(api,section,{scale,front,ceiling:d.metalTop,probe,warp:surfaceScale});
+      // The 2D probe is only defined through active silicon.
+      const drawSection=api.retain('probe',()=>sectionDisplay(api,section,{scale,front,ceiling:d.metalTop,probe,warp:surfaceScale}));
+      drawSection.section(front,across);
       const particles=carrierRenderer(api,mos,{extent:[halfX,-base,dieZ],radius,capacity:mos.capacity,size:.77,latticeFade:true,separateBonds:true});
       return {
         advance(dt){mos.advance(dt);},
@@ -382,7 +391,7 @@ function mosView(d,mos){
           if(changed){
             section.tint(values,samples,surfaceScale.depth);density.needsUpdate=true;version=section.version;
           }
-          drawSection(camera,changed);
+          if(across)drawSection(camera,changed);else probe.place(null);
           particles.begin(camera,state,active,mos.waves);
           for(const h of mos.holes)particles.showHole(mos.viewHole(h),h.special&&h.event.focus);
           for(const e of mos.electrons){

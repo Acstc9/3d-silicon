@@ -13,8 +13,9 @@ const snapshot=()=>JSON.stringify([m.vsg,m.vsd,m.vbs,m.time,m.electrons,m.tally,
   m.bonds.indexOf(h.b),h.b.missing,m.bonds.indexOf(h.next?.to),h.f])]);
 const start=snapshot();
 const donors=m.atoms.filter(a=>a.dopant==='P'),acceptors=m.atoms.filter(a=>a.dopant==='B');
-assert.equal(donors.filter(m.inTap).length,4);
-assert.equal(acceptors.length,8);
+assert.equal(donors.filter(m.inTap).length,8);
+assert.equal(acceptors.length,16);
+for(const s of [-1,1])assert(m.electrons.some(e=>e.z*s>3)&&m.lanes.some(l=>l[0].z*s>3));
 assert(acceptors.every(m.inDiffusion)&&donors.every(a=>!m.inDiffusion(a)));
 assert(m.atoms.every(m.inSi));
 for(const a of [...donors,...acceptors])assert.equal(a.links.length,4);

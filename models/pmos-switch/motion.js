@@ -31,10 +31,10 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
   const smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
   const junction=x=>stack.extension*scale+(depth-stack.extension*scale)*smooth((Math.abs(x)-gate+.016*scale)/(.171*scale));
   const section=pmosSection(device,{gate,outer,contact,junction});
-  const inDiffusion=p=>Math.abs(p.x)>=gate-.016*scale&&Math.abs(p.x)<=outer&&p.z>=-extent&&p.y>=-junction(p.x);
-  const inTap=p=>Math.abs(p.x-bodyTap.x)<bodyTap.half&&p.z>=-extent&&p.y>=-depth;
-  const inSi=p=>p.y<0&&p.y>base+.05&&p.x>bodyTap.left+.06&&p.x<dieX-.06&&p.z<0&&p.z> -dieZ+.06&&
-    (p.y< -sti-.04||(p.z> -extent&&(Math.abs(p.x)<outer||Math.abs(p.x-bodyTap.x)<bodyTap.half)));
+  const inDiffusion=p=>Math.abs(p.x)>=gate-.016*scale&&Math.abs(p.x)<=outer&&Math.abs(p.z)<=extent&&p.y>=-junction(p.x);
+  const inTap=p=>Math.abs(p.x-bodyTap.x)<bodyTap.half&&Math.abs(p.z)<=extent&&p.y>=-depth;
+  const inSi=p=>p.y<0&&p.y>base+.05&&p.x>bodyTap.left+.06&&p.x<dieX-.06&&Math.abs(p.z)<dieZ-.06&&
+    (p.y< -sti-.04||(Math.abs(p.z)<extent&&(Math.abs(p.x)<outer||Math.abs(p.x-bodyTap.x)<bodyTap.half)));
   let seed=58312;
   const uniform=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)+.5)/4294967296;
   const between=(lo,hi)=>lo+(hi-lo)*uniform();
@@ -47,7 +47,7 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
   // physical bonds sharing one silicon site, even at the diffusion edges.
   const pitch=.3625;
   const {atoms,bonds}=diamondLattice({
-    pitch,ix:[-35,31],iy:[-10,0],iz:[-31,22],offset:[0,-.068,0],inside:inSi,
+    pitch,ix:[-35,31],iy:[-10,0],iz:[-31,36],offset:[0,-.068,0],inside:inSi,
     orient(a){
       const {x,z}=a;
       a.x=(x-z)*Math.SQRT1_2;
@@ -75,14 +75,14 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
     if(!a)throw Error('Missing tetrahedral site');
     a.dopant=symbol;
   }
-  for(const side of [-1,1]){
+  for(const face of [-1,1])for(const side of [-1,1]){
     for(const [x,z] of [[3.55,-.72],[3.15,-2.14],[3.6,-3.65],[3.1,-5.02]])
-      dope('B',x*side,-.71,z,inDiffusion);
+      dope('B',x*side,-.71,face*z,inDiffusion);
     for(const [x,y,z] of [[.77,-.74,-1.4],[1.62,-1.08,-3.65],[3.58,-2.35,-1.4],
         [1.33,-2.65,-2.8],[4.33,-2.57,-4.5],[2.62,-2.7,-6.85]])
-      dope('P',x*side,y,z,a=>!inDiffusion(a)&&!inTap(a));
+      dope('P',x*side,y,face*z,a=>!inDiffusion(a)&&!inTap(a));
   }
-  for(const z of [-.6,-2.2,-3.8,-5.16])dope('P',bodyTap.x,-.62,z,inTap);
+  for(const z of [-.6,-2.2,-3.8,-5.16,.6,2.2,3.8,5.16])dope('P',bodyTap.x,-.62,z,inTap);
 
   const holes=[],electrons=[],waves=[];
   const tally={fromS:0,fromD:0,toS:0,toD:0,through:0,reverse:0,generated:0,recombined:0,
@@ -99,9 +99,9 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
     holes.splice(holes.indexOf(h),1);
   }
   // Representative P+ holes exchange with adjacent valence electrons
-  // independently of the six surface chains that connect the terminals.
+  // independently of the surface chains that connect the terminals.
   const pools=bonds.filter(b=>b.implant&&!b.lane&&Math.abs(b.x)>gate+.55);
-  for(const side of [-1,1])for(let i=0;i<12;i++){
+  for(const side of [-1,1])for(let i=0;i<24;i++){
     const b=pick(pools.filter(b=>b.missing===-1&&b.x*side>0));
     const h=vacancy(b,'pool',side);h.wait=between(.03,.6);
   }
@@ -109,9 +109,9 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
     const origin={x,y,z};
     electrons.push({...origin,origin,surface,mode:'well',vx:0,vy:0,vz:0});
   };
-  for(let i=0;i<12;i++)well(-1.68+.672*(i%6),-.065-between(.02,.19),i<6?between(-1.5,-.37):between(-5.5,-2),true);
-  for(let i=0;i<25;i++)well(between(-5.89,4.69),between(base+.42,-2.03),between(-6.8,-.37));
-  for(const z of [-.5,-1.78,-3.19,-4.8])well(bodyTap.x,-.6,z);
+  for(const face of [-1,1])for(let i=0;i<12;i++)well(-1.68+.672*(i%6),-.065-between(.02,.19),face*(i<6?between(.37,1.5):between(2,5.5)),true);
+  for(let i=0;i<50;i++)well(between(-5.89,4.69),between(base+.42,-2.03),between(-8.9,8.9));
+  for(const z of [-.5,-1.78,-3.19,-4.8,.5,1.78,3.19,4.8])well(bodyTap.x,-.6,z);
   let time=0,elapsed=0,cycle=true,vsg=0,vsd=.1,vbs=0;
   const period=12;
   function ramp(t){
@@ -173,7 +173,7 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
       e[v]=e[v]*.95+between(-.225,.225)+dt*21*(aim-e[axis]);
       const trial=e[axis]+dt*e[v];
       const p={...e,[axis]:trial};
-      if(!inSi(p)||inDiffusion(p)||p.y>-.07||p.z>-.09||
+      if(!inSi(p)||inDiffusion(p)||p.y>-.07||
          (e.surface&&p.y>-.68*e.edge&&p.y>e.y)||(!e.surface&&o.y< -sti&&p.y> -sti-.13)||
          (inTap(o)&&!inTap(p))){e[v]*=-.66;continue;}
       e[axis]=trial;
@@ -291,7 +291,7 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
     const wanted=deep?{x:.38,y:-2.73,z:-1.04}:{x:tx,y:surface?-.60:-1.42,z:-1.04};
     const candidates=[];
     for(const b of bonds){
-      if(!free(b)||b.lane||b.implant||Math.abs(b.x)>outer||b.z< -extent)continue;
+      if(!free(b)||b.lane||b.implant||Math.abs(b.x)>outer||Math.abs(b.z)>extent)continue;
       if(deep){if(b.y< -2.2)candidates.push({b});continue;}
       for(const k of b.nb){
         const ok=surface?k.to.lane&&Math.abs(k.to.x)<gate-.24:
@@ -421,7 +421,7 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
     return {x:prev.x+a*(e.x-prev.x),y:prev.y+a*(e.y-prev.y),z:prev.z+a*(e.z-prev.z)};
   }
   const viewHole=h=>h.next?{...h,f:Math.max(0,h.f-(dt-timer.remainder)/h.duration)}:h;
-  return {atoms,bonds,holes,electrons,waves,radius,capacity:192,lanes,gate,outer,contact,section,period,tally,
+  return {atoms,bonds,holes,electrons,waves,radius,capacity:384,lanes,gate,outer,contact,section,period,tally,
     inDiffusion,inSi,inTap,junction,reset,setManual,setBias,setCycle,generatePair,viewPoint,viewHole,
     status:(x=0)=>section.surface(x),advance:seconds=>timer.advance(seconds),
     get eventLabel(){return tracked?.label||'';},get cycle(){return cycle;},

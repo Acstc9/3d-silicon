@@ -122,7 +122,8 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
   const holes=!!section.hole,source=section.sourceV||0;
   const carrier=holes?'Hole':'Electron',reference=holes?section.na:section.nd;
   const concentration=s=>holes?s.p:s.n;
-  const z=front+.088, half=scale*section.half, maxDepth=section.depth.at(-1);
+  let z=front+.088;
+  const half=scale*section.half, maxDepth=section.depth.at(-1);
   const W=2*half+2.04,H=2.98,cy=ceiling+2.04;
   const tex=api.texture(Math.round(140*W),Math.round(140*H),()=>{});
   const chart=add('energy',new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({
@@ -277,7 +278,7 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
     }
     return dragging;
   };
-  return (camera,changed)=>{
+  function draw(camera,changed){
     eye=camera;
     const {h,x,curve,vector}=probe,visible=groups.energy.visible,field=groups.field.visible;
     const resample=changed||!cache||visible!==cache.visible||h!==cache.h||curve!==cache.curve;
@@ -289,5 +290,13 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
       cache={h,x,curve,vector,visible,field};
     }
     placeReadout(camera);
+  }
+  draw.section=(front,enabled)=>{
+    const next=front+.088;
+    for(const group of [groups.field,groups.energy])for(const mesh of group.children){
+      mesh.position.z+=next-z;mesh.layers.set(enabled?0:1);
+    }
+    z=next;plane.constant=-z;eye=cache=dragging=null;
   };
+  return draw;
 }

@@ -19,15 +19,21 @@ function bondExchange(empty,filled,via,f){
 // Keep one set of meshes and materials for the lifetime of a specimen.
 // begin() paints occupied valence slots. The project adds its mobile charges
 // and contact exchanges, then end() flushes the instance buffers once.
-function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radius,capacity,size=1,latticeFade=false,separateBonds=false,waveLayer='lattice'}){
-  let camera;
+function carrierRenderer(api,sample,options){
+  const make=()=>carrierBuffers(api,sample,options);
+  return api.retain?api.retain('carriers',make):make();
+}
+function carrierBuffers(api,{atoms,bonds,holes},{latticeDepth=Infinity,extent:[X,Y,Z],radius,capacity,size=1,latticeFade=false,separateBonds=false,waveLayer='lattice'}){
+  const {T,add,paint}=api;
+  let camera,plane=Infinity,back=-Infinity;
+  const visible=p=>p.z<=plane;
   const transform=new T.Matrix4(),up=new T.Vector3(0,1,0),q=new T.Quaternion();
   const diff=new T.Vector3(),center=new T.Vector3(),scale=new T.Vector3();
   const v=p=>new T.Vector3(p.x,p.y,p.z);
   const sat=x=>Math.max(0,Math.min(1,x));
   const smooth=x=>{x=sat(x);return x*x*(3-2*x);};
   const at=(place,point,r,energy=0)=>{
-    if(r>.0005)place(transform.makeScale(r,r,r).setPosition(point.x,point.y,point.z),energy);
+    if(r>.0005&&visible(point))place(transform.makeScale(r,r,r).setPosition(point.x,point.y,point.z),energy);
   };
   function arc(from,to,t,lift){
     const p=v(from).lerp(to,t);
@@ -136,7 +142,7 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
   const electronMark=locator('electrons','vec3(.015,.42,.97)');
   const holeMark=locator('holes','vec3(.95,.20,.13)');
   const billboard=(place,p,r,energy,camera)=>{
-    if(Math.abs(energy)<.001||r<=0)return;
+    if(Math.abs(energy)<.001||r<=0||!visible(p))return;
     center.set(p.x,p.y,p.z);scale.setScalar(r);
     place(transform.compose(center,camera.quaternion,scale),energy);
   };
@@ -218,6 +224,7 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
   const paired=bondPopulation('valence',2*bonds.length);
   const movingBond=bondPopulation('transfer',Math.max(capacity,holes.length+4));
   function occupy(mesh,p){
+    if(!visible(p))return;
     mesh.setMatrixAt(mesh.count++,transform.makeTranslation(p.x,p.y,p.z));
   }
   // Follow the instantaneous bond positions through a local lattice vibration.
@@ -225,12 +232,14 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
   for(const b of bonds){b.points=b.slots.map(v);b.axis=new T.Vector3();}
   let used=0;
   function mobile(p,f=1){
-    if(f<.005)return;
+    if(f<.005||!visible(p))return;
     transform.makeScale(f,f,f).setPosition(p.x,p.y,p.z);
     balls.setMatrixAt(used++,transform);
   }
   function begin(eye,state,active,waves=[],snapshot=null){
     camera=eye;
+    plane=api.plane??Infinity;
+    back=Number.isFinite(latticeDepth)&&Number.isFinite(plane)?plane-latticeDepth:-Infinity;
     for(const {mesh,mat,layer} of batches){
       mesh.count=0;
       mat.uniforms.zoom.value=sat((state.zoom-1)/2.3);
@@ -238,7 +247,10 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
     }
     used=0;
     if(separateBonds)paired.count=movingBond.count=0;
+    // A shallow layer of bonds keeps the exposed crystal legible. Charge
+    // transport continues throughout the volume behind the cut.
     for(const a of atoms){
+      if(a.z<back-.5||a.z>plane+.5)continue;
       a.p.set(a.x,a.y,a.z);a.heat=0;
       for(const w of waves){
         diff.subVectors(a.p,w.origin);
@@ -248,6 +260,7 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
         a.p.addScaledVector(diff,.146*amp*Math.sin(age*34)/d);
         a.heat=Math.max(a.heat,(w.heat?1.65:.73)*amp);
       }
+      if(a.p.z<back)continue;
       const ion=a.dopant?(snapshot?snapshot.ionization.get(a):1):0;
       if(ion)at(dopant,a.p,.122*size*Math.sqrt(ion),a.dopant==='B'?-1:1);
       if(!ion||ion<.5)at(silicon,a.p,(.084+.015*a.heat)*size*(1-ion),a.heat);
@@ -262,13 +275,21 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
       }
     }
     for(const b of bonds){
+      if(b.z<back-.25||b.z>plane+.25)continue;
       const a=b.a.p,c=b.b.p,heat=Math.max(b.a.heat,b.b.heat);
       b.axis.subVectors(c,a);const len=b.axis.length();b.axis.normalize();
-      center.lerpVectors(a,c,.5);
-      q.setFromUnitVectors(up,b.axis);scale.set(.016*size,len,.016*size);
-      wires(transform.compose(center,q,scale),heat);
+      // Trim a straddling bond at the plane instead of dropping both atoms.
+      const lo=Math.min(a.z,c.z),hi=Math.max(a.z,c.z);
+      if(lo>plane||hi<back)continue;
+      const first=hi===lo?0:sat((back-lo)/(hi-lo)),last=hi===lo?1:sat((plane-lo)/(hi-lo));
+      if(last>first){
+        center.lerpVectors(a,c,a.z<c.z?(first+last)/2:1-(first+last)/2);
+        q.setFromUnitVectors(up,b.axis);scale.set(.016*size,len*(last-first),.016*size);
+        wires(transform.compose(center,q,scale),heat);
+      }
       for(let j=0;j<2;j++){
         const p=b.points[j].lerpVectors(a,c,j ? .603:.397);
+        if(p.z<back)continue;
         if((snapshot?snapshot.missing.get(b):b.missing)!==j){
           if(separateBonds){
             if(paired.parent.visible)occupy(paired,p);
@@ -296,14 +317,21 @@ function carrierRenderer({T,add,paint},{atoms,bonds,holes},{extent:[X,Y,Z],radiu
     if(mark)track(vacancy,true);
   }
   function end(){
+    function upload(buffer,n){
+      if(!n)return;
+      if(buffer.clearUpdateRanges){
+        buffer.clearUpdateRanges();buffer.addUpdateRange(0,n*buffer.itemSize);
+      }
+      buffer.needsUpdate=true;
+    }
     if(separateBonds){
-      if(paired.count)paired.instanceMatrix.needsUpdate=true;
-      movingBond.instanceMatrix.needsUpdate=true;
+      upload(paired.instanceMatrix,paired.count);
+      upload(movingBond.instanceMatrix,movingBond.count);
     }
     glow.count=balls.count=used;
-    balls.instanceMatrix.needsUpdate=true;balls.boundingSphere=null;
+    upload(balls.instanceMatrix,used);balls.boundingSphere=null;
     for(const {mesh,attr} of batches){
-      mesh.instanceMatrix.needsUpdate=true;attr.needsUpdate=true;
+      upload(mesh.instanceMatrix,mesh.count);upload(attr,mesh.count);
     }
 
   }

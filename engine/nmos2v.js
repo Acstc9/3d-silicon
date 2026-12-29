@@ -21,7 +21,7 @@ function nmos2v({scale=2.2,halfWidth=1.90,display={}}={}){
   const spec={
     title:'NMOS',subtitle:'W '+W.toFixed(2)+' µm   ·   L '+L.toFixed(2)+' µm',
     technology:'TSMC 180 nm  ·  1.8 V', device:'tsmc18rf / nmos2v · 1 finger',
-    width:2*dieX,depth:2*dieZ,base,top:metalTop,cut:50,baseLayer:'body',gridStep:scale*.5,
+    width:2*dieX,depth:2*dieZ,base,top:metalTop,cut:50,fullPlan:true,baseLayer:'body',gridStep:scale*.5,
     layers:[
       ['metal','Metal 1','#00cddd','METAL1 · Source, gate and drain conductors'],
       ['via','Contacts','#ffca18','CONT · 6 per source or drain, 2 on the gate extension'],
@@ -96,7 +96,8 @@ function nmos2v({scale=2.2,halfWidth=1.90,display={}}={}){
         pad('metal',m.liner,xa,xb,metalBase,metalBase+trim,za,zb,.006);
         pad('metal',m.metal,xa,xb,metalBase+trim,metalTop,za,zb,.025);
         const midZ=(Math.min(zb,front)+za)/2,center=(xa+xb)/2;
-        mark('metal',letter,'#ffffff',center,metalTop+.009,midZ,.42,.44);
+        if(front>za+.025)mark('metal',letter,'#ffffff',center,metalTop+.009,midZ,.42,.44);
+        mark('metal',letter,'#ffffff',center,metalTop+.012,(zb+za)/2,.42,.44,'plan');
         if(front>za+.025)mark('metal',letter,'#fff',center,(metalTop+metalBase)/2,Math.min(front,zb)+.006,.455,.46,'end');
       }
     }

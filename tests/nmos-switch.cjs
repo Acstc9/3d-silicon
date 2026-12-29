@@ -34,14 +34,17 @@ for(const cut of other){
 console.log('Verified the 19 original rectangles and 14 contacts, plus the separate body tap with 6 contacts.');
 const m=mosTransport(),dt=1/120;
 const initialHoles=m.holes.length;
-const surface=()=>m.holes.filter(h=>h.b.y>-.85&&h.b.inside).length;
+// Compare occupancy per half-width to the previous central section.
+const surface=()=>m.holes.filter(h=>h.b.y>-.85&&h.b.inside).length/2;
 const snapshot=()=>JSON.stringify([m.time,m.vgs,m.drain,m.bulk,m.electrons,m.tally,m.holes.map(h=>[
   m.bonds.indexOf(h.b),h.b.missing,m.bonds.indexOf(h.next?.to),h.f])]);
 const initial=snapshot();
 const ions=m.atoms.filter(a=>a.dopant);
-assert.equal(ions.length,24);
+assert.equal(ions.length,48);
+assert.equal(m.ports.length,6);
+for(const s of [-1,1])assert(m.electrons.some(e=>e.z*s>3)&&m.holes.some(h=>h.b.z*s>3));
 const inTap=p=>Math.abs(p.x-bodyTap.x)<bodyTap.half&&p.y> -m.depth;
-assert.equal(ions.filter(a=>inTap(a)&&a.dopant==='B').length,4);
+assert.equal(ions.filter(a=>inTap(a)&&a.dopant==='B').length,8);
 assert(m.holes.some(h=>inTap(h.b)));
 for(const a of ions){
   assert.equal(a.links.length,4);
@@ -65,7 +68,7 @@ function audit(){
   assert.equal(m.holes.length,initialHoles+m.tally.generated-m.tally.recombined-m.tally.tap);
   maxCount=Math.max(maxCount,m.electrons.length);
   for(const e of m.electrons){
-    assert(e.y<=0&&e.z<0&&Math.abs(e.x)<=m.outer);
+    assert(e.y<=0&&Math.abs(e.z)<switchingDevice.Z(0)&&Math.abs(e.x)<=m.outer);
     if(e.mode==='enter'||e.mode==='pool')assert(!e.pairHighlight);
     if(e.mode==='bulk'){
       assert(!m.nType(e)&&m.inSi(e)&&Math.abs(e.x)<m.gate);
@@ -114,8 +117,11 @@ assert.equal(snapshot(),auto);
 console.log('Reproduced an automatic cycle at 30 and 120 fps. Confirmed S → D transport and turn-off at both ends.');
 m.reset();m.setManual(0);run(2);
 assert(surface()>=5&&!m.sheet&&!m.tally.through);
+const initialSurface=surface(),initialP=m.section.sample(0,0).p;
 m.setManual(.31);run(2);
-assert(m.band>0&&m.target===0&&surface()<4);
+// At this bias the full-width sampler resolves one weak-inversion electron.
+assert(m.band>0&&m.target===1&&surface()<initialSurface);
+assert(m.section.sample(0,0).p<initialP/100);
 m.setManual(1.8);run(6);
 assert(m.sheet>10&&surface()<3&&m.tally.through>0);
 const frozen=snapshot();m.advance(0);assert.equal(snapshot(),frozen);

@@ -5,6 +5,11 @@
 <!-- walkthrough -->
 The source stays at **1.80 V**. Raising **Gate VSG** lowers the actual gate voltage. Use **Front** for the silicon cross section and read the terminal values above it.
 
+## Move the cut
+
+1. Select **3D** and press **Pause**. Move **Cutaway** to **0%** to see the whole device. Slide to **50%** to expose the channel and its probe.
+2. Choose **Top** to see all the contacts. Return to **Front**. The cut stays at **50%**. Move past the far end of the channel to see the isolation, then return to **50%** and press **Play**.
+
 ## Start with zero drain bias
 
 1. Choose **Front**. Set **Gate VSG**, **Drain VSD** and **Well VBS** to **0.00 V**. Set **X · Position** to **Gate center** and **Y · Depth** to **Surface**. Choose **Hole concentration**.

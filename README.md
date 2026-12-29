@@ -2,9 +2,9 @@
 
 [Open the interactive models](https://silicon-3d.pages.dev/) · [PN junction](https://silicon-3d.pages.dev/pn-junction/) · [NMOS](https://silicon-3d.pages.dev/nmos/) · [PMOS](https://silicon-3d.pages.dev/pmos/) · [Guard Rings](https://silicon-3d.pages.dev/guard-ring/)
 
-Explore how charge moves through silicon. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
+Explore analog integrated circuit design with interactive 3D models. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
 
-Open [Basic Semiconductor Devices](https://silicon-3d.pages.dev/devices/) for junctions and transistors or [Layout Techniques](https://silicon-3d.pages.dev/layout/) for guard rings. [Device Characterization](https://silicon-3d.pages.dev/characterization/) and [GDS to 3D](https://silicon-3d.pages.dev/gds/) have no published models yet.
+Open [Basic Semiconductor Devices](https://silicon-3d.pages.dev/devices/) for junctions and transistors or [Layout Techniques](https://silicon-3d.pages.dev/layout/) for guard rings. The other sections are [Device Characterization](https://silicon-3d.pages.dev/characterization/), [Operational Amplifiers](https://silicon-3d.pages.dev/operational-amplifiers/), [Data Converters](https://silicon-3d.pages.dev/data-converters/), [GDS to 3D](https://silicon-3d.pages.dev/gds/), [RF Effects](https://silicon-3d.pages.dev/rf-effects/) and [Signal Chains](https://silicon-3d.pages.dev/signal-chains/). They have no published models yet.
 
 | Start with a question | Model and guide | Source |
 | --- | --- | --- |

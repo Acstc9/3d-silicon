@@ -18,10 +18,18 @@ function checkLinks(file){
 }
 checkLinks('README.md');
 const template=read('website/index.html'),home=directory(template),index=guideIndex();
-assert.deepEqual(sections.map(s=>s.route),['devices','characterization','layout','gds']);
+assert.deepEqual(sections.map(s=>s.route),[
+  'devices','characterization','operational-amplifiers','data-converters',
+  'layout','gds','rf-effects','signal-chains'
+]);
+assert.match(home,/<h1>Analog Integrated Circuits Design<\/h1>\s*<p class="tagline">with interactive 3D models<\/p>/);
+assert(!home.includes('undefined'));
+assert.equal((home.match(/class="entry"/g)||[]).length,sections.length);
 assert(!published.includes('nmos'),'Static layout is offline');
 for(const section of sections){
   const page=directory(template,section);
+  included(page,'<h1>'+section.title+'</h1>');
+  included(page,'Analog Integrated Circuits Design');
   included(home,'href="./'+section.route+'/"');
   included(page,'href="../"');
   assert(!page.includes('{{'));

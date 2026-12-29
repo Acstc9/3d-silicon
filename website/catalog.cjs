@@ -15,13 +15,21 @@ const sections = [
     ]},
   {route:'characterization', title:'Device Characterization',
     summary:'Relate device measurements to operating conditions.', entries:[]},
+  {route:'operational-amplifiers', title:'Operational Amplifiers',
+    summary:'Trace signal paths, gain and feedback in op-amp circuits.', entries:[]},
+  {route:'data-converters', title:'Data Converters',
+    summary:'Follow sampling, quantization and signal reconstruction.', entries:[]},
   {route:'layout', title:'Layout Techniques',
     summary:'See how layout choices affect the devices around them.',
     entries:[
       ['guard-ring','Compare guard rings and triple wells. Track an injected electron and measure the local substrate voltage change.']
     ]},
   {route:'gds', title:'GDS to 3D',
-    summary:'Explore chip layouts reconstructed from GDS files.', entries:[]}
+    summary:'Explore chip layouts reconstructed from GDS files.', entries:[]},
+  {route:'rf-effects', title:'RF Effects',
+    summary:'See how parasitics and coupling affect high-frequency signals.', entries:[]},
+  {route:'signal-chains', title:'Signal Chains',
+    summary:'Follow a signal from input to output, one stage at a time.', entries:[]}
 ];
 const published = sections.flatMap(s=>s.entries.map(([id])=>id));
 const files = ['index.html', 'llms.txt',

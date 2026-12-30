@@ -141,3 +141,15 @@ summary{padding-top:9px}
   #field-key .probe-row{grid-column:1/-1;height:28px}
   #sample .row,#sample output{font-size:10.5px}
 }
+#diodes{margin:5px 0 9px;font-size:11.5px;font-variant-numeric:tabular-nums}
+#diodes>div{display:flex;justify-content:space-between;align-items:center;color:var(--sub);margin-bottom:2px}
+#diodes>div span{font-size:10px}
+#diodes button{display:grid;grid-template-columns:34px 1fr 1.35fr 22px;align-items:center;width:100%;height:23px;border-radius:6px;text-align:right;color:#116b5c;white-space:nowrap}
+#diodes b{font-weight:580;text-align:left;padding-left:3px}
+#diodes button:disabled{color:var(--sub);cursor:default}
+#diodes button:enabled:hover{background:#147b6910}
+#diodes button[aria-pressed=true]{background:#1378621a;color:#075a4c}
+#diodes i{width:12px;height:12px;margin-left:auto;margin-right:4px;border:1.5px solid currentColor;border-radius:50%}
+#diodes button:disabled i{border:0;height:1px;width:9px;margin-right:5px;background:var(--line)}
+#diodes button[aria-pressed=true] i{background:currentColor;box-shadow:inset 0 0 0 2px #def2ed}
+@media(max-height:490px) and (orientation:landscape){#diodes{font-size:10.5px}}

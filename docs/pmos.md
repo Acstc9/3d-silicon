@@ -47,8 +47,23 @@ The source stays at **1.80 V**. Raising **Gate VSG** lowers the actual gate volt
 2. Move **Drain VSD** through zero to **−0.10 V**. Check the direction at the same point. The physical terminal names stay fixed.
 3. Set **Drain VSD** to **0 V** and **Well VBS** to **−0.10 V**. Move **Gate VSG** down to **−0.60 V**. Inspect **Surface condition** and the terminal voltages.
 
-The gate sweep covers −0.60 to +1.80 V and the drain sweep covers −0.20 to +0.20 V. The body control spans −0.15 to +0.60 V. The transport solver describes channel conduction. It excludes body diode terminal current, avalanche and oxide damage.
+The gate sweep covers −0.60 to +1.80 V and the drain sweep covers −0.20 to +0.20 V. The body control spans −0.15 to +0.60 V.
+
+## Follow a forward-biased body diode
+
+1. Choose **Front** and set **Cutaway** to **50%**. Set **Gate VSG** and **Well VBS** to **0.00 V**. Move **Drain VSD** to **−0.20 V**. The drain is now at **2.00 V**. Under **Body diodes**, **S–B** reads zero and **D–B** reads **+0.20 V**.
+2. Set **Well VBS** to **−0.15 V**. The drain junction now has **+0.35 V** across it and carries about **8.98 pA**. The source junction sees only **+0.15 V**.
+3. Press **Play** if paused. Select **D–B** under **Track**. The red vacancy travels from the P⁺ drain. A blue electron arrives through the N-well from the well tap. Watch the two markers meet near the right junction before the gold pulse appears.
+4. Move **Drain VSD** to **+0.20 V**. The drain junction is now reverse biased at **−0.05 V**. New forward injections there stop. Select **S–B** to follow the source junction instead.
 <!-- /walkthrough -->
+
+## Body diode current
+
+The two rows use VSB = −VBS and VDB = −VSD − VBS. Positive voltage and conventional current run from the P⁺ terminal to the N-well. The two junctions have equal areas. At zero bias the net branch current vanishes. A negative reading represents reverse leakage. One aA is 10⁻¹⁸ A.
+
+For each junction the [DC model](../engine/body-diodes.js) uses I(V) = I₀.₃ × expm1(V / Vₜ) / expm1(0.30 V / Vₜ), with Vₜ = kT/q at 300 K. The reference current I₀.₃ is 1.298 pA per 0.48 × 3 µm² diffusion, based on a nominal DC sweep with source, drain and gate tied together. The [tests](../tests/body-diodes.cjs) also compare the two branch currents with the gate driven and the drain reversed.
+
+The probe reports channel transport separately. The branch estimate uses terminal voltages and neglects series drops, avalanche, self-heating and permanent damage. Event timing compresses the current range for visibility. Vacancies move by bond exchanges. Existing carriers can finish recombining after the bias changes.
 
 ## Read the probe
 

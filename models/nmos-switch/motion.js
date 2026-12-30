@@ -198,7 +198,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
       return true;
     }
     if(where&&!pairSite(where.x,where.y))return false;
-    const free=b=>b.pType&&b.missing===-1&&!reserved.has(b);
+    const free=b=>b.pType&&b.missing===-1&&!b.diode&&!reserved.has(b);
     const queue=available.filter(b=>Math.abs(b.x-bodyTap.x)<.48&&ports.some(z=>Math.abs(z-b.z)<.48)&&b.y>-.9&&free(b));
     const route=new Map(queue.map(b=>[b,null]));
     for(const b of queue)for(const k of b.nb){
@@ -340,7 +340,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     const hurry=(h.b.inside&&band+h.b.y>.0)||(h.surface&&-h.b.y>band+.82);
     h.wait-=dt*(hurry?6:1);
     if(h.wait>0)return;
-    const choices=h.b.nb.filter(k=>k.to.pType&&k.to.missing===-1&&!reserved.has(k.to));
+    const choices=h.b.nb.filter(k=>k.to.pType&&k.to.missing===-1&&!k.to.diode&&!reserved.has(k.to));
     let total=0;
     for(const k of choices){
       k.weight=Math.exp(clamp(start-cost(h,k.to),-9,3));total+=k.weight;
@@ -534,7 +534,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     for(const {slot,...h} of initialH){h.b.missing=slot;holes.push(h);}
     electrons.splice(0,electrons.length,...initialE.map(e=>({...e})));
   }
-  return {atoms,bonds,holes,electrons,section,reset,advance:seconds=>timer.advance(seconds),junctionGap,fringeWidth,junction,nType,inDiffusion:nType,inSi,
+  return {freeForDiode:b=>b.missing===-1&&!reserved.has(b),atoms,bonds,holes,electrons,section,reset,advance:seconds=>timer.advance(seconds),junctionGap,fringeWidth,junction,nType,inDiffusion:nType,inSi,
     gate,outer,depth,contact,ports,mouth,radius,limit,period,tally,carriersPerSide,capacity:512,
     setManual,setCycle,setBias,status,driftSpeed,generatePair,pairSite,waves,viewPoint,viewHole,
     get eventLabel(){return pair?.focus?pair.label:'';},

@@ -187,7 +187,7 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
   const events=new Set();
   let tracked=null,nextPair=2.55,sequence=0;
   function free(b){
-    if(b.missing!==-1)return false;
+    if(b.missing!==-1||b.diode)return false;
     for(const q of events)if(q.reserved.has(b))return false;
     return true;
   }
@@ -421,7 +421,7 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
     return {x:prev.x+a*(e.x-prev.x),y:prev.y+a*(e.y-prev.y),z:prev.z+a*(e.z-prev.z)};
   }
   const viewHole=h=>h.next?{...h,f:Math.max(0,h.f-(dt-timer.remainder)/h.duration)}:h;
-  return {atoms,bonds,holes,electrons,waves,radius,capacity:384,lanes,gate,outer,contact,section,period,tally,
+  return {freeForDiode:free,atoms,bonds,holes,electrons,waves,radius,capacity:384,lanes,gate,outer,contact,section,period,tally,
     inDiffusion,inSi,inTap,junction,reset,setManual,setBias,setCycle,generatePair,viewPoint,viewHole,
     status:(x=0)=>section.surface(x),advance:seconds=>timer.advance(seconds),
     get eventLabel(){return tracked?.label||'';},get cycle(){return cycle;},

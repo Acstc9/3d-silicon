@@ -2,6 +2,7 @@
 // One camera, physical cutaway and probe for the complementary MOS devices.
 function mosView(d,mos){
   const section=mos.section,pChannel=!!section.hole;
+  const diodes=mosBodyDiodes(mos,d);
   const driveID=pChannel?'vsg':'vgs',biasID=pChannel?'vsd':'vds';
   const carrier=pChannel?'hole':'electron';
   const spec=pChannel?{
@@ -223,10 +224,42 @@ function mosView(d,mos){
           input.value=label;output.value=label.replace('-','−')+' V';
         };
       });
+      const diodePanel=document.createElement('section');
+      diodePanel.id='diodes';
+      diodePanel.setAttribute('aria-label','Body diodes');
+      diodePanel.innerHTML='<div>Body diodes <span>Track</span></div>';
+      get('drive').append(diodePanel);
+      const diodeRows=diodes.branches.map(branch=>{
+        const button=document.createElement('button');
+        button.type='button';
+        button.innerHTML='<b>'+branch.label+'</b><span></span><span></span><i aria-hidden="true"></i>';
+        diodePanel.append(button);
+        button.onclick=()=>{diodes.select(branch);updateUI(false);redraw();};
+        let volts,pressed;
+        return ()=>{
+          if(volts!==branch.volts){
+            volts=branch.volts;
+            const voltage=(volts>0?'+':'')+volts.toFixed(2).replace('-','−')+' V';
+            const current=bodyDiodeLabel(branch.amps);
+            button.children[1].textContent=voltage;
+            button.children[2].textContent=current;
+            const name=branch.terminal==='S'?'source':'drain';
+            button.disabled=volts<=0;
+            const action=volts>0?'Track '+name+' diode':(volts<0?'Reverse bias':'Zero bias')+' · '+name+' diode';
+            button.title=action+' · Positive from '+branch.label.replace('–',' to ');
+            button.setAttribute('aria-label',action+', '+voltage+', '+current);
+          }
+          if(pressed!==(diodes.selected===branch)){
+            pressed=diodes.selected===branch;button.setAttribute('aria-pressed',pressed);
+          }
+        };
+      });
       const colors={'Accumulation':'#d87547','Depletion':'#9874ce','Weak inversion':'#6392dd',
         'Strong inversion':'#219775','N⁺ source':'#368de0','N⁺ drain':'#368de0','P⁺ source':'#da554b','P⁺ drain':'#da554b'};
       let lastStatus,auto;
       updateUI=plan=>{
+        diodes.bias();
+        for(const refresh of diodeRows)refresh();
         const label=plan?measured:across?mos.status(probe.x):'STI';
         if(label!==lastStatus){
           setSubtitle(label);panel.style.setProperty('--phase',colors[label]||'#92a2b0');lastStatus=label;
@@ -255,7 +288,7 @@ function mosView(d,mos){
           return !!resizeChart;
         },
         reset(){
-          resizeChart=null;headroom=chartSpace;mos.reset();probe.x=0;
+          resizeChart=null;headroom=chartSpace;diodes.reset();mos.reset();probe.x=0;
           probe.h=0;probe.curve='potential';probe.vector='force';syncChoices();
           get('rate').value=1;get('rate').oninput();
           syncProbe();syncEvent();updateUI(false);
@@ -376,9 +409,9 @@ function mosView(d,mos){
       // The 2D probe is only defined through active silicon.
       const drawSection=api.retain('probe',()=>sectionDisplay(api,section,{scale,front,ceiling:d.metalTop,probe,warp:surfaceScale}));
       drawSection.section(front,across);
-      const particles=carrierRenderer(api,mos,{extent:[halfX,-base,dieZ],radius,capacity:mos.capacity,size:.77,latticeFade:true,separateBonds:true});
+      const particles=carrierRenderer(api,mos,{extent:[halfX,-base,dieZ],radius,capacity:mos.capacity+2,size:.77,latticeFade:true,separateBonds:true});
       return {
-        advance(dt){mos.advance(dt);},
+        advance(dt){mos.advance(dt);diodes.advance(dt);},
         present(camera,state,view,active){
           updateUI(false);
           rear.opacity=.038+.65*(1-Math.max(0,Math.cos(state.az)*Math.cos(state.el)));
@@ -403,6 +436,7 @@ function mosView(d,mos){
               if(opacity>0)particles.track(pos,false,opacity);
             }
           }
+          diodes.present(particles);
           particles.end();
         }
       };

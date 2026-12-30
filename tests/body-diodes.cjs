@@ -25,6 +25,11 @@ for(const p of [false,true]){
       }
       if(!vd)assert.equal(s.amps,d.amps);
     }
+    // Resolve the small reverse currents in the isolated sweep.
+    m.setBias(0,p?.01:-.01);j.bias();
+    near(d.amps,p?-4.580e-18:-5.571e-18,6e-21);
+    m.setBias(0,p?.03:-.03);j.bias();
+    near(d.amps,p?-1.184e-17:-1.440e-17,1.1e-20);
     m.setBias(.20,p?.60:-.60);j.bias();
     near(d.amps,p?-1.184e-17:-1.440e-17,3e-20);
     m.setBias(-.2,p?-.15:.15);j.bias();

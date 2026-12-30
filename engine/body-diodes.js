@@ -1,11 +1,14 @@
 'use strict';
 // One branch for each 0.48 × 3 µm² diffusion. Positive current and
-// voltage both refer to P → N. Anchor the 300 K exponential at a
+// voltage both refer to P → N. Anchor the 300 K forward branch at a
 // rounded, isolated +0.30 V DC reading per junction (S = D = G).
 function bodyDiodeCurrent(v,pChannel){
   const vt=1.380649e-23*300/1.602176634e-19;
   const at300mV=pChannel?1.298e-12:1.579e-12;
-  return at300mV*Math.expm1(v/vt)/Math.expm1(.30/vt);
+  // The isolated reverse DC sweep has a linear section near zero
+  // and a leakage plateau. This fit is only for the branch readout.
+  const factor=v<0?Math.max(-1,v/vt):Math.expm1(v/vt);
+  return at300mV*factor/Math.expm1(.30/vt);
 }
 
 function bodyDiodeLabel(amps){

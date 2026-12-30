@@ -61,7 +61,9 @@ The gate sweep covers −0.60 to +1.80 V and the drain sweep covers −0.20 to +
 
 The two rows use VSB = −VBS and VDB = −VSD − VBS. Positive voltage and conventional current run from the P⁺ terminal to the N-well. The two junctions have equal areas. At zero bias the net branch current vanishes. A negative reading represents reverse leakage. One aA is 10⁻¹⁸ A.
 
-For each junction the [DC model](../engine/body-diodes.js) uses I(V) = I₀.₃ × expm1(V / Vₜ) / expm1(0.30 V / Vₜ), with Vₜ = kT/q at 300 K. The reference current I₀.₃ is 1.298 pA per 0.48 × 3 µm² diffusion, based on a nominal DC sweep with source, drain and gate tied together. The [tests](../tests/body-diodes.cjs) also compare the two branch currents with the gate driven and the drain reversed.
+For each junction the [DC model](../engine/body-diodes.js) uses Vₜ = kT/q at 300 K. The reference current I₀.₃ is 1.298 pA per 0.48 × 3 µm² diffusion, based on a nominal DC sweep with source, drain and gate tied together.
+
+With Iₛ = I₀.₃ / expm1(0.30 V / Vₜ), the forward branch uses I = Iₛ × expm1(V / Vₜ). For reverse bias the readout fits the linear segment and leakage plateau of that sweep with I = Iₛ × max(−1, V / Vₜ). The change in slope near −26 mV comes from this approximation. The [tests](../tests/body-diodes.cjs) also compare the two branch currents with the gate driven and the drain reversed.
 
 The probe reports channel transport separately. The branch estimate uses terminal voltages and neglects series drops, avalanche, self-heating and permanent damage. Event timing compresses the current range for visibility. Vacancies move by bond exchanges. Existing carriers can finish recombining after the bias changes.
 

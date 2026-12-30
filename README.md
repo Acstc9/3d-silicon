@@ -2,7 +2,7 @@
 
 [Open the interactive models](https://3d-silicon.linearili.com/) · [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [NMOS](https://3d-silicon.linearili.com/nmos/) · [PMOS](https://3d-silicon.linearili.com/pmos/) · [NPN](https://3d-silicon.linearili.com/npn/) · [Guard Rings](https://3d-silicon.linearili.com/guard-ring/) · [PNP](https://3d-silicon.linearili.com/pnp/) · [CMOS Latch-Up](https://3d-silicon.linearili.com/latch-up/)
 
-Explore analog integrated circuit design with interactive 3D models. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
+Explore semiconductor devices and electronic circuit concepts with interactive 3D models. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
 
 Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) for junctions and transistors or [Layout Techniques](https://3d-silicon.linearili.com/layout/) for guard rings and CMOS latch-up. The [model library](https://3d-silicon.linearili.com/) lists all ten sections.
 

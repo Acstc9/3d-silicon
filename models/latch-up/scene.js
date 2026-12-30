@@ -25,7 +25,7 @@
     ['valence','Bound electrons','#2078ef','Occupied valence states',false],
 
     ['dopants','Fixed ions','#eda126','Donor and acceptor sites',false],
-    ['labels','Labels','#557c96','Shared terminals and local nodes'],
+    ['labels','Labels','#557c96','Terminal voltages and local nodes'],
     ['mask','Background','#24324b','Layout background']
   ];
   createViewer({
@@ -122,7 +122,7 @@
       function contact(x,z,y=0){
         strip('via',m.plug,x-.151,x+.151,y,.92,z-.151,z+.151,1.65);
       }
-      function metal(a,b,c,d){strip('metal',m.metal,a,b,.915,1.40,c,d,1.62);}
+      function metal(a,b,c,d){return strip('metal',m.metal,a,b,.915,1.40,c,d,1.62);}
       function iso(a,b,c,d){
         const g=box('oxide',sti,a,b,-.36,.003,c,d);if(g)g.renderOrder=1.4;
       }
@@ -141,8 +141,18 @@
         metal(s*5.04-.54,s*5.04+.54,-2.11,2.11);
         metal(s*2.165-.57,s*2.165+.57,-2.11,2.11);
       }
-      metal(-4.10,4.10,-4.05,-3.25);
+      const inputStrip=metal(-4.10,4.10,-4.05,-3.25);
+      if(inputStrip&&front>-2.11)inputStrip.userData.recessed=true;
       metal(-1.595,1.595,-.43,.43);
+      const terminals=metalTerminals(api,front);
+      const pin=(id,x,width,z0,z1)=>terminals.block(id,x,width,.915,1.40,z0,z1);
+      pin('GND',-5.04,1.08,-2.11,2.11);
+      pin('VDD',5.04,1.08,-2.11,2.11);
+      // IN is behind OUT. Use the exposed gap between the two NMOS
+      // diffusions so the two front-face readings cannot obscure each other.
+      terminals.block('IN',0,1.32,.915,1.40,-4.05,-3.25,{frontX:front>-2.11?-3.41:0});
+      if(front>-.405)pin('OUT',0,3.19,-.43,.43);
+      else for(const side of [-1,1])pin('OUT',side*2.165,1.14,-2.11,2.11);
       const batches=[];
       for(const [idx,d] of sim.taps.entries()){
         const starts=Object.values(groups).map(g=>g.children.length);
@@ -178,15 +188,12 @@
       const bipolar=f=>f.lesson!=='switching',logic=f=>!bipolar(f);
       const nOnly=f=>f.lesson==='npn',pOnly=f=>f.lesson==='pnp';
       const loop=f=>f.lesson==='taps'||f.lesson==='loop';
-      for(const [s,mos,sd,tie,rail] of [[-1,'NMOS','N⁺','P⁺','GND'],[1,'PMOS','P⁺','N⁺','VDD']]){
+      for(const [s,mos,sd,tie] of [[-1,'NMOS','N⁺','P⁺'],[1,'PMOS','P⁺','N⁺']]){
         label(mos,s*3.58,2.64,2.85,'#213e56',()=>front>-2.2,false,.58);
-        label(rail,s*6.24,1.88,1.32,'#1c5964',()=>front>-.47);
         label(tie+' tap',s*9.25,-.46,1.67,'#163547',()=>central,true);
         label(sd,s*2.17,-.46,.78,'#183747',()=>central);
         label(sd,s*5.04,-.46,.78,'#183747',()=>central);
       }
-      label('OUT',0,1.88,1.62,'#1c5964',()=>front>-.43);
-      label('IN',0,2.58,1.44,'#294ea9',()=>front>-3.25);
       label('P substrate',-4.1,-5.61,3.04,red,f=>!nOnly(f)&&!pOnly(f));
       label('N-well',6.42,-3.51,2.35,blue,f=>!nOnly(f)&&!pOnly(f));
       label('E   ·   N⁺ source',-5.04,-1.19,3.25,blue,f=>nOnly(f)&&central);
@@ -211,6 +218,7 @@
         present(eye,state,view,active){
           const f=sim.sample();
           ui.update(f);syncTaps();
+          terminals.update({GND:0,VDD:f.rail,IN:f.vin,OUT:f.vout},view);
           glass.value=+(active==='body');
           u.driveN.value=f.cn/1.18;u.pnp.value=f.cp/1.18;u.show.value=+groups.wells.visible;
           for(const [i,m] of channels.entries())if(m)m.visible=f.powered&&(i===0?!!f.vin:!f.vin);

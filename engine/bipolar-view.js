@@ -118,7 +118,6 @@ function npnLabels(pnp,half){
     items.push({layer,label,x,y,z,el,size,top});
   }
   for(const [name,x] of [['C',-7.5],['B',-4],['E',0],['B',4],['C',7.5]]){
-    tag('metal',name,x,pnp?2.78:1.66,-.10,12,true);
     tag('active',(name==='B')!==pnp?'P⁺':'N⁺',x,-.45,.09,12);
   }
   for(const x of [-5.5,5.5])tag('oxide','STI',x,-.17,.07,10,true);
@@ -138,36 +137,25 @@ function npnLabels(pnp,half){
   };
   return {
     hide(){tags.hidden=true;},
-    present(camera,state,view,groups,plane,bias,plot){
+    present(camera,state,view,groups,plane,plot){
       const whole=plane>=half;
       camera.updateMatrixWorld();tags.hidden=false;
       const front=Math.cos(state.az)*Math.cos(state.el)>.42;
       const size=Math.abs(point(0,0,0,camera)[1]-point(0,-1,0,camera)[1]);
       const small=innerWidth<760;
-      const table={E:0,B:bias.be,C:bias.ce};
       for(const entry of items){
         const {label,el,x,y,z,layer}=entry;
-        const terminal=layer==='metal';
-        const r=Math.abs(plane),end=label==='C'?8.5:label==='B'?4.5:2.5;
+        const r=Math.abs(plane);
         const edge=x===0?2.5:Math.abs(x)===4?4.5:8.5;
-        const absent=terminal?plane<=-end:layer==='active'?r>edge:
+        const absent=layer==='active'?r>edge:
           label==='STI'?r>=6.5:label==='P-well'||(pnp&&label==='N-well')?r>=5.5:label==='Deep N-well'?r>7.5:false;
         el.hidden=absent||!groups[layer].visible||!groups.labels.visible||
-          (!terminal&&(whole||!front||size<13))||(terminal&&Math.abs(Math.cos(state.az))<.57);
+          whole||!front||size<13;
         if(el.hidden)continue;
-        // In Front keep the terminals above Metal 2. In 3D attach them to Metal 1.
-        const terminalY=pnp&&view!=='front'?1.66:y;
-        const [px,py]=point(x,terminal?terminalY:y,terminal?Math.min(0,plane+.02):plane+z,camera);
+        const [px,py]=point(x,y,plane+z,camera);
         const font=npnClip(entry.size*Math.min(size/36,1.24),small?8:9.5,17);
-        el.style.left=px+'px';el.style.top=(py-(terminal?font*.67:0))+'px';
+        el.style.left=px+'px';el.style.top=py+'px';
         el.style.fontSize=font+'px';
-        if(terminal){
-          const value=table[label];
-          if(entry.voltage!==value||entry.small!==small){
-            entry.voltage=value;entry.small=small;
-            el.innerHTML='<b>'+label+'</b>'+(small?'':npnVolts(value));
-          }
-        }
       }
       let ceiling=innerHeight;
       for(const x of [-half,half])for(const z of [-half,plane]){
@@ -292,6 +280,15 @@ function bipolarViewer(table,tr,layout,solid){
     },
     build(api,front){
       const crystal=solid(api,front,layout,plan);
+      const terminals=metalTerminals(api,front,3);
+      // The two base bars share B. Both outside bars are C. The PNP
+      // emitter extends beyond the active area to the upper-metal crossing.
+      terminals.block('E',0,5,.75,1.28,-2.5,pnp?8.5:2.5);
+      for(const side of [-1,1]){
+        terminals.block('B',side*4,1,.75,1.28,-4.5,4.5);
+        terminals.block('C',side*7.5,2,.75,1.28,-8.5,8.5);
+      }
+      if(pnp&&front<=-4.5)terminals.block('B',0,7,.75,1.28,-8.5,-3.5);
       const gfx=carrierRenderer(api,tr,{extent:[half,4,half],latticeDepth:1.78,radius:.103,capacity:480,
           size:.94,latticeFade:true,separateBonds:true,waveLayer:'events'});
       return {
@@ -303,7 +300,8 @@ function bipolarViewer(table,tr,layout,solid){
           if(phase.textContent!==status)phase.textContent=status;
           npnEl('follow').disabled=!tr.canTrack(front);
           tr.draw(gfx,camera,state,active);
-          labels.present(camera,state,view,api.groups,front,tr.bias,plot);
+          terminals.update({E:0,B:tr.bias.be,C:tr.bias.ce},view);
+          labels.present(camera,state,view,api.groups,front,plot);
         }
       };
     }

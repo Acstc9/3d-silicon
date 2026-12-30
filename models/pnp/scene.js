@@ -47,7 +47,8 @@ function pnpSolid(api,front,layout,plan){
      ['via',m.plug,0,.754,2.57],['via12',m.plug,1.276,1.824,2.6]]){
     for(const [a,b,c,d] of layout[layer]){
       if(layer.startsWith('metal'))pad(layer,m.liner,a,b,h1,h1+.036,c,d,.012);
-      pad(layer,mat,a,b,h1+(layer.startsWith('metal')?.036:0),h2,c,d,.018);
+      const bar=pad(layer,mat,a,b,h1+(layer.startsWith('metal')?.036:0),h2,c,d,.018);
+      if(layer==='metal'&&bar&&d<0&&front>d+.01)bar.userData.recessed=true;
       footprint(layer,a,b,c,d,top);
     }
   }

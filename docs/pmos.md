@@ -3,7 +3,7 @@
 [Open the four-terminal model](https://3d-silicon.linearili.com/pmos/) · [Controls](../models/pmos-switch/controls.html)
 
 <!-- walkthrough -->
-The source stays at **1.80 V**. Raising **Gate VSG** lowers the actual gate voltage. Use **Front** for the silicon cross section and read the terminal values above it.
+The source stays at **1.80 V**. Raising **Gate VSG** lowers the actual gate voltage. Choose **Front** and set **Gate VSG** to **1.20 V**. Read **0.60 V** on the G strip of **Metal 1**. Each strip shows the terminal voltage relative to GND.
 
 ## Move the cut
 

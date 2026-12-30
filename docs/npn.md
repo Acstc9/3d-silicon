@@ -5,7 +5,7 @@
 <!-- walkthrough -->
 ## Follow an electron through the base
 
-1. Select **Front** with **Cutaway** at **50%**. Set **Base** to **0.750 V** and **Collector** to **1.000 V**. The emitter stays at **0 V**.
+1. Select **Front** with **Cutaway** at **50%**. Set **Base** to **0.750 V** and **Collector** to **1.000 V**. The emitter stays at **0 V**. Read **C, B, E, B, C** across **Metal 1**. Both B contacts show **0.750 V** and both C contacts follow **Collector**.
 2. Click **Track an electron**. Follow the blue ring from the central N⁺ emitter into the pink P-well. Use **Pause** or the space bar to stop the motion.
 3. Look below the emitter. The electron diffuses through the neutral base and crosses the violet base–collector depletion region. It enters the deep N-well, moves sideways and rises to one of the two C contacts in the section.
 4. Compare **Collector** and **Emitter** under **DC operating point**. The emitter current equals the collector current plus the base current. The two C contacts connect to the same collector.

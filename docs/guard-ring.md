@@ -7,7 +7,7 @@ Set **N⁺ injection** to **0.50 µA**. Under **Guard configuration**, the table
 
 ## Carrier stream · Compare the rings
 
-1. Choose **Front** and **Observe** → **Carrier stream**. Select **None**. Find the **Noisy N⁺ injector** at the left, the sensitive NMOS in the middle and the grounded P⁺ tap B at the right. **Electron destinations** shows the steady fractions.
+1. Choose **Front** and **Observe** → **Carrier stream**. Select **None**. Find the **Noisy N⁺ injector** at the left, the sensitive NMOS in the middle and the grounded P⁺ tap B at the right. Read the voltages on **Metal 1**. The **≈** on IN marks the voltage estimated from the injection current. **Electron destinations** shows the steady fractions.
 2. Switch to **P⁺**. The nearby P⁺ contact reduces the body shift from **−3.47 mV** to **−0.57 mV**. The fraction reaching S/D stays at **37.6%**.
 3. Switch to **Double**. An N-well tied to +1.8 V surrounds the P⁺ ring and collects electrons. The fraction reaching S/D falls to **1.5%**.
 4. Choose **3D** and set **Cutaway** to **0%** to see both closed rings. Choose **Top** to inspect the layout, then **Front**. Drag **Cutaway** to **50%** to expose the middle of the NMOS. The two blue N-well slices belong to the same ring.
@@ -22,7 +22,7 @@ Set **N⁺ injection** to **0.50 µA**. Under **Guard configuration**, the table
 1. Choose **Double**, then **Under the ring**. Press **Pause below ring**. Find the circled electron below the NMOS. It has already passed beneath the left N-well.
 2. While paused, switch between **Double** and **Triple well**. The electron stays in place. Look directly above it. The blue deep N-well joins both sidewalls and encloses the inner P-well.
 3. Press **Replay** for each structure. In **Double**, this electron diffuses upward to the source. In **Triple well**, the field sweeps it into the buried N layer. Follow it to the N⁺ contact through the connected N-type silicon.
-4. In **Triple well**, set **P-well bias** to **−0.30 V**. The inner P⁺ contacts set the NMOS body voltage. B stays at 0 V. Both P regions form reverse-biased junctions with the N region at +1.8 V. Return the bias to **0 V**.
+4. In **Triple well**, set **P-well bias** to **−0.30 V**. Both inner P⁺ strips now read **−0.30 V**. The outer N⁺ strips stay at **1.80 V** and the remote substrate tap B stays at **0 V**. Both P regions form reverse-biased junctions with the N region at +1.8 V. Return the bias to **0 V**.
 
 ## Recombination · See the carriers meet
 
@@ -54,6 +54,8 @@ The model uses a 0.20 µm mesh through the central cross section of a 3 µm wide
 At low injection, the steady excess electron density Δn obeys Dₙ ∇²Δn = Δn / τₙ in the interior. The imposed electron flux enters from the injector. Integrating electron flux at each collector and recombination over the bulk accounts for all injected electrons. The sample walks use the same diffusion, reflection and absorption probabilities.
 
 Each recombination removes one hole. The hole quasi-Fermi potential Vₚ satisfies ∇·(σₚ ∇Vₚ) = q Δn / τₙ with σₚ = q μₚ Nₐ. Vₚ is measured from the zero-injection reference of each connected P region and vanishes at its own P⁺ ties. The arrows follow Jₚ = −σₚ ∇Vₚ. The model uses the current through each cell face to find the arrow direction. Local charge neutrality gives Δψ = Vₚ − Vₜ ln(1 + Δn / Nₐ) relative to zero injection.
+
+The IN slider sets the electron current. The [injector readout](../models/guard-ring/motion.js) estimates the terminal voltage from the [electron quasi-Fermi potential](https://www.iue.tuwien.ac.at/phd/ayalew/node53.html) at the P-side edge of the junction. It extends the imposed flux half a grid cell to that edge and averages Δψ − Vₜ ln(1 + Δn / n₀) across the injector. Here n₀ = nᵢ² / Nₐ with nᵢ = 10¹⁰ cm⁻³. This assumes negligible voltage drop through the junction for electrons and through the N⁺ contact. At **0.50 µA** with **Double** selected, IN reads about **−0.63 V** relative to B.
 
 The inputs are Nₐ = 10¹⁶ cm⁻³, Dₙ = 30 cm²/s, τₙ = 20 ns, μₚ = 420 cm²/(V·s) and Vₜ = 25.85 mV. The calculation assumes weak bulk fields and an ideal electron injector. The solved recombination rates and contact currents determine the distribution of sink sites and supplying contacts. The animation arranges the last bond exchanges and capture in slow motion. The geometry and timing illustrate the mechanism. The calculation omits transport around the ends of the cut and the parasitic transistor feedback involved in latch-up.
 

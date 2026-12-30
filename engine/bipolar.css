@@ -36,7 +36,6 @@ nav{margin:12px 0 10px}
 #npn-plot{position:absolute;width:auto;height:auto;cursor:ew-resize;touch-action:none;z-index:1}
 #npn-tags{position:absolute;inset:0;pointer-events:none;user-select:none;overflow:hidden;z-index:1}
 #npn-tags span{position:absolute;transform:translate(-50%,-50%);color:#fff;white-space:nowrap;font-weight:650;line-height:1.25;text-align:center;text-shadow:0 1px 3px #112c56ad,0 0 1px #112d4e;font-variant-numeric:tabular-nums}
-#npn-tags b{display:block;font-size:1.35em}
 #npn-tags span.dark{color:#30455c;text-shadow:0 1px 3px #fff,0 0 3px #fff}
 @media(max-height:670px){#panel{padding-top:10px}nav{margin:7px 0}#values .row:not(.fine),#junctions .row{line-height:19px}#playback{padding-top:6px;margin-top:7px}}
 @media(max-width:760px) and (orientation:portrait){

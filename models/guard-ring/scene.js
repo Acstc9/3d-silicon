@@ -233,6 +233,8 @@ createViewer({
       }
     }
     const M0=.86,MT=1.32;
+    const terminals=metalTerminals(api,front);
+    const pin=(id,x,w,a,b)=>terminals.block(id,x,w,M0,MT,a,b,{estimated:id==='IN'});
     const rails=[
       {x:-6.6,w:1.42,title:'IN',ws:1.5},
       {x:1,w:.94,title:'S',ws:.68},
@@ -296,12 +298,14 @@ createViewer({
         slab('oxide',m.gateOx,1.60,2.80,0,.058,-1.97,1.78);
         block('gate',layerGate,1.6,2.8,.058,.40,-1.96,1.78);
         for(const x of [1.56,2.84])block('oxide',m.spacer,x-.04,x+.04,.01,.33,-1.96,1.78,.036);
-        for(const {x,w} of rails){
+        for(const {x,w,title} of rails){
           metal(x-w/2,x+w/2,-1.46,1.46);
+          pin(title,x,w,-1.46,1.46);
           for(const a of x===-6.6?[-.33,.33]:[0])
             for(let k=-2;k<=2;k++)plug(x+a,k*.6);
         }
         metal(1.68,2.72,-1.95,-1.51);
+        pin('G',cx,1.04,-1.95,-1.51);
         for(const x of [1.94,2.46])plug(x,-1.73,.40,.135);
         for(const [a,b] of [[-9.2,-7.4],[-5.8,-2.6],[-1.8,-.8],[0,.4],[4,4.4],[5.2,6.2],[7,8],[8.8,9.2]])
           slab('oxide',isolation,a,b,-.8,0,-1.5,1.5);
@@ -314,6 +318,7 @@ createViewer({
           if(level===2)strips(g.well,(a,b,c,d)=>slab('well',nwell,a,b,-g.wellDepth,0,c,d));
           strips(band,(a,b,c,d)=>slab('sd',level===1?pplus:nplus,a,b,-g.junction,0,c,d));
           strips([band[0],band[1],.68],metal);
+          for(const side of [-1,1])pin(level===1?'P⁺':'N⁺',cx+side*band[0],.68,-band[1]-.34,band[1]+.34);
           points(band,plug);
         });
       }
@@ -324,11 +329,9 @@ createViewer({
       pocketLabels=pTag(v=>caption('labels','Isolated P-well   ·   '+v,cx,-1.80,.054,4.86,.43,'#853f46'));
     });
     batch(0,3,'cut',()=>{
-      for(const {x,title,w} of rails){
-        markFace(title,x,1.09,w-.04,.38);
+      for(const {x} of rails){
         markFace(x===8.4?'P⁺':'N⁺',x,-.28,.58,.32,x===8.4?'#8c3440':'#124f8d');
       }
-      markFace('G',cx,.23,.53,.34);
       markFace('STI',-4.27,-.39,.83,.32,'#476378');
       substrateLabel=caption('labels','P-type substrate',cx,-5.24,.028,3.94,.405,'#754157');
     });
@@ -336,23 +339,10 @@ createViewer({
       ringSpan=band[1]-.4;
       for(const [a,b] of guardBands(band)){
         const x=(a+b)/2;
-        if(level===1)pTag(v=>markFace(v,x,1.09,.65,.30));
-        else markFace('1.8 V',x,1.09,.62,.30);
         markFace(level===1?'P⁺':'N⁺',x,-.28,.55,.32,level===1?'#862534':'#124f8d');
         if(level===2)markFace('N-well',x,-1.87,1.54,.34,'#1a497a');
       }
     });
-    // Labels on the tops of the closed loops are only needed at 0%.
-    if(!cut)batch(0,3,'whole',()=>{
-      for(const {x,title} of rails)mark('labels',title,'#fff',x,MT+.015,0,.64,.48);
-      mark('labels','G','#fff',cx,MT+.015,-1.73,.48,.41);
-    });
-    if(!cut)for(const [level,band] of [[1,g.p],[2,g.n]])batch(level,3,'whole',()=>{
-      if(level===1)pTag(v=>mark('labels','P⁺   ·   '+v,'#fff',cx,MT+.016,band[1],3.1,.46));
-      else mark('labels','N-well   ·   +1.8 V','#fff',cx,MT+.016,band[1],4.1,.46);
-    });
-
-
     function caption(layer,text,x,y,z,w,h,color){
       const map=texture(Math.round(140*w/h),140,(c,width,height)=>{
         c.font='600 91px "Helvetica Neue", Arial, sans-serif';c.textAlign='center';
@@ -373,7 +363,7 @@ createViewer({
     }
     const indicators=[];
     batch(0,2,'any',()=>caption('labels','Body tap',8.4,2.57,-.68,2.5,.50,'#214663'));
-    batch(3,3,'any',()=>caption('labels','Substrate tap  ·  0 V',8.07,2.57,-.68,4.03,.46,'#214663'));
+    batch(3,3,'any',()=>caption('labels','Substrate tap',8.4,2.57,-.68,3.35,.46,'#214663'));
     batch(0,3,'any',()=>{
       for(const [x,txt,w] of [[-6.6,'Noisy N⁺ injector',4.65],[cx,'Sensitive NMOS',4.6]]){
         const z=x===cx?-1.72:-.68;
@@ -533,6 +523,7 @@ createViewer({
         // every terminal in the section. Keep only the intersected sides.
         const normal=central&&Math.abs(Math.sin(state.az))<.08&&state.el<.135;
         for(const mesh of rearBars)mesh.visible=!normal;
+        terminals.update(sim.terminalVoltages);
         for(const lit of cuts)lit.value=active==='body'?1:0;
         depl.value=Number(groups.depletion.visible);wellColor.value=Number(groups.well.visible);
         deepColor.value=Number(groups.deep.visible);

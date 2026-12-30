@@ -9,7 +9,7 @@
 2. Watch **Substrate pulse** turn on. Red holes enter the substrate. Compare **Local substrate** with **NPN VBE**. Follow a blue electron from the left source into the N-well.
 3. As **Local N-well** falls, **PNP VEB** rises. Follow the red holes from the right source down across the well floor and back toward the NPN base.
 4. Pause at **Latched after the pulse**. The pulse now reads **Off**. Both junctions still conduct and the supply still delivers current. Press **Play** to watch the two paths continue.
-5. Press **Cut power**, then **Restore power**. The current stays at zero until another trigger. **Replay** applies the pulse again.
+5. Press **Cut power** and read **0.00 V** on VDD. Press **Restore power** and check that VDD returns to **1.80 V**. The current stays at zero until another trigger. **Replay** applies the pulse again.
 
 ## Find both transistors
 
@@ -25,14 +25,14 @@
 
 ## Normal operation
 
-1. Choose **Inverter switching** in **Front**. As the input goes low, watch holes travel through the right PMOS and the output rise.
-2. When the input goes high, blue electrons enter the left NMOS channel from ground and the output falls.
+1. Choose **Inverter switching** in **Front**. Read **IN** on the darker strip behind **OUT**. As IN goes low, watch holes travel through the right PMOS and the voltage on OUT rise.
+2. When IN goes high, blue electrons enter the left NMOS channel from GND and the output falls. Drag **Experiment progress** and compare the voltage on the OUT strip with the output reading in the panel.
 3. Return to **Trigger and latch**. Compare the paths deep in silicon with the two surface channels. The latch can carry supply current even with a fixed logic input.
 <!-- /walkthrough -->
 
 ## Equivalent circuit
 
-The demonstration uses a 1.80 V supply. The parasitic NPN emitter is grounded and the PNP emitter is at VDD. The NPN collector and PNP base share the well. The PNP collector and NPN base share the substrate. A voltage drop develops between each local base and its remote tie. This is the two-transistor feedback mechanism described in the [TI latch-up white paper](https://www.ti.com/lit/wp/scaa124/scaa124.pdf).
+The demonstration uses a 1.80 V supply. The switching experiment animates an illustrative output transition. The parasitic experiments hold the logic input low and show the ideal high output while powered. The parasitic NPN emitter is grounded and the PNP emitter is at VDD. The NPN collector and PNP base share the well. The PNP collector and NPN base share the substrate. A voltage drop develops between each local base and its remote tie. This is the two-transistor feedback mechanism described in the [TI latch-up white paper](https://www.ti.com/lit/wp/scaa124/scaa124.pdf).
 
 Let u be the local substrate voltage and w = VDD − Vwell. Both are positive forward biases. The two node equations use positive magnitudes for the collector and base currents.
 

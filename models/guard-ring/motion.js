@@ -8,7 +8,7 @@ const guardGeometry={
   p:[2.6,2.4,.8],n:[4.4,4.2,.8],well:[4.4,4.2,2],
   junction:.6,wellDepth:2.4,deep:[4.6,4.4,3.6],sweep:.2,
   // The 2D calculation represents a strip normal to the cut.
-  width:3,acceptors:1e16,D:30,lifetime:20e-9,muP:420,vt:.02585
+  width:3,acceptors:1e16,ni:1e10,D:30,lifetime:20e-9,muP:420,vt:.02585
 };
 function guardBands(r){
   const {cx}=guardGeometry,[a,,w]=r;
@@ -131,6 +131,22 @@ function guardSection(mode){
     const vP=-mv*current*loss[i];
     return vP-1000*g.vt*Math.log1p(density*current*excess[i]/g.acceptors);
   }
+  // IN specifies electron flux. Estimate the N+ contact potential from
+  // the electron quasi-Fermi potential just outside the junction. Continue
+  // the imposed uniform flux half a cell to the boundary. This extra
+  // readout does not change the carrier or body voltage solution.
+  function injectorVoltage(current){
+    if(!current)return 0;
+    const n0=g.ni*g.ni/g.acceptors;
+    let sum=0;
+    for(const i of injection){
+      const excessN=density*current*(excess[i]+.5/injection.length);
+      const phiP=-mv*current*loss[i]/1000;
+      const psi=phiP-g.vt*Math.log1p(excessN/g.acceptors);
+      sum+=psi-g.vt*Math.log1p(excessN/n0);
+    }
+    return sum/injection.length;
+  }
   // Cell values of Δψ are defined only in neutral P-type silicon.
   // Interpolate neighboring samples without averaging through a junction.
   function sampleAt(x,h,current){
@@ -202,7 +218,7 @@ function guardSection(mode){
     return lines;
   }
   return {mode,adj,nodes,zone,tap,nx,ny,injection,excess,loss,flux,kappa,density,mv,
-    xOf,hOf,index,wellAt,clearPath,potential,sample,sampleAt,holeFace,holeFlow,lines:currentLines()};
+    xOf,hOf,index,wellAt,clearPath,potential,injectorVoltage,sample,sampleAt,holeFace,holeFlow,lines:currentLines()};
 }
 
 // Map the majority-current field to occupied bonds. A recombining electron
@@ -585,6 +601,9 @@ function guardSimulation(){
       pBias=v;
     },
     get bodyBias(){return mode===3?pBias:0;},
+    get terminalVoltages(){
+      return {IN:sections[mode].injectorVoltage(drive),S:0,G:0,D:1.8,B:0,'P⁺':this.bodyBias,'N⁺':1.8};
+    },
     get bodyVoltage(){return this.bodyBias+sections[mode].sample(drive)/1000;},
     get mode(){return mode;},get drive(){return drive;},get lesson(){return lesson;},
     get focus(){return isClip();},get span(){return duration();},

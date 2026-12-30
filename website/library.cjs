@@ -14,7 +14,7 @@ const symbols = {
 };
 const arrow='<i aria-hidden="true">→</i>';
 const number=i=>String(i+1).padStart(2,'0');
-const title='Visualizing Analog Integrated Circuits';
+const title='Visualizing Semiconductors and Circuits';
 const subtitle='with interactive 3D models';
 function directory(template, section) {
   const home=!section, root=home?'./':'../';

@@ -1,45 +1,4 @@
 'use strict';
-// Text is drawn on the model. Only the glyphs are re-painted on a bias change.
-function faceText(api,layer,x,y,z,w,h,order=6){
-  const {T}=api;
-  const height=144,width=Math.round(height*w/h);
-  const map=api.texture(width,height,()=>{});
-  const mat=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false});
-  const mesh=api.add(layer,new T.Mesh(new T.PlaneGeometry(w,h),mat),x,y,z);
-  mesh.renderOrder=order;
-  mesh.userData.passThrough=true;
-  const c=map.image.getContext('2d');
-  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-  let last;
-  function set(value,draw){
-    if(last===value)return;
-    last=value;c.clearRect(0,0,width,height);
-    draw((str,f,at,ink,outline,thickness=5)=>{
-      c.font='600 '+Math.round(f*height)+'px "Helvetica Neue",Arial,sans-serif';
-      c.strokeStyle=outline;c.fillStyle=ink;c.lineWidth=thickness;
-      c.strokeText(str,width/2,height*at,.95*width);
-      c.fillText(str,width/2,height*at,.95*width);
-    });
-    map.needsUpdate=true;
-  }
-  return {mesh,set};
-}
-
-function terminalVoltage(api,name,x,y,z,width,where='top'){
-  const label=faceText(api,'metal',x,y,z,Math.min(width-.028,1.55),.85);
-  label.mesh.userData.label=where;
-  if(where==='top')label.mesh.rotation.x=-Math.PI/2;
-  return v=>{
-    if(!label.mesh.visible)return;
-    const text=v.toFixed(2).replace('-','−')+' V';
-    label.set(text,draw=>{
-      const outline='rgba(2,46,78,.48)';
-      draw(name,.41,.32,'#fff',outline);
-      draw(text,.26,.755,'#fff',outline);
-    });
-  };
-}
-
 // Electric field in V/µm, force on a single carrier in pN. The
 // coordinates are physical x-right, y-up even in the enlarged surface layer.
 const pNPerVoltPerMicron=.1602176634;

@@ -315,10 +315,12 @@ function mosView(d,mos){
       const rear=glass('rear isolation',0xe2eff5,.1);
       // Preserve the complete layout polygons in Top. Crop the solid device
       // at the visible plane in 3D/Front and insert the transparent silicon.
-      const terminals={B:[],S:[],G:[],D:[]};
+      const terminals=metalTerminals(api,front);
       function terminal(layer,name,color,x,y,z,w,h,where){
         if(layer==='metal'&&where!=='plan'){
-          terminals[name].push(terminalVoltage(api,name,x,y,z,name==='G'?1.26:.92,where));
+          const bounds=d.layout.metal[name==='B'?'S':name];
+          const h=where==='end'?.85:Math.min(.85,2*(z-d.Z(bounds[3]))-.02);
+          terminals.face(name,x,y,z,name==='G'?1.26:.92,where,h);
           return;
         }
         return mark(layer,name,color,x,y,z,w,h,where);
@@ -418,8 +420,7 @@ function mosView(d,mos){
           activeBody.value=active==='body'?1:0;
           band.value=groups.depletion.visible?1:0;implants.value=groups.sd.visible?1:0;
           channel.value=(pChannel?groups.holes:groups.electrons).visible?1:0;
-          for(const [name,v] of Object.entries(pChannel?mos.terminals:{B:mos.bulk,S:0,G:mos.vgs,D:mos.drain}))
-            for(const display of terminals[name])display(v);
+          terminals.update(pChannel?mos.terminals:{B:mos.bulk,S:0,G:mos.vgs,D:mos.drain});
           const changed=version!==section.version;
           if(changed){
             section.tint(values,samples,surfaceScale.depth);density.needsUpdate=true;version=section.version;

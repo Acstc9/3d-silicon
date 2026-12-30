@@ -5,7 +5,7 @@
 **How can the electric force point left while electrons flow right?** The force controls the drift component. A local concentration gradient contributes diffusion. Near the drain the two components can point in opposite directions. The sign of their sum tells you which way the electron population moves on average.
 
 <!-- walkthrough -->
-Use **Front** to see the silicon cross section. Moving **Gate** takes manual control. **Cycle** restarts the gate sweep. The source stays at 0 V.
+Use **Front** to see the silicon cross section. Moving **Gate** takes manual control. **Cycle** restarts the gate sweep. Read B, S, G and D on **Metal 1**. S stays at 0 V. Move **Gate VGS** while paused and watch the voltage on G change.
 
 ## Move the cut
 

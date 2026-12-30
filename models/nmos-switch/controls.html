@@ -1,3 +1,24 @@
+<div id="experiments" role="group" aria-label="NMOS experiment">
+  <button type="button" id="switching-tab" aria-pressed="true">Switching</button>
+  <button type="button" id="pinch-tab" aria-pressed="false">Pinch-off</button>
+</div>
+<section id="output-plot" aria-label="Output characteristic">
+  <div class="row"><span>Drain current</span><output id="id-value" for="vgs vds"></output></div>
+  <svg id="iv" viewBox="0 0 210 110" tabindex="0" role="slider" aria-label="Drain voltage on the output curve" aria-valuemin="0" aria-valuemax="0.8" aria-valuenow="0">
+    <defs><linearGradient id="iv-fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#66bcff" stop-opacity=".22"/><stop offset="1" stop-color="#66bcff" stop-opacity=".01"/></linearGradient></defs>
+    <g aria-hidden="true">
+      <path d="M31 12H202M31 46H202M116.5 12V80M202 12V80" stroke="#ffffff24" stroke-dasharray="2 3"/>
+      <path d="M31 9V80H204" stroke="#ffffff63"/>
+      <path id="iv-area" fill="url(#iv-fill)"/>
+      <path id="iv-line" stroke="#70c3ff" stroke-width="2.3" stroke-linejoin="round"/>
+      <g text-anchor="end"><text id="iv-max" x="25" y="16"></text><text id="iv-mid" x="25" y="50"></text><text x="25" y="84">0</text></g>
+      <g text-anchor="middle"><text x="31" y="95">0</text><text x="116.5" y="95">0.4</text><text x="200" y="95">0.8</text><text x="116.5" y="108">V<tspan dy="2" font-size="9">DS</tspan><tspan dy="-2"> (V)</tspan></text></g>
+      <path id="iv-guide" stroke="#edcb8b" stroke-width="1.3"/>
+      <circle id="iv-dot" r="4.3" fill="#151923" stroke="#ffda91" stroke-width="2.5"/>
+    </g>
+  </svg>
+  <div id="inversion-key"><span>Strong inversion</span><span>Pinch-off</span></div>
+</section>
 <section id="drive" aria-label="Terminal voltages">
   <div id="reference">Terminal voltages <b>S &nbsp; 0.00 V</b></div>
   <div class="meter" title="Set VGS manually. Cycle sweeps only the gate.">

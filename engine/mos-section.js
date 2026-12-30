@@ -57,7 +57,7 @@ const surfaceScale=(()=>{
   return {show,depth,toSlider,fromSlider};
 })();
 
-// Quasi-static, low-VDS section. The effective doping, flat-band voltage and
+// Quasi-static MOS section. The effective doping, flat-band voltage and
 // oxide coupling illustrate this device's threshold and body coefficient.
 // They are independent of the exaggerated vertical scale of the drawing.
 // In the PMOS transform the potential and the signed biases are negated,

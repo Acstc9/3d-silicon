@@ -1,4 +1,4 @@
 {
   "promoted": [],
-  "local": "NMOS biases and section boundary conditions."
+  "local": "NMOS bias limits, contact transport, drain sweep, output characteristic and inversion contour. The curve uses this device’s section solver, width and source reference."
 }

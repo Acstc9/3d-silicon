@@ -1,6 +1,6 @@
 {
   "pn-junction": {"title":"PN Junction","guide":"pn-junction"},
-  "nmos-switch": {"title":"NMOS","guide":"nmos"},
+  "nmos-switch": {"title":"NMOS","guide":"nmos","deviceData":true},
   "pmos-switch": {"title":"PMOS","guide":"pmos"},
   "guard-ring": {"title":"Guard Rings","guide":"guard-ring"},
   "npn": {"title":"NPN","guide":"npn","deviceData":true},

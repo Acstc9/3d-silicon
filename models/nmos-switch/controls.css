@@ -1,0 +1,26 @@
+#experiments{display:flex;border-bottom:1px solid var(--line);margin-top:5px;gap:9px}
+#experiments button{flex:1;font-size:12.5px;color:var(--sub);font-weight:550;padding:7px 0;border-bottom:2px solid transparent}
+#experiments button:hover{color:var(--ink)}
+#experiments [aria-pressed=true]{color:var(--accent);border-color:currentColor}
+#panel nav{margin:9px 0}
+#panel.output :is(#diodes,#bulk,.meter:has(#vbs)),#panel:not(.output) :is(#output-plot,.inversion),#panel.plan #output-plot{display:none}
+#output-plot{padding:8px 0 6px;margin:6px 0;border-block:1px solid var(--line);font-size:12.5px}
+#id-value{font-weight:600;color:#ffda91;font-variant-numeric:tabular-nums}
+#iv{display:block;max-height:117px;width:100%;height:auto;margin:2px auto 0;touch-action:none;cursor:ew-resize;overflow:visible;fill:none;stroke:none}
+#iv:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+#iv text{fill:var(--sub);font-size:11.5px;font-variant-numeric:tabular-nums}
+#inversion-key{display:flex;justify-content:space-between;gap:4px;font-size:11px;margin-top:6px;color:var(--sub)}
+#inversion-key span:before{content:"";display:inline-block;width:8px;height:3px;vertical-align:middle;background:#6bdeff;margin-right:4px;border-radius:1px}
+#inversion-key span+span:before{background:#ffc469}
+#panel.output #field-key{margin:5px 0}
+@media(max-height:790px),(max-width:650px){
+  #panel.output #iv{max-height:95px}
+  #panel.output #output-plot{padding:4px 0;margin:3px 0}
+  #experiments{margin:2px 0}
+  #panel nav{margin:5px 0}
+}
+@media(max-width:760px) and (orientation:portrait){
+  #panel nav{margin:0}
+  #panel.output #output-plot .row{margin:0}
+  #panel.output #inversion-key{justify-content:center;gap:18px}
+}

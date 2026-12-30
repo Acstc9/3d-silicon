@@ -1,2 +1,3 @@
 'use strict';
-mosView(switchingDevice,mosTransport(switchingDevice,{automaticPairs:true}));
+const switchingMOS=mosTransport(switchingDevice,{automaticPairs:true});
+mosView(switchingDevice,switchingMOS,nmosOutput(switchingDevice,switchingMOS,deviceData));

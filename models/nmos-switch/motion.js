@@ -29,6 +29,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
   const fringe=gap=>1-smooth((gap-.22)/.40);
   let voltage=0,cycle=true,elapsed=0,time=0,band=0,target=0;
   let filling=0,lastEnd=1;
+  let output=false,drainTime=0,stored;
   // The displayed skin of silicon is stretched near the interface. Integrate
   // n once in physical depth for transport, and once in displayed depth for
   // sampling. Equal displayed volumes then have comparable bead counts.
@@ -59,11 +60,14 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     flow=mobility*section.stats.flux.total*span/physical;
     sigma=Math.sqrt(mobility*weighted/(section.mobility*physical)*section.vt/relax);
     kick=sigma*Math.sqrt(1-decay*decay);
-    return Math.floor(540*2*section.gate*average);
+    // A denser tracer sample makes a lightly inverted channel visible.
+    // Only this display count is compressed. The flux uses physical depth.
+    const population=540*2*section.gate*average;
+    return output?Math.round(145*(-Math.expm1(-population/10))):Math.floor(population);
   }
   function setGate(v){
     if(!Number.isFinite(v))throw Error('Gate voltage must be finite');
-    voltage=clamp(v,-.6,limit);
+    voltage=output?clamp(Math.round(100*v)/100,.55,1):clamp(v,-.6,limit);
     if(!section.solve(Math.round(voltage*100)/100,drain,bulk))return;
     band=scale*section.width(0);
     const count=updateSheet();
@@ -72,7 +76,8 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
   }
   function setBias(vds,vbs){
     if(!Number.isFinite(vds)||!Number.isFinite(vbs))throw Error('Bias must be finite');
-    drain=clamp(vds,-.20,.20);bulk=clamp(vbs,-.60,.15);
+    drain=output?clamp(Math.round(vds*100)/100,0,.8):clamp(vds,-.20,.20);
+    bulk=output?0:clamp(vbs,-.60,.15);
     threshold=section.threshold(bulk);
     setGate(voltage);
   }
@@ -107,6 +112,10 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
   function setManual(v){cycle=false;setGate(v);}
   const period=15.4;
   function setCycle(on){
+    if(output){
+      if(on&&!cycle)drainTime=.30+drain/.20;
+      cycle=on;return;
+    }
     if(on&&!cycle){
       // Resume at the same gate voltage on the rising ramp.
       let a=1.3,b=7.4;
@@ -114,6 +123,12 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
       elapsed=(a+b)/2;
     }
     cycle=on;
+  }
+  // The shared player runs four wall seconds per simulation second at 1×.
+  // Hold both endpoints, then sweep back without a discontinuous reset.
+  function drainRamp(t){
+    const part=t%9.6;
+    return clamp((part<=4.8?part-.30:9.10-part)*.20,0,.80);
   }
   function drive(t){
     if(t<1.3)return 0;
@@ -448,7 +463,8 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     const terminal=e.exit?e.exit*1.02:flow;
     e.speed=decay*e.speed+(1-decay)*terminal+kick*normal()*(e.exit?.2:1);
     // Limit only the display step in the very steep junction cells.
-    e.x+=dt*scale*clamp(e.speed*(e.exit?1:e.stretch),-2.9,2.9);
+    const limit=output?1.45:2.9;
+    e.x+=dt*scale*clamp(e.speed*(e.exit?1:e.stretch),-limit,limit);
     if(!e.crossed&&Math.abs(e.x)<gate){
       e.crossed=true;
       if(e.side<0)tally.fromS++;else tally.fromD++;
@@ -481,7 +497,11 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
       prev.x=e.x;prev.y=e.y;prev.z=e.z;
     }
     time+=dt;
-    if(cycle){elapsed=(elapsed+dt)%period;setGate(drive(elapsed));}
+    if(cycle&&output){
+      drainTime=(drainTime+dt)%9.6;
+      const v=Math.round(100*drainRamp(drainTime))/100;
+      if(v!==drain)setBias(v,0);
+    }else if(cycle){elapsed=(elapsed+dt)%period;setGate(drive(elapsed));}
     if(automaticPairs&&!events.length&&time>=nextThermal)generatePair(false);
     pairStep();
     for(const h of holes)hop(h);
@@ -525,7 +545,9 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
   function reset(){
     time=elapsed=occupied=sheet=clearing=next=0;
     seed=initialSeed;cycle=true;voltage=target=filling=0;lastEnd=1;
-    section.restart();setBias(.10,0);
+    section.restart();drainTime=0;
+    if(output){voltage=.60;cycle=false;setBias(0,0);}
+    else setBias(.10,0);
     pair=null;events.length=0;nextThermal=3.2;thermalIndex=0;waves.length=0;reserved.clear();
     timer=thermalClock(dt,step);
     for(const k of Object.keys(tally))tally[k]=0;
@@ -533,10 +555,24 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     holes.length=0;
     for(const {slot,...h} of initialH){h.b.missing=slot;holes.push(h);}
     electrons.splice(0,electrons.length,...initialE.map(e=>({...e})));
+    if(output){
+      // Establish the inversion layer at zero drain bias before the first frame.
+      timer.advance(2.5);cycle=true;
+    }
+  }
+  function setOutput(enabled){
+    if(enabled===output)return;
+    if(enabled)stored={voltage,drain,bulk,cycle,elapsed};
+    output=enabled;reset();
+    if(!enabled){
+      voltage=stored.voltage;cycle=stored.cycle;elapsed=stored.elapsed;
+      setBias(stored.drain,stored.bulk);
+    }
   }
   return {freeForDiode:b=>b.missing===-1&&!reserved.has(b),atoms,bonds,holes,electrons,section,reset,advance:seconds=>timer.advance(seconds),junctionGap,fringeWidth,junction,nType,inDiffusion:nType,inSi,
     gate,outer,depth,contact,ports,mouth,radius,limit,period,tally,carriersPerSide,capacity:512,
     setManual,setCycle,setBias,status,driftSpeed,generatePair,pairSite,waves,viewPoint,viewHole,
+    setOutput,get output(){return output;},
     get eventLabel(){return pair?.focus?pair.label:'';},
     get pairFocused(){return !!pair?.focus;},
     get drain(){return drain;},get bulk(){return bulk;},get threshold(){return threshold;},

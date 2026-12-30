@@ -1,6 +1,6 @@
 'use strict';
 // One camera, physical cutaway and probe for the complementary MOS devices.
-function mosView(d,mos){
+function mosView(d,mos,study=null){
   const section=mos.section,pChannel=!!section.hole;
   const diodes=mosBodyDiodes(mos,d);
   const driveID=pChannel?'vsg':'vgs',biasID=pChannel?'vsd':'vds';
@@ -28,6 +28,7 @@ function mosView(d,mos){
   const carriers=[
     ['field','Probe arrow',probeVectors.force.color,'Drag the ring in silicon to sample the selected vector. Arrow length uses a compressed scale.'],
     ['energy','Probe profile','#6bbaff','The curve follows the probe depth. Drag along it to change X.'],
+    ...(study?[['inversion','Inversion layer','#70daff','Strong inversion contour and pinch-off at the cut']]:[]),
     ['electrons','Free electrons','#0876f4',pChannel?'Conduction electrons in the N-well and N⁺ tap':'Mobile electrons in the diffusions and channel'],
     ['holes','Holes','#ed392e','Vacancies moving as neighboring valence electrons fill them'],
     ['transfer','Bond transfers','#0876f4','Valence electrons filling an adjacent vacancy through the shared atom'],
@@ -91,6 +92,7 @@ function mosView(d,mos){
           badgeWidth=badge.offsetWidth;badgeHeight=badge.offsetHeight;
         }
         const pos=probeLabelPosition(x,y,Math.abs(upper.y-origin.y)*h/2,bounds,badgeWidth,badgeHeight);
+        if(pos&&mos.output&&compact.matches)pos.y=Math.round(bounds.top);
         if(badge.hidden!==(pos===null))badge.hidden=pos===null;
         if(!pos)return;
         const transform='translate('+pos.x+'px, '+pos.y+'px)';
@@ -128,7 +130,8 @@ function mosView(d,mos){
           const caption=selector===vector?probeVectors[probe.vector].name:null;
           selector.parentNode.querySelector('.picked').textContent=caption||selector.selectedOptions[0].textContent;
         }
-        quantity.title=probe.curve==='density'?'D = '+carrier+' concentration below the drain contact. Linear scale.':
+        quantity.title=probe.output&&probe.curve==='density'?'Log scale at the surface. Gold marks n below the acceptor density under the gate.':
+          probe.curve==='density'?'D = '+carrier+' concentration below the drain contact. Linear scale.':
           pChannel&&probe.curve==='potential'?'Source contact at 1.80 V. Drag along the profile to move the probe.':
           'Zero is at the source contact. Drag along the profile to move the probe.';
         vector.title=probeVectors[probe.vector].name?'Mean '+carrier+' velocity · 300 K · μ₀ = '+section.mobility+' cm²/(V·s)':'Select a force, field or mean '+carrier+' velocity.';
@@ -199,15 +202,20 @@ function mosView(d,mos){
         let last;
         // Stop a sweep even when the thumb already sits on the requested
         // endpoint and the browser has no new input value to dispatch.
-        if(input.id===driveID){
+        if(input.id===driveID||input.id===biasID){
           const hold=()=>{
-            if(mos.cycle){mos.setManual(input.valueAsNumber);updateUI(false);redraw();}
+            if(mos.cycle&&(input.id===driveID||mos.output)){
+              if(input.id===driveID)mos.setManual(input.valueAsNumber);
+              else mos.setCycle(false);
+              updateUI(false);redraw();
+            }
           };
           input.onpointerdown=hold;
           input.onkeydown=e=>{if(/^(Home|End|Arrow|Page)/.test(e.key))hold();};
         }
         input.oninput=()=>{
           const value=input.valueAsNumber;
+          if(mos.output&&input.id===biasID)mos.setCycle(false);
           if(input.id===driveID)mos.setManual(value);
           else if(input.id===biasID)mos.setBias(value,pChannel?mos.vbs:mos.bulk);
           else mos.setBias(pChannel?mos.vsd:mos.drain,value);
@@ -215,8 +223,9 @@ function mosView(d,mos){
         };
         return function display(volts){
           const label=volts.toFixed(2);
-          if(last===label)return;
-          last=label;
+          const key=label+':'+input.min+':'+input.max;
+          if(last===key)return;
+          last=key;
           const fraction=(Number(label)-input.min)/(input.max-input.min);
           needle.setAttribute('transform','rotate('+(180*fraction-90)+' 24 27)');
           input.style.setProperty('--progress',100*fraction+'%');
@@ -254,6 +263,7 @@ function mosView(d,mos){
           }
         };
       });
+      const lesson=study?.controls({panel,get,cycle,diodes,probe,syncChoices,syncProbe,redraw,refresh:()=>updateUI(inPlan)});
       const colors={'Accumulation':'#d87547','Depletion':'#9874ce','Weak inversion':'#6392dd',
         'Strong inversion':'#219775','N⁺ source':'#368de0','N⁺ drain':'#368de0','P⁺ source':'#da554b','P⁺ drain':'#da554b'};
       let lastStatus,auto;
@@ -267,6 +277,7 @@ function mosView(d,mos){
         if(auto!==mos.cycle){auto=mos.cycle;cycle.setAttribute('aria-pressed',auto);}
         if(lastEvent!==mos.eventLabel)syncEvent();
         meters[0](pChannel?mos.vsg:mos.vgs);meters[1](pChannel?mos.vsd:mos.drain);meters[2](pChannel?mos.vbs:mos.bulk);
+        lesson?.plot();
       };
       cycle.onclick=()=>{mos.setCycle(!mos.cycle);if(mos.cycle)setPlaying(true);updateUI(false);redraw();};
       updateUI(false);
@@ -289,7 +300,7 @@ function mosView(d,mos){
         },
         reset(){
           resizeChart=null;headroom=chartSpace;diodes.reset();mos.reset();probe.x=0;
-          probe.h=0;probe.curve='potential';probe.vector='force';syncChoices();
+          probe.h=0;probe.curve='potential';probe.vector='force';lesson?.reset();syncChoices();
           get('rate').value=1;get('rate').oninput();
           syncProbe();syncEvent();updateUI(false);
         }
@@ -411,6 +422,7 @@ function mosView(d,mos){
       // The 2D probe is only defined through active silicon.
       const drawSection=api.retain('probe',()=>sectionDisplay(api,section,{scale,front,ceiling:d.metalTop,probe,warp:surfaceScale}));
       drawSection.section(front,across);
+      const inversion=study?.build(api,front,across);
       const particles=carrierRenderer(api,mos,{extent:[halfX,-base,dieZ],radius,capacity:mos.capacity+2,size:.77,latticeFade:true,separateBonds:true});
       return {
         advance(dt){mos.advance(dt);diodes.advance(dt);},
@@ -422,6 +434,7 @@ function mosView(d,mos){
           channel.value=(pChannel?groups.holes:groups.electrons).visible?1:0;
           terminals.update(pChannel?mos.terminals:{B:mos.bulk,S:0,G:mos.vgs,D:mos.drain});
           const changed=version!==section.version;
+          inversion?.(changed);
           if(changed){
             section.tint(values,samples,surfaceScale.depth);density.needsUpdate=true;version=section.version;
           }

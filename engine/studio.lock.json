@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/Acstc9/electronics-3d-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "files": {
     "carriers.css": "f8d52f6c2f6bf4bb973a468ea774cd3b95175977d57192d40911b219617b301b",
     "carriers.js": "863e7f5b0c08ba8a1ce227c691f29800dc6ccf8a5f6514eee79398226af09c47",
@@ -19,6 +19,6 @@
     "thermal.js": "4b71ddb4304a43edcc0650c0412a07bb17ca0c1b4061c9f5022beb911d6072e4",
     "vendor/three-r160/LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
     "vendor/three-r160/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
-    "viewer.js": "34c1f527270a8319961d7ec523c9da4bd084be201ab9e4049333454b7efec623"
+    "viewer.js": "be8f61927b546bc3df6ffd4550bb95db4420d53f5b32e62bed2d8facfb7a5e6f"
   }
 }

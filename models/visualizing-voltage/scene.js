@@ -49,7 +49,11 @@ function wireControls({redraw,panel}){
   byId('view3d').onclick=()=>view(false);
   byId('sectionView').onclick=()=>view(true);
   metric.onchange=()=>{drive.metric=metric.value;redraw();};
-  random.onchange=()=>{drive.random=random.checked;redraw();};
+  random.onchange=()=>{
+    drive.random=random.checked;
+    if(!drive.random&&byId('play').classList.contains('still'))drive.ordered++;
+    redraw();
+  };
   panel.querySelector('#playback .timing>span').textContent='Motion';
   function drag(el,move){
     el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);move(e);};
@@ -62,9 +66,9 @@ function wireControls({redraw,panel}){
     radius(snapRadius((e.clientX-box.left)*H/box.width,.027));
   });
   drag(slice,e=>{
-    const {cx,cy,scale}=hud.disk;
+    const {cx,cy,scale,radiusAt}=hud.disk;
     const dz=(cx-e.clientX)/scale,down=(e.clientY-cy)/scale;
-    const r=snapRadius(Math.hypot(down,dz),.05);
+    const r=snapRadius(radiusAt(scale*Math.hypot(down,dz)),.05);
     const angle=r===0?drive.angle:Math.abs(dz)<.06&&down>0?0:Math.atan2(dz,down);
     radius(r,angle);
   });
@@ -80,14 +84,6 @@ function wireControls({redraw,panel}){
   return {reset};
 }
 
-function readWire(V){
-  const q=cableCharge(V),amount=Math.abs(q/copper.q);
-  const output=byId('charge'),positive=V>0,empty=V===0;
-  output.className=empty?'':positive?'positive':'negative';
-  output.textContent=numberText(q*1e12,3,true)+' pC';
-  byId('transfer').textContent=empty?'Electron balance':positive?'Electrons removed':'Electrons added';
-  byId('change').textContent=amount>=1e6?(amount/1e6).toFixed(2)+' M':Math.round(amount).toLocaleString('en-US');
-}
 const quantity={
   potential:{name:'Electrostatic potential',unit:'V',max:5,value:s=>s.potential},
   field:{name:'Electric field',unit:'kV/m',max:7,value:s=>s.E*.001},
@@ -185,7 +181,7 @@ function probePoint(c,p,vector,scale=1,bounds){
     const [u,v]=vector,len=Math.hypot(u,v);
     if(len>.001){
       const color=drive.metric==='field'?'#f9ca84':'#a8d2ff';
-      const ux=u/len,uy=v/len,D=scale*(13+Math.min(52,len));
+      const ux=u/len,uy=v/len,D=Math.min(scale*(13+Math.min(52,len)),bounds?.limit??Infinity);
       const inset=bounds&&(
         x+ux*D<bounds.left||x+ux*D>bounds.right||y+uy*D<bounds.top||y+uy*D>bounds.bottom);
       const offset=inset?-D-8:0;
@@ -211,73 +207,69 @@ function drawBall(c,x,y,r,f){
   c.shadowColor='#248efa88';c.shadowBlur=r*.67;
   circle(c,x,y,r,g);c.restore();
 }
-// Keep the full radial range visible in every direction, even on a phone.
-// Looking into the open (+x) end, positive z is to the viewer's left.
+// The disk is magnified relative to the outside gap. Invert this same
+// piecewise map for dragging. The profile and the 3D scene stay linear.
 function sectionSize(aw,ah){
-  const scale=Math.max(1,Math.min((ah-56)/(2*H),(aw-38)/(2*H)));
-  return {scale,cy:(ah-22)/2};
+  const extent=Math.max(1,Math.min((ah-58)/2,(aw-42)/2));
+  const radius=extent*.695,scale=radius/R;
+  return {scale,extent,cy:(ah-22)/2,
+    screenAt:r=>r<=R?r*scale:radius+(r-R)*(extent-radius)/(H-R),
+    radiusAt:px=>px<=radius?px/scale:R+(px-radius)*(H-R)/(extent-radius)};
 }
+// Looking into the open (+x) end, positive z is to the viewer's left.
 function drawSection(layout,top,points,s){
   const {aw,Ht,ctx:c,cx}=layout;
   const ah=Ht-top,size=sectionSize(aw,ah),scale=size.scale,r=R*scale;
-  const cy=top+size.cy,gy=cy+H*scale;
+  const cy=top+size.cy,gy=cy+size.extent;
   const unit=within(r/105,.77,1.14),V=drive.V,amount=Math.abs(V/5);
-  voltageUI.disk={cx,cy,scale};
+  voltageUI.disk={...size,cx,cy};
   hitArea(voltageUI.slice,layout.left,top,aw,ah);
-  const surface=V>0?'#ff805b':'#49a5ff',ground=V>0?'#49a5ff':'#ff805b';
+  const surface=V>0?'#ff805b':'#49a5ff';
   const g=c.createRadialGradient(cx-r*.23,cy-r*.27,r*.1,cx,cy,r);
   for(const [d,col] of [[0,'#382728'],[.75,'#54372d'],[.92,'#74452e'],[.98,'#ae6b42'],[1,'#ebac7b']])g.addColorStop(d,col);
   circle(c,cx,cy,r,g,'#ffc295',1.3);
-  const slab=.66;
-  const seen=points.filter(p=>Math.abs(p.x+L/2-drive.x)<slab).sort((a,b)=>a.x-b.x);
+  const seen=sliceTracers(points,drive.x);
   c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.clip();
-  for(const p of seen){
-    const depth=(p.x+L/2-drive.x)/slab;
-    const edge=within((1-Math.abs(depth))/.14,0,1);
-    drawBall(c,cx-p.z*scale,cy-p.y*scale,Math.max(2.8,r*.081),edge*Math.min(1,.82+depth*.22));
-  }
+  for(const p of seen)
+    drawBall(c,cx-p.z*scale,cy-p.y*scale,Math.max(2.8,r*.063)*p.size,p.opacity);
   c.restore();
   if(amount>0){
-    for(let i=0;i<128;i++){
-      const t=i*Math.PI/64;
-      const sigma=voltageSample(V,R,t).sigma;
-      c.save();c.globalAlpha=Math.min(.98,Math.abs(sigma)/6e-8);
-      c.beginPath();c.arc(cx,cy,r+2,Math.PI/2-t-.052,Math.PI/2-t);
-      c.strokeStyle=surface;c.lineWidth=3.6*unit;c.shadowColor=surface;c.shadowBlur=10;c.stroke();c.restore();
-    }
-    // Equal-charge intervals of the exact surface density put signs closer
-    // together near the plane. Their brightness follows the applied bias.
-    const k=Math.sqrt((H-R)/(H+R)),count=r<48?12:18;
+    c.save();
+    c.globalAlpha=Math.sqrt(amount);
+    c.shadowColor=surface;c.shadowBlur=9;
+    circle(c,cx,cy,r+1.4,null,surface,2.7*unit);c.restore();
+    const count=r<80?12:20;
     for(let i=0;i<count;i++){
-      const half=(i+.5)*Math.PI/count;
-      const a=2*Math.atan2(k*Math.sin(half),Math.cos(half)),rr=r+14*unit;
-      drawSign(c,cx-rr*Math.sin(a),cy+rr*Math.cos(a),V,amount,4.4*unit);
+      const a=(i+.5)*Math.PI*2/count,rr=r+14*unit;
+      drawSign(c,cx-rr*Math.sin(a),cy+rr*Math.cos(a),V,amount,4.55*unit);
     }
   }
-  const span=Math.min(aw*.395,3.75*r);
-  const groundInk=c.createLinearGradient(0,gy,0,gy+14);
-  groundInk.addColorStop(0,'#d5b17e');groundInk.addColorStop(.18,'#696251');groundInk.addColorStop(1,'#292824');
-  c.fillStyle=groundInk;c.fillRect(cx-span,gy,2*span,13);
-  for(let i=-6;i<=6;i++){
-    const x=i*span/6,z=(x/scale)/1000;
-    const density=lineModel.sample(V,H/1000,z).sigma;
-    drawSign(c,cx+x,gy+6.5,-V,Math.abs(density)/2.8e-8,3.8*unit);
-  }
-  plotText(c,'GND   0 V',cx,gy+27,'#e6d5b2',12);
-  const px=cx-scale*s.z,py=cy+scale*s.down;
-  const end=[cx-Math.sin(drive.angle)*scale*H,cy+Math.cos(drive.angle)*scale*H];
+  const span=Math.min(aw*.4,2.05*r);
+  const groundInk=c.createLinearGradient(0,gy,0,gy+11);
+  groundInk.addColorStop(0,'#92949b');groundInk.addColorStop(.2,'#5a5c61');groundInk.addColorStop(1,'#333439');
+  c.fillStyle=groundInk;c.fillRect(cx-span,gy,2*span,11);
+  plotText(c,'GND   0 V',cx,gy+26,'#dadce2',12);
+  const dx=-Math.sin(drive.angle),dy=Math.cos(drive.angle);
+  const dist=size.screenAt(drive.r),px=cx+dx*dist,py=cy+dy*dist;
+  const end=[cx+dx*size.extent,cy+dy*size.extent];
   c.save();c.beginPath();c.rect(layout.left,top,aw,ah);c.clip();
-  strokeLine(c,cx,cy,...end,'#aedfff62',1.2);strokeLine(c,cx,cy,px,py,'#91d6ffcc',1.5);
+  strokeLine(c,cx,cy,...end,'#aedfff62',1.2);
+  strokeLine(c,cx,cy,px,py,'#91d6ffcc',1.35);
   circle(c,cx,cy,2,'#f3fbff');
   probePoint(c,[px,py],pointerVector(s,(d,z)=>[-z,d]),unit,
-    {left:layout.left+6,right:layout.left+aw-6,top:top+6,bottom:gy+4});
+    {left:layout.left+6,right:layout.left+aw-6,top:top+6,bottom:gy+4,
+     limit:Math.max(16,(size.extent-r)*.88)});
   c.restore();
   const dir=Math.sin(drive.angle)<-.45?-1:1;
-  const offset=dir*(r+28*unit),align=dir===1?'left':'right';
+  const offset=dir*(r+32*unit),align=dir===1?'left':'right';
   if(aw>2*r+204){
     plotText(c,'Wire',cx+offset,cy-11,'#c3bdba',12,align);
     plotText(c,numberText(V,2,true)+' V',cx+offset,cy+10,'#f5dcc0',15,align,600);
-  }else plotText(c,numberText(V,2,true)+' V',cx+dir*span,gy-19,'#f5dcc0',12,dir===1?'right':'left');
+    plotText(c,'Magnified drift',cx+offset,cy+34,'#b0bbc7',11,align,460);
+  }else{
+    plotText(c,numberText(V,2,true)+' V',cx+span,gy-19,'#f5dcc0',12,'right');
+    plotText(c,'Magnified drift',cx-span,gy-19,'#b0bbc7',11,'left',460);
+  }
 }
 function drawWireOverlay(layout,camera,T,wireY,s){
   const {ctx:c,W,Ht,unit,aw}=layout,V=drive.V,amount=Math.abs(V)/5;
@@ -293,19 +285,15 @@ function drawWireOverlay(layout,camera,T,wireY,s){
   const size=within(Math.hypot(...project(0,R,0).map((p,i)=>p-project(0,0,0)[i]))/32,.68,1.3);
   const visible=(x,y,z)=>eyeY*y+eyeZ*z>=R*R;
   if(amount>0){
-    const steps=aw<530?7:11;
+    const steps=aw<530?6:10;
     for(let j=0;j<8;j++){
       const a=j*Math.PI/4,ny=-Math.cos(a),nz=Math.sin(a);
       if(!visible(0,R*ny,R*nz)||(eyeY*ny+eyeZ*nz)/Math.hypot(eyeY,eyeZ)<.21)continue;
-      const density=Math.abs(voltageSample(V,R,a).sigma);
+
       for(let i=0;i<steps;i++){
         const x=L*((i+.34+.32*(j%2))/steps-.5);
-        drawSign(c,...project(x,ny*(R+.01),nz*(R+.01)),V,density/5e-8,4.05*size);
+        drawSign(c,...project(x,ny*(R+.01),nz*(R+.01)),V,amount,4.5*size);
       }
-    }
-    if(eyeY> -H)for(const z of [-.97,.97]){
-      const density=Math.abs(lineModel.sample(V,H/1000,z/1000).sigma);
-      for(let j=0;j<steps;j++)drawSign(c,...project(L*((j+.5)/steps-.5),-H+.02,z),-V,density/3e-8,3.55*size);
     }
   }
   c.save();
@@ -323,9 +311,26 @@ function drawWireOverlay(layout,camera,T,wireY,s){
     const p=project(axial,-s.down-d*.01,s.z+z*.01);
     return [p[0]-probe[0],p[1]-probe[1]];
   });
-  probePoint(c,probe,vec,unit);
+  const rim=project(axial,-R,0),plane=project(axial,-H,0);
+  const gap=Math.hypot(plane[0]-rim[0],plane[1]-rim[1]);
+  probePoint(c,probe,vec,unit,{left:0,top:0,right:W,bottom:Ht,limit:Math.max(18,.9*gap)});
   c.shadowColor='#08090a';c.shadowBlur=5;
-  const tip=project(5.32,R+.08,0),dc=project(-7.13,.90,0),g=project(.2,-H,1.58);
+  const tip=project(5.32,R+.08,0),dc=project(-L/2-contactLength-.97,.96,0),g=project(-1.62,-H,1.58);
+  // A short electron-direction cue appears only while the dial changes.
+  const dv=drive.target-drive.V;
+  if(Math.abs(dv)>.009&&!byId('play').classList.contains('still')){
+    const mid=-L/2-contactLength/2,delta=Math.sign(dv)*contactLength*.30;
+    const a=project(mid+delta,.80,0),b=project(mid-delta,.80,0);
+    const w=b[0]-a[0],h=b[1]-a[1],len=Math.hypot(w,h);
+    if(len>16){
+      const ink='#83ccff';
+      c.save();c.globalAlpha=Math.min(1,Math.abs(dv)/.095);
+      strokeLine(c,...a,...b,ink,2);
+      for(const k of [-1,1])strokeLine(c,...b,b[0]-(6*w+3*k*h)/len,b[1]-(6*h-3*k*w)/len,ink,2);
+      plotText(c,'e⁻',(a[0]+b[0])/2,(a[1]+b[1])/2-11,ink,12);
+      c.restore();
+    }
+  }
   const fs=aw<550?11:13;
   plotText(c,'Wire   '+numberText(V,2,true)+' V',tip[0],tip[1]-16,'#ffe0c2',fs,'center',600);
   plotText(c,'DC   '+numberText(V,2,true)+' V',dc[0],dc[1]-17,'#f1cf90',fs,'center',600);
@@ -387,13 +392,14 @@ function wireOptics(mesh,y,radius,half){
     paint.call(mat,shader,renderer);
     shader.uniforms.wireY={value:y};
     shader.uniforms.wireR={value:radius};
-    shader.uniforms.wireH={value:half};
+    shader.uniforms.wireH={value:half+contactLength/2};
+    shader.uniforms.wireShift={value:contactLength/2};
     const start=sphere?'#include <begin_vertex>':'gl_Position=projectionMatrix*center;';
     const surface=sphere?'(modelMatrix*instanceMatrix*vec4(position,1.)).xyz':
       'cameraPosition+(vec4(center.xyz,0.)*viewMatrix).xyz';
     shader.vertexShader='varying vec3 cuSurface;\n'+shader.vertexShader.replace(
       start,start+'\ncuSurface='+surface+';');
-    shader.fragmentShader='varying vec3 cuSurface;uniform float wireY,wireR,wireH;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='varying vec3 cuSurface;uniform float wireY,wireR,wireH,wireShift;\n'+shader.fragmentShader.replace(
       /}\s*$/,[
         'vec3 toEye=normalize(cameraPosition-cuSurface);',
         'vec2 pCu=cuSurface.yz-vec2(wireY,0.);',
@@ -403,7 +409,7 @@ function wireOptics(mesh,y,radius,half){
         'if (disc<0.) discard;',
         'float wall=(-bb+sqrt(disc))/aa;',
         'float backWall=(-bb-sqrt(disc))/aa;',
-        'float xCu=toEye.x>=0. ? cuSurface.x : -cuSurface.x;',
+        'float xCu=sign(toEye.x)*(cuSurface.x+wireShift);',
         'float cosCu=max(abs(toEye.x),1.e-6);',
         'float nearCu=min(wall,(wireH-xCu)/cosCu);',
         'float farCu=max(backWall,(-wireH-xCu)/cosCu);',
@@ -443,7 +449,7 @@ function wireScene(api){
   });
   const turn=new T.LatheGeometry(profile,segments);
   const disk=new T.CircleGeometry(1,segments);
-  const ends=[-1,1].map(side=>{
+  const ends=[1].map(side=>{
     const edge=place(turn,rim),cap=place(disk,end);
     edge.rotation.z=-side*Math.PI/2;
     cap.rotation.y=side*Math.PI/2;
@@ -474,19 +480,34 @@ function wireScene(api){
     if(axis==='z')m.rotation.x=Math.PI/2;
     return m;
   }
-  const floor=bar(-.85,groundY-.086,0,14.7,.172,3.2,graphite);
-  bar(-.85,groundY-.058,0,14.71,.025,3.21,brass);
-  const sourceX=-7.13;
+  const sourceX=-half-contactLength-.97,leadX=-half-contactLength/2;
+  bar(-1.90,groundY-.086,0,16.95,.172,3.2,graphite);
   puck(sourceX,groundY+.13,0,.43,.26,silver,'y');
-  puck(sourceX,groundY+.62,0,.154,1.24,brass,'y');
-  puck(-6.41,y,0,.35,.82,brass,'x');
-  puck(-6.115,y,0,.64,.23,brass,'x');
-  puck(-6.19,y,0,.652,.042,black,'x');
-  puck(-6.027,y,0,.631,.046,silver,'x');
-  puck(sourceX,y,0,.855,1.04,black);
-  for(const z of [-.53,.53]){
-    puck(sourceX,y,z,.86,.086,brass);
-    puck(sourceX,y,z,.773,.093,black);
+  puck(sourceX,groundY+.62,0,.154,1.24,silver,'y');
+  // Thin conductive sleeves around a continuous metal path. Use open ends
+  // so a tracer is never hidden by a cap at the wire/contact interface.
+  const lead=api.paint('source-lead',0xbad6e4,.46,.19,1.1,.5,.034);
+  lead.transparent=true;lead.opacity=.142;lead.side=T.DoubleSide;lead.depthWrite=false;
+  function sleeve(x,rad,len,material){
+    const m=place(new T.CylinderGeometry(rad,rad,len,96,1,true),material);
+    m.position.set(x,y,0);m.rotation.z=-Math.PI/2;
+    return m;
+  }
+  function lip(x,rad,tube,material){
+    const m=place(new T.TorusGeometry(rad,tube,16,96),material);
+    m.position.set(x,y,0);m.rotation.y=Math.PI/2;
+  }
+  sleeve(leadX,R,contactLength,lead);
+  for(const x of [-half,-half-contactLength+.04]){
+    sleeve(x,R+.024,.081,silver);
+    lip(x,R+.018,.035,silver);
+  }
+  lip(-half+.085,R+.005,.021,rim);
+  puck(-half-contactLength-.16,y,0,.64,.32,black,'x');
+  puck(sourceX,y,0,.915,1.40,black);
+  for(const z of [-.71,.71]){
+    puck(sourceX,y,z,.92,.086,brass);
+    puck(sourceX,y,z,.81,.093,black);
   }
   const face=api.texture(512,512,(g,w,h)=>{
     g.translate(w/2,h/2);
@@ -501,40 +522,38 @@ function wireScene(api){
     g.fillText('DC',0,-89);g.fillText('−',-135,125);g.fillText('+',135,125);
   });
   const faceMat=new T.MeshBasicMaterial({map:face,toneMapped:false});
-  place(new T.CircleGeometry(.742,96),faceMat).position.set(sourceX,y,.58);
-  const reading=faceText(api,'copper',sourceX,y,.586,1.15,.38);
+  place(new T.CircleGeometry(.742,96),faceMat).position.set(sourceX,y,.76);
+  const reading=faceText(api,'copper',sourceX,y,.766,1.15,.38);
   const tick=place(new T.BoxGeometry(.044,.12,.024),brass);
   function meter(V){
     const t=V*.47;
-    tick.position.set(sourceX+.576*Math.sin(t),y+.576*Math.cos(t),.60);tick.rotation.z=-t;
+    tick.position.set(sourceX+.576*Math.sin(t),y+.576*Math.cos(t),.78);tick.rotation.z=-t;
     const text=numberText(V,2,true)+' V';
     reading.set(text,draw=>draw(text,.52,.5,'#ffe2ac','#19151a',4));
   }
-  const population=wireTransport(),marker=.064;
-  let resetId=drive.reset,cloud=population,lastV=NaN;
+  const marker=.054;
+  let resetId=drive.reset,orderedId=drive.ordered,cloud=wireTransport(),lastV=NaN;
   const tracerAPI={...api,add:(_,mesh,mx,my,mz)=>{
     wireOptics(mesh,y,radius,half);
     mesh.userData.passThrough=true;
     return add('electrons',mesh,mx,my,mz);
   }};
   const electrons=carrierRenderer(tracerAPI,{atoms:[],bonds:[],holes:[]},
-    {radius:marker,capacity:population.points.length,extent:[half,1,1]});
+    {radius:marker,capacity:cloud.capacity,extent:[half+contactLength,1,1]});
   const center=new T.Vector3();
   return {
     advance(dt){cloud.advance(dt,drive);},
     present(camera,state,view,active){
       if(resetId!==drive.reset){cloud=wireTransport();resetId=drive.reset;}
-      if(lastV!==drive.V){lastV=drive.V;meter(lastV);readWire(lastV);}
+      if(orderedId!==drive.ordered){cloud.order();orderedId=drive.ordered;}
+      if(lastV!==drive.V){lastV=drive.V;meter(lastV);}
       api.groups.copper.visible=api.groups.electrons.visible=!drive.section;
       camera.updateMatrixWorld();
-      const points=[];
+      const points=cloud.sample(drive.V);
       electrons.begin(camera,state,active);
-      for(const p of cloud.points){
-        const q=projectedElectron(p,drive.V);
-        if(q.x< -half)continue;
-        center.set(q.x,y+q.y,q.z);
-        electrons.mobile(center);
-        points.push(q);
+      if(!drive.section)for(const p of points){
+        center.set(p.x,y+p.y,p.z);
+        electrons.mobile(center,p.size);
       }
       electrons.end();
       const s=voltageSample(drive.V,drive.r,drive.angle),layout=setupCanvas(voltageUI);
@@ -546,8 +565,8 @@ function wireScene(api){
 }
 createViewer({
   title:'Visualizing Voltage',subtitle:'',orbitOnly:true,animation:true,cut:0,baseLayer:'copper',
-  width:15.85,depth:3.5,base:-2.38,top:4.2,gridStep:.6,maxZoom:9,
-  home:{az:.29,el:.34,lens:.85,zoom:1.12,focusX:-.34,focusY:.65},
+  width:17.65,depth:3.5,base:-2.38,top:4.2,gridStep:.6,maxZoom:9,
+  home:{az:.315,el:.30,lens:.68,zoom:1.17,focusX:-1.64,focusY:.65},
   layers:[['copper','Copper','#ed8954'],['electrons','Electrons','#409eff']],
   controls:wireControls,build:wireScene
 });

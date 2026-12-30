@@ -1,4 +1,4 @@
 {
-  "promoted": ["cylinder-plane"],
-  "local": "The wire, ground plate, source dial, charge glyphs, probe overlay, enlarged displacement and material sampling belong to this lesson. The image solution and normalized charging flow are reusable Studio components."
+  "promoted": ["cylinder-plane", "round-wire"],
+  "local": "The contact, signed surface marks, charge-to-motion gain, ordered and scattered sampling, dual views and radial probe belong to this lesson. Studio supplies the exact wire-over-plane electrostatic solution, volume-preserving mean motion and equal-area annular samples."
 }

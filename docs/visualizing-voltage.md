@@ -3,44 +3,44 @@
 [Open the model](https://3d-silicon.linearili.com/visualizing-voltage/) · [RF Effects](https://3d-silicon.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
-## Charge a wire with one open end
+## Follow electrons through the contact
 
-1. Start in **3D** at **0 V** with **Random motion** off. Press **Play** if motion is paused.
-2. Click **+5 V**. Watch the left contact. Electrons leave through that face as the wire charges. The right end stays open.
-3. Wait for **Wire charge** to settle at +1.894 pC. The red plus signs mark a deficit of electrons. The directed motion stops while the meter holds +5.00 V.
-4. Click **−5 V**. Electrons enter through the same contact. When the meter settles, the wire holds −1.894 pC and the surface signs have reversed.
-5. Turn on **Random motion**. Even at a steady voltage, individual electrons move in three dimensions. Click **Pause** to examine one frame.
+1. Start at **0 V** in **3D** with **Random thermal motion** off. Press **Play** if paused.
+2. Click **+5 V**. Follow the blue markers across the silver rim, through the transparent connector and into the source on the left. The far end is open.
+3. Wait for the dial to settle. The drift stops. Red plus signs stay on the wire, marking an electron deficit at its surface.
+4. Change **Source voltage** from +5.00 V to +3.00 V. The wire is still positive, yet electrons now enter it. The direction follows the change in voltage.
+5. Choose **−5 V**. The blue minus signs mark an electron excess. Turn on **Random thermal motion** at a fixed voltage to see motion without sustained drift. Click **Pause** to hold one frame.
+
+## Does inward motion crowd the center?
+
+1. Turn off **Random thermal motion**, press **Play** if paused, and return to **0 V**. Choose **Cross section** at **Section x** = 6.00 mm. The four rings mark positions sampled in the copper. The movement is magnified.
+2. Click **+5 V**. Follow one ring inward. Switch to **3D** and repeat the same voltage change. Along the wire the markers move toward the source and their spacing increases.
+3. Choose **Net charge density**. Click **Center**. The copper bulk reads 0 C/m³. Click **Ground** and then **Surface** to read +59.20 nC/m² on the underside of the wire.
+4. In **Cross section**, click **−5 V**. The rings expand and the surface charge reverses. At **Center**, the bulk still reads 0 C/m³. Inward flow through the side of a small cylinder can balance outward flow through its end.
 
 ## Where does the voltage drop?
 
-1. Turn **Random motion** off. Set **+5 V** and let the dial settle. Choose **Cross section** and **Electrostatic potential**. Press **Ground** to point the probe straight down.
-2. Click **Center** and then **Surface**. Both read 5.00 V. The copper is 0.60 mm in radius. The flat part of the curve spans the whole radius.
-3. Set **Radius r** to 1.20 mm. Halfway across the air gap, the reading is 2.10 V. Click **Ground** to read 0.00 V. The full voltage drop lies in the gap.
-4. Move **Section x** from 2.00 to 10.00 mm. The sample of electrons changes. Repeat the center and surface readings. The voltage stays the same along the wire.
-
-## Compare field, force and charge
-
-1. Keep **+5 V**. Click **Ground**, then set **Radius r** to 1.20 mm. Select **Electric field**. The arrow points down toward ground and the reading is 3.82 kV/m.
-2. Without moving the probe, switch to **Force on electron**. The arrow reverses. The force on a test electron is 0.612 fN toward the wire. Click **Center** and both magnitudes fall to zero.
-3. Select **Net charge density**. Click **Ground**, then **Surface**. The underside of the wire reads +59.20 nC/m². Click the top of the disk, then **Surface** again. The reading there is about +29.60 nC/m².
-4. Return to **Ground**. The plane directly below the wire reads −29.60 nC/m². Try **−5 V** at the same locations. Charge signs and arrow directions reverse.
+1. Set **+5 V** and let the dial settle. Select **Cross section** and **Electrostatic potential**. Click **Ground** to aim the probe straight down.
+2. Compare **Center** with **Surface**. Both read 5.00 V. Set **Radius r** to 1.20 mm. Halfway across the air gap the reading is 2.10 V. At **Ground** it is 0.00 V.
+3. Set **Radius r** back to 1.20 mm. Choose **Electric field**. The field points down and reads 3.82 kV/m. Switch to **Force on electron**. The force is 0.612 fN upward.
+4. Click **Center** and compare all three quantities there. The potential is 5.00 V while the field and force are zero. Move **Section x** and repeat. The steady voltage is the same along the open wire.
 <!-- /walkthrough -->
 
-## What changes when the voltage rises?
+## What the blue markers show
 
-The source connects the entire left face of the copper wire to one terminal and the plane to the other. As the source raises the voltage, it removes electrons through that contact. Electrons throughout the copper shift slightly. In equilibrium the tiny electron deficit lies at the surface, with the highest density on the side closest to the plane. The plane carries the opposite charge.
+The metal contact covers the left end of the copper. Raising the wire voltage relative to GND removes electrons through that contact. As the wire settles, the net charge is confined to its surface. The resulting charge distribution on the wire and its surroundings determines the voltage relative to GND. Copying the same marker positions into a different environment would not tell you the voltage. [MIT, electric potential and images](https://web.mit.edu/6.013_book/www/chapter4/4.html) · [Georgia Tech, surface charge](https://physicsbook.gatech.edu/Surface_Charge_Distributions)
 
-A voltmeter compares two points. Here the plane sets the 0 V reference. The charges on both conductors establish the potential throughout the space between them. In the copper, the potential is uniform. In the gap, the potential changes fastest near the underside of the wire. An electron feels a force toward increasing potential. Compare the slope of the curve and the two arrow directions on the downward path. [MIT, electric potential and images](https://web.mit.edu/6.013_book/www/chapter4/4.html) · [Georgia Tech, surface charge](https://physicsbook.gatech.edu/Surface_Charge_Distributions)
+The blue spheres trace an enlarged average displacement. The rings are evenly spaced tracking marks, with more points on the longer circumferences. Actual conduction electrons have no fixed rings. The surface signs show polarity and their brightness follows the magnitude of the voltage. For this geometry at +5 V, the wire has lost about one conduction electron in 10¹⁴. The number of spheres on the screen is a sampling choice.
 
-At +5 V the 12 mm segment is short about 11.82 million electrons out of roughly 1.15 × 10²¹ conduction electrons. The meter and charge readout use that physical scale. The animation enlarges the displacements so that you can see the redistribution. The signs on the rim represent net surface charge. The blue spheres sample mobile electrons.
+The section projects the closest marker along each of 48 paths. A projection hides the changing axial spacing. The three-dimensional volume of a small group stays constant as its transverse area shrinks and its length increases. Charge density comes from the field solution. At steady voltage the ordered markers hold their positions, even though microscopic motion continues.
 
-## Reading the controls
+## Controls and scale
 
-- **Source voltage** sets the target. The dial, charge, curve and probe follow the instantaneous wire voltage. With motion paused, changing the target sets the voltage immediately.
-- **Section x** measures distance from the source contact. The ring in 3D and the disk seen from the open end share the same particles. The disk samples a thin slice within 0.66 mm of the ring.
-- Drag across the plot to move the probe. Drag in the cross section to change its direction. **Surface** keeps this direction. **Ground** restores the path to the plane. On an oblique path the graph ends in air.
-- Field and force readings give magnitudes. The arrows show directions. At either metal surface, the probe reports the field just outside the metal. Net charge uses C/m³ in the volume and nC/m² on the surfaces.
-- **Random motion** adds free flights and scattering. Leave it off to isolate the small directed shift. **Speed** changes playback only. Reset restores the starting geometry, controls and sample.
+- **Source voltage** sets the target. The dial, probe and curve follow the instantaneous voltage. When paused, a new setting takes effect immediately.
+- **Section x** measures distance from the contact. Drag in the disk to set the probe direction, or drag along the curve to set its radius. **Surface** keeps the current direction. **Ground** restores the downward path.
+- The disk enlarges the copper relative to the air gap. Use the linear plot or the **Radius r** reading for distances. The flat part of the potential curve spans the 0.60 mm radius.
+- The ground plate remains the 0 V reference. Symbols on the wire show the average polarity around it. For the actual angular variation, select **Net charge density** and compare opposite points on the rim. Surface values use the air-side field. Field and force readouts show magnitudes, with arrows for direction.
+- **Random thermal motion** adds scattering. This view samples a thin slab around the chosen section. Turning it off restores the ordered sampling pattern. **Speed** changes playback only.
 
 ## Calculation
 
@@ -56,8 +56,18 @@ $$
 
 The field is $\mathbf E=-\nabla\phi$, the force is $-e\mathbf E$ and the sheet charge is $\sigma=\epsilon_0\mathbf E_{\rm air}\cdot\hat{\mathbf n}$ with the normal directed out of the metal. Integrating around the wire gives $C'V$ per unit length.
 
-The [motion model](../models/visualizing-voltage/motion.js) spreads the charging flow across the contact. Its axial flux decreases to zero at the open end. The transverse flow supplies the changing surface charge, with zero divergence in the interior. The animation enlarges the resulting first-order displacements and slows the voltage transition. It does not predict the charging time or a transient voltage drop along the wire.
+## Motion and charge conservation
 
-Random motion samples semiclassical free flights near the Fermi surface, with isotropic scattering and reflecting copper boundaries. The illustrative speed and path length are rescaled for viewing. The [copper values at room temperature](https://www.copper.org/publications/pub_list/pdf/7014.pdf#page=71) and [Fermi speed and electron density](https://hyperphysics.phy-astr.gsu.edu/hbase/Tables/semgap2.html) give a relaxation time of about 24.3 fs and a mean free path near 38 nm.
+The [motion model](../models/visualizing-voltage/motion.js) follows the circumferential average during slow charging. For uniform conductivity and a full-face contact, each length of wire accepts the same charge increment in this approximation. The axial current decreases linearly from the contact to zero at the open end. Flow through the cylindrical side of any interior volume balances the difference in current through its ends.
+
+Let $x$ run from the contact to $L$, let $r$ denote the distance from the axis, and let $N$ be the number of conduction electrons in the neutral segment. For a change $dQ$, define $du=dQ/(2eN)$. In the metal the mean electron displacement satisfies
+
+$$
+dx=-2(L-x)\,du,\qquad dr=-r\,du.
+$$
+
+The [tracer map](../engine/round-wire.js) uses the same magnification for both components. For a displayed increment $u$, transverse area scales by $\exp(-2u)$ and axial spacing by $\exp(2u)$. Their product is one. The connector continues the motion at constant radius. The meter follows a slowed ramp through equilibrium solutions. The plotted field omits the very small internal driving field during charging.
+
+Random thermal motion samples semiclassical free flights near the Fermi surface, with isotropic scattering and reflecting copper boundaries. The illustrative speed and path length are rescaled for viewing. The [copper values at room temperature](https://www.copper.org/publications/pub_list/pdf/7014.pdf#page=71) and [Fermi speed and electron density](https://hyperphysics.phy-astr.gsu.edu/hbase/Tables/semgap2.html) give a relaxation time of about 24.3 fs and a mean free path near 38 nm.
 
 [Rendering and controls](../models/visualizing-voltage/scene.js) · [Numerical and motion checks](../tests/visualizing-voltage.cjs)

@@ -12,30 +12,61 @@ function voltageSample(V,r,angle=0){
   const E=Math.hypot(field.ed,field.ez);
   return {...field,down,z,E,F:copper.q*E};
 }
-const drive={V:0,target:0,random:false,section:false,x:6,r:.6,angle:0,metric:'potential',reset:0};
+const drive={V:0,target:0,random:false,section:false,x:6,r:.6,angle:0,metric:'potential',reset:0,ordered:0};
 // Smooth the source command on the teaching clock. The electrostatic solution
 // uses the instantaneous ramp voltage everywhere, including on the dial.
 function rampVoltage(V,target,dt){
   if(!dt)return V;
   const d=target-V;
   if(Math.abs(d)<.001)return target;
-  const k=.065,rate=18,turn=rate*k;
+  const k=.073,rate=16,turn=rate*k;
   const t=Math.max(0,(Math.abs(d)-turn)/rate);
   if(dt<t)return V+Math.sign(d)*rate*dt;
   return target-Math.sign(d)*Math.min(turn,Math.abs(d))*Math.exp(-(dt-t)/k);
 }
 
-// The displacement field has zero bulk divergence to first order. Its outward
-// flux matches the sheet charging rate and falls to zero at the open end.
-// Tracer displacements are exaggerated. The charge calculation above is SI.
+// The probe uses the full electrostatic solution. Ordered tracers use its
+// azimuthal mean. A single display gain acts on both components of motion.
+const contactLength=2.36,pitch=2.35;
+const moveWire=roundWireFlow(L);
+const totalMobileCharge=copper.q*copper.n*Math.PI*(R/1000)**2*L/1000;
+const visualGain=.110/(cableCharge(5)/(2*totalMobileCharge));
+function motionPhase(V){return visualGain*cableCharge(V)/(2*totalMobileCharge);}
 function projectedElectron(p,V){
-  const D=.0068*V;
-  const flow=lineModel.chargingFlow(-p.y/1000,p.z/1000);
-  const x=p.x-2*D*(L/2-p.x)/R;
-  let y=p.y+D*flow.down,z=p.z-D*flow.z;
-  const r=Math.hypot(y,z);
-  if(r>R){y*=R/r;z*=R/r;}
-  return {x,y,z};
+  const q=moveWire(p,motionPhase(V));
+  return {...q,x:q.x-L/2};
+}
+
+// Ordered markers repeat along x and continue into a source reservoir.
+// x is measured from the left face. The continuation through the connector
+// keeps each streamline at constant radius once it has left the copper.
+function wireLabels(){
+  const rays=annularTracers({bands:4,step:R/4}),out=[];
+  const minX=-contactLength-2*L*motionPhase(5)-.25;
+  for(const [ray,b] of rays.entries()){
+    const offset=((b.index/3+b.band/4+1/24)%1)*pitch;
+    for(let i=0;;i++){
+      const x0=L-i*pitch-offset;
+      const x=x0<0?-L*Math.log1p(-x0/L):x0;
+      if(x<minX)break;
+      const f=x0<0?Math.sqrt(1-x0/L):1;
+      // Leave the downward probe radius between two markers.
+      const a=b.band%2 ? Math.PI/(3*(2*b.band+1)) : 0;
+      const point={x,y:f*(b.y*Math.cos(a)-b.z*Math.sin(a)),
+        z:f*(b.z*Math.cos(a)+b.y*Math.sin(a)),ray};
+      if(Math.hypot(point.y,point.z)<=R)out.push(point);
+    }
+  }
+  return out;
+}
+// Tracers continue past the left face into the metal connector.
+// Their only fade in 3D is at the end hidden inside the source.
+function inMetal(p){
+  return p.x>=-L/2-contactLength&&p.x<=L/2&&Math.hypot(p.y,p.z)<=R+1e-12;
+}
+function markerWeight(p){
+  const clip=t=>Math.min(1,Math.max(0,t));
+  return clip((p.x+L/2+contactLength)/.13);
 }
 // Reflect at the actual intersection with the circular wall. Transverse motion between events is exactly a straight line.
 function crossSection(p,dy,dz,v,R){
@@ -57,27 +88,82 @@ function crossSection(p,dy,dz,v,R){
 }
 
 
-function wireTransport(count=236,seed=7293){
-  let rng=seed;
-  function random(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return (rng+.5)/4294967296;}
-  // Include a short population inside the source. The same tracers cross the
-  // left contact in either direction. No wrap to the open end is allowed.
-  const reservoir=1.75,lo=-L/2-reservoir,hi=L/2;
-  const points=Array.from({length:count},(_,i)=>{
-    const x=lo+(hi-lo)*(i+random())/count,r=R*Math.sqrt(random()),angle=random()*2*Math.PI;
-    return {x,y:r*Math.cos(angle),z:r*Math.sin(angle)};
-  });
-  const {advance:scatter,states}=metalFlights({count,tauSeconds:tauCu,speedMps:copper.vF,seed:seed^0xc129af35});
+// Ordered and scattered views use the same material points. Thermal flights
+// start at the current positions and reflect at the copper boundary. Turning
+// them off crossfades to the original sampling pattern at the present bias.
+function thermalStep(p,du){
+  const q=moveWire(p,du);
+  const r=Math.hypot(q.y,q.z);
+  if(r>R){
+    // The amplified increment may reach the wall during a flight.
+    // Limit the normal displacement. The next flight reflects there.
+    const f=(R-1e-10)/r;
+    q.y*=f;q.z*=f;
+  }
+  return q;
+}
+function wireTransport(seed=7293){
+  const rest=wireLabels(),count=rest.length;
+  const points=rest.map(p=>({...p}));
+  const {advance:scatter,states}=metalFlights({count,tauSeconds:tauCu,speedMps:copper.vF,seed});
   const mmPerM=.18/(copper.vF*tauCu);
+  const lo=-contactLength-.65;
+  let mix=0,lastPhase=0;
   function move(i,dx,dy,dz,v){
     const p=points[i];
+    if(p.x<lo)return;
     p.x+=dx*mmPerM;
-    while(p.x>hi||p.x<lo){p.x=2*(p.x>hi?hi:lo)-p.x;v.vx=-v.vx;}
+    while(p.x>L||p.x<lo){p.x=2*(p.x>L?L:lo)-p.x;v.vx=-v.vx;}
     crossSection(p,dy*mmPerM,dz*mmPerM,v,R);
   }
   function advance(dt,d){
-    if(d.random)scatter(dt*2.12*tauCu/.18,[0,0,0],move);
+    if(!(dt>0))return;
     d.V=rampVoltage(d.V,d.target,dt);
+    if(!d.random&&mix===0)return;
+    const phase=motionPhase(d.V);
+    if(mix===0){
+      for(let i=0;i<count;i++)Object.assign(points[i],moveWire(rest[i],phase));
+    }else if(phase!==lastPhase){
+      for(const p of points)Object.assign(p,thermalStep(p,phase-lastPhase));
+    }
+    lastPhase=phase;
+    if(d.random){
+      mix=1;
+      scatter(dt*2.12*tauCu/.18,[0,0,0],move);
+    }else mix=Math.max(0,mix-dt/.166);
   }
-  return {advance,points,states};
+  function sample(V){
+    const visible=[];
+    function insert(p,ray,weight){
+      if(!inMetal(p))return;
+      const size=markerWeight(p)*weight;
+      if(size>.001)visible.push({...p,ray,size});
+    }
+    for(let i=0;i<count;i++){
+      if(mix<1)insert(projectedElectron(rest[i],V),rest[i].ray,Math.sqrt(1-mix));
+      if(mix>0){
+        const p=thermalStep(points[i],motionPhase(V)-lastPhase);
+        p.x-=L/2;insert(p,null,Math.sqrt(mix));
+      }
+    }
+    return visible;
+  }
+  return {advance,sample,rest,points,states,order(){mix=0;},capacity:count*2};
+}
+
+// Ordered rows repeat at a known pitch. Project the nearest sample on
+// each ray once. Random motion instead resolves a slab of the same wire.
+function sliceTracers(points,x){
+  const rays=new Map(),scattered=[];
+  for(const p of points){
+    if(p.x< -L/2)continue;
+    const distance=Math.abs(p.x+L/2-x);
+    if(p.ray!==null){
+      if(!rays.has(p.ray)||distance<rays.get(p.ray).distance)rays.set(p.ray,{...p,distance,opacity:1});
+    }else if(distance<.76){
+      const weight=Math.min(1,(.76-distance)/.14);
+      scattered.push({...p,opacity:weight*(.84+.16*(p.x+L/2-x)/.76)});
+    }
+  }
+  return [...rays.values(),...scattered].sort((a,b)=>a.x-b.x);
 }

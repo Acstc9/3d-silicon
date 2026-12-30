@@ -15,7 +15,7 @@ function meterReading(bias){
     title:'PN junction',technology:'',subtitle:'Zero bias',
     device:'Symmetrically doped silicon junction',
     width:2*(reach+.12),depth,base:-Y,
-    top:sourceY+caseRadius+.18,baseLayer:'body',cut:0,animation:true,orbitOnly:true,
+    top:sourceY+caseRadius+.53,baseLayer:'body',cut:0,animation:true,orbitOnly:true,
     home:{az:.205,el:.195,zoom:1.085,lens:.56},
     layers:[
       ['electrons','Free electrons','#0876f4','Mobile electrons · Negative charge'],
@@ -334,7 +334,7 @@ function meterReading(bias){
             nContact(collecting.from,t);
             pContact(b.points[b.missing],1-t);
           }
-          if(groups.circuit.visible)circuit.present(population,groups.electrons.visible?mobile:null);
+          if(groups.circuit.visible)circuit.present(population,groups.electrons.visible?mobile:null,camera);
         }
         end();
       }
@@ -378,7 +378,8 @@ function meterReading(bias){
 
   // Every part of the external loop is in the junction's coordinate system.
   // The scale, pointer and window share the applied Vp - Vn, not the barrier.
-  function externalCircuit({T,add,texture,paint,materials}){
+  function externalCircuit(api){
+    const {T,add,paint,materials}=api;
     const steel=paint('satin steel',0xcbd5df,.79,.165,1.02);
     const bright=paint('polished rim',0xe1e9f3,.91,.056,1.22);
     const inner=paint('contact face',0xd2deea,.52,.27,.94);
@@ -390,92 +391,12 @@ function meterReading(bias){
     const red=paint('positive terminal',0xd33422,.15,.16,.65);
     const blue=paint('negative terminal',0x1464bc,.15,.17,.63);
     const basic=color=>new T.MeshBasicMaterial({color,toneMapped:false});
-    const image=map=>new T.MeshBasicMaterial({map,toneMapped:false});
     const mount=(g,m,x,y,z)=>add('circuit',new T.Mesh(g,m),x,y,z);
     function dial(g,m,z,x=0,y=0){
       return mount(g,m,x,sourceY+y,sourceZ+z);
     }
-    function disk(r,z,thickness,material,x=0,y=0){
-      const g=new T.CylinderGeometry(r,r,thickness,r>1?128:36).rotateX(Math.PI/2);
-      return dial(g,material,z,x,y);
-    }
-    const rim=(r,d,z,m)=>dial(new T.TorusGeometry(r,d,16,144),m,z);
-    disk(caseRadius-.035,-.035,.535,steel);
-    rim(caseRadius-.089,.063,-.275,bright);
-    disk(caseRadius-.17,-.305,.04,graphite);
-    disk(caseRadius-.21,-.33,.026,steel);
-    for(let i=0;i<4;i++){
-      const a=(i+.5)*Math.PI/2,x=1.22*Math.sin(a),y=1.22*Math.cos(a);
-      disk(.067,-.352,.018,bright,x,y);
-      dial(new T.BoxGeometry(.084,.014,.008),graphite,-.363,x,y).rotation.z=a;
-    }
-    rim(1.546,.044,.165,graphite);
-    rim(1.493,.096,.245,bright);
-    rim(1.405,.032,.257,graphite);
-    const faceRadius=1.38,arc=72*Math.PI/180;
-    const plate=texture(1024,1024,(c,w)=>{
-      const r=w/2;
-      c.translate(r,r);
-      const ceramic=c.createRadialGradient(0,0,.47*r,0,0,r);
-      for(const [at,color] of [[0,'#fffefa'],[.84,'#f7f8f8'],[.96,'#e3e8ec'],[1,'#a6b1ba']])ceramic.addColorStop(at,color);
-      c.fillStyle=ceramic;c.fillRect(-r,-r,w,w);
-      c.lineCap='round';c.textAlign='center';c.textBaseline='middle';
-      for(let i=-30;i<=30;i++){
-        const a=i/30*arc,s=Math.sin(a),t=-Math.cos(a);
-        const major=i%15===0,medium=i%5===0;
-        const start=(major ? .45 : medium ? .494 : .552)*r;
-        c.lineWidth=major?10:medium?7:4;
-        c.strokeStyle=i===0?'#d84228':'#273b50';
-        c.beginPath();c.moveTo(s*start,t*start);c.lineTo(s*.621*r,t*.621*r);c.stroke();
-        if(major){
-          c.fillStyle='#172e45';c.font='600 71px "Helvetica Neue", Arial, sans-serif';
-          const number=i===0?'0':(i<0?'−':'+')+(Math.abs(i)*pnPhysics.limit/30).toFixed(1);
-          c.fillText(number,s*.804*r,t*.804*r,161);
-        }
-      }
-      c.font='600 57px "Helvetica Neue", Arial, sans-serif';c.fillStyle='#475d70';
-      c.fillText('DC SOURCE',0,.217*r);
-      // A recessed, rounded lip around the independent digital window.
-      for(const [pad,ink] of [[15,'#c7d0d9'],[9,'#334458'],[0,'#102537']]){
-        c.fillStyle=ink;c.beginPath();
-        c.roundRect(-.58*r-pad,.323*r-pad,1.16*r+2*pad,.323*r+2*pad,20+pad);
-        c.fill();
-      }
-    });
-    dial(new T.CircleGeometry(faceRadius,144),image(plate),.239);
-    const readout=texture(512,128,()=>{});
-    dial(new T.PlaneGeometry(1.50,.375),image(readout),.243,0,-faceRadius*.4845);
-    const tip=new T.Shape();
-    tip.moveTo(-.043,-.14);tip.lineTo(.043,-.14);tip.lineTo(.013,.842);
-    tip.lineTo(-.013,.842);tip.closePath();
-    const needle=dial(new T.ExtrudeGeometry(tip,{depth:.01,bevelSize:.003,bevelThickness:.002,bevelSegments:2}),basic(0xd8391b),.254);
-    const spine=dial(new T.BoxGeometry(.023,.53,.006).translate(0,.215,0),bright,.268);
-    disk(.129,.265,.032,graphite);disk(.098,.29,.027,bright);
-    disk(.061,.309,.016,graphite);disk(.029,.32,.009,gold);
-    // A shallow convex lens. Limit reflection to a narrow highlight near
-    // the rim so the scale and numbers stay legible at an oblique angle.
-    const lensGeometry=new T.SphereGeometry(1,96,24,0,2*Math.PI,0,Math.PI/2)
-      .rotateX(Math.PI/2).scale(1.393,1.393,.127);
-    const lens=dial(lensGeometry,new T.ShaderMaterial({
-      transparent:true,depthWrite:false,toneMapped:false,
-      vertexShader:`
-        varying vec3 n;varying vec3 v;varying vec2 p;
-        void main(){
-          vec4 q=modelViewMatrix*vec4(position,1.);
-          n=normalMatrix*normal;v=-q.xyz;p=position.xy/1.393;
-          gl_Position=projectionMatrix*q;
-        }`,
-      fragmentShader:`
-        varying vec3 n;varying vec3 v;varying vec2 p;
-        void main(){
-          vec3 N=normalize(n),eye=normalize(v);
-          float f=pow(1.-clamp(dot(N,eye),0.,1.),2.);
-          float a=dot(p,vec2(-.53,.848))+.18*eye.x;
-          float shine=.13*exp(-pow(abs(a-.72)*8.,2.))+.27*exp(-pow(abs(a-.82)*55.,2.));
-          gl_FragColor=vec4(.94,.985,1.,.012+.24*f+shine);
-        }`
-    }),.285);
-    lens.renderOrder=6;
+    const source=adjustableSource(api,{layer:'circuit',x:0,y:sourceY,z:sourceZ,
+      radius:caseRadius,limit:pnPhysics.limit});
 
     // Silver end electrodes lie flat on the two crystal faces. A stepped
     // binding post joins each contact and each source socket to its lead.
@@ -537,19 +458,10 @@ function meterReading(bias){
       mount(new T.TubeGeometry(path,192,.033,14,false),wire,0,0,0);
       leads.push({path,side,mark,length:path.getLength()});
     }
-    let last;
-    function present(population,mobile){
-      const bias=pnPhysics.bias;
-      needle.rotation.z=spine.rotation.z=-arc*bias/pnPhysics.limit;
-      const {volts,left,right}=meterReading(bias),label=read(volts);
+    function present(population,mobile,camera){
+      const {volts,left,right}=meterReading(pnPhysics.bias);
+      source(volts,camera);
       for(const {side,mark} of leads)mark(side<0?left:right);
-      if(last!==label){
-        const c=readout.image.getContext('2d');
-        c.fillStyle='#102537';c.fillRect(0,0,512,128);
-        c.font='600 102px Menlo, Consolas, monospace';c.textAlign='center';c.textBaseline='middle';
-        c.fillStyle='#bbf8f2';c.fillText(label,256,69,488);
-        readout.needsUpdate=true;last=label;
-      }
       if(!mobile)return;
       const {time,wireTravel}=population;
       for(const {path,side,length} of leads)for(let i=0;i<count;i++){

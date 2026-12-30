@@ -1,4 +1,11 @@
 {
+  "capacitor-self-resonance": {"title":"Capacitor Self-Resonance","guide":"capacitor-self-resonance"},
+  "inductor-self-resonance": {"title":"Inductor Self-Resonance","guide":"inductor-self-resonance"},
+  "lc-resonance": {"title":"LC Resonance","guide":"lc-resonance"},
+  "transmission-line": {"title":"Transmission Lines & Matching","guide":"transmission-line"},
+  "buffer-stability": {"title":"Buffer Stability","guide":"buffer-stability"},
+  "transit-frequency": {"title":"MOSFET Transit Frequency","guide":"transit-frequency"},
+  "ring-oscillator": {"title":"Ring Oscillator","guide":"ring-oscillator"},
   "visualizing-voltage": {"title":"Visualizing Voltage","guide":"visualizing-voltage"},
   "pn-junction": {"title":"PN Junction","guide":"pn-junction"},
   "nmos-switch": {"title":"NMOS","guide":"nmos","deviceData":true},

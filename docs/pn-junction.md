@@ -37,6 +37,8 @@ The junction opens at zero bias. Move **Bias (P − N)** to set the voltage. Dra
 
 1. Set **Speed** to **0.25×**. Under **Layers**, keep **Crystal lattice**, **Bond electrons** and **Holes** visible. Watch a neighboring electron fill a red vacancy. The vacancy moves the other way.
 2. Use **Pause** or the space bar to freeze the frame. A cyan pulse marks thermal generation. A gold pulse marks recombination. At **1×**, one second of playback advances the teaching clock by a quarter of a second.
+
+Drag the gold crown on the DC source to change **Bias**. Right increases the P-side voltage relative to N. The signs beside the terminals follow the applied polarity.
 <!-- /walkthrough -->
 
 ## Carrier symbols

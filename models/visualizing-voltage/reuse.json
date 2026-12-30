@@ -1,4 +1,8 @@
 {
-  "promoted": ["cylinder-plane", "round-wire"],
-  "local": "The contact, signed surface marks, charge-to-motion gain, ordered and scattered sampling, dual views and radial probe belong to this lesson. Studio supplies the exact wire-over-plane electrostatic solution, volume-preserving mean motion and equal-area annular samples."
+  "promoted": [
+    "cylinder-plane",
+    "round-wire",
+    "dc-source"
+  ],
+  "local": "The contact, signed surface marks, charge-to-motion gain, ordered and scattered sampling, dual views and radial probe belong to this lesson. Studio supplies the exact wire-over-plane electrostatic solution, volume-preserving mean motion and equal-area annular samples. A thin sampling lead connects the end plate to the shared source."
 }

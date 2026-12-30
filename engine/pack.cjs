@@ -49,7 +49,7 @@ const html = page
   .replace('<!--GUIDE-->', () => help)
   .replace('<!--DOCUMENTATION-->', () => link)
   .replace('<!--WALKTHROUGH-->', () => dialog)
-  .replace('/*CONTROL_STYLE*/', () => [read(__dirname,'guide.css'),motion ? read(__dirname,'carriers.css') : '',...(moduleNames.includes('mos-view')?[read(__dirname,'mos-controls.css')]:[]),...(moduleNames.includes('bipolar-view')?[read(__dirname,'bipolar.css')]:[]),optional('controls.css')].join('\n'))
+  .replace('/*CONTROL_STYLE*/', () => [read(__dirname,'guide.css'),motion ? read(__dirname,'carriers.css') : '',...(moduleNames.includes('mos-view')?[read(__dirname,'mos-controls.css')]:[]),...(moduleNames.includes('bipolar-view')?[read(__dirname,'bipolar.css')]:[]),...(moduleNames.includes('circuit-lab')?[read(__dirname,'circuit-lab.css')]:[]),optional('controls.css')].join('\n'))
   .replace('<!--CONTROLS-->', () => optional('controls.html'))
   .replace(/\/\*(?:LIB|APP)\*\//g, key => slots[key]);
 if (check) {

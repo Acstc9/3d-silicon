@@ -167,3 +167,16 @@ function sliceTracers(points,x){
   }
   return [...rays.values(),...scattered].sort((a,b)=>a.x-b.x);
 }
+
+// A representative row in the thin external lead. The plate separates this
+// sample from the volumetric flow inside the wire. Its signed displacement
+// is proportional to charge transferred, including during a reversal.
+function leadView(points,V){
+  const out=points.filter(p=>p.x>=-L/2);
+  const spacing=contactLength/10,travel=2*L*motionPhase(V);
+  for(let i=0;i<10;i++){
+    const d=spacing*((((i+.5)+travel/spacing)%10+10)%10);
+    out.push({x:-L/2-d,y:0,z:0,size:1});
+  }
+  return out;
+}

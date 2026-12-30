@@ -6,7 +6,7 @@
 ## Follow electrons through the contact
 
 1. Start at **0 V** in **3D** with **Random thermal motion** off. Press **Play** if paused.
-2. Click **+5 V**. Follow the blue markers across the silver rim, through the transparent connector and into the source on the left. The far end is open.
+2. Click **+5 V** or drag the gold crown to the right. Watch a single row of blue dots travel from the silver end plate into the source on the left. The far end is open.
 3. Wait for the dial to settle. The drift stops. Red plus signs stay on the wire, marking an electron deficit at its surface.
 4. Change **Source voltage** from +5.00 V to +3.00 V. The wire is still positive, yet electrons now enter it. The direction follows the change in voltage.
 5. Choose **−5 V**. The blue minus signs mark an electron excess. Turn on **Random thermal motion** at a fixed voltage to see motion without sustained drift. Click **Pause** to hold one frame.
@@ -28,7 +28,7 @@
 
 ## What the blue markers show
 
-The metal contact covers the left end of the copper. Raising the wire voltage relative to GND removes electrons through that contact. As the wire settles, the net charge is confined to its surface. The resulting charge distribution on the wire and its surroundings determines the voltage relative to GND. Copying the same marker positions into a different environment would not tell you the voltage. [MIT, electric potential and images](https://web.mit.edu/6.013_book/www/chapter4/4.html) · [Georgia Tech, surface charge](https://physicsbook.gatech.edu/Surface_Charge_Distributions)
+The metal contact covers the left end of the copper. The thin lead displays a representative row of markers. Its diameter and spacing make the direction of transfer visible. Actual electrons occupy many paths through the lead. Raising the wire voltage relative to GND removes electrons through that contact. As the wire settles, the net charge is confined to its surface. The resulting charge distribution on the wire and its surroundings determines the voltage relative to GND. Copying the same marker positions into a different environment would not tell you the voltage. [MIT, electric potential and images](https://web.mit.edu/6.013_book/www/chapter4/4.html) · [Georgia Tech, surface charge](https://physicsbook.gatech.edu/Surface_Charge_Distributions)
 
 The blue spheres trace an enlarged average displacement. The rings are evenly spaced tracking marks, with more points on the longer circumferences. Actual conduction electrons have no fixed rings. The surface signs show polarity and their brightness follows the magnitude of the voltage. For this geometry at +5 V, the wire has lost about one conduction electron in 10¹⁴. The number of spheres on the screen is a sampling choice.
 
@@ -66,7 +66,7 @@ $$
 dx=-2(L-x)\,du,\qquad dr=-r\,du.
 $$
 
-The [tracer map](../engine/round-wire.js) uses the same magnification for both components. For a displayed increment $u$, transverse area scales by $\exp(-2u)$ and axial spacing by $\exp(2u)$. Their product is one. The connector continues the motion at constant radius. The meter follows a slowed ramp through equilibrium solutions. The plotted field omits the very small internal driving field during charging.
+The [tracer map](../engine/round-wire.js) uses the same magnification for both components. For a displayed increment $u$, transverse area scales by $\exp(-2u)$ and axial spacing by $\exp(2u)$. Their product is one. The plate takes current over the full end face. The single row in the lead samples the same signed charge change on a separate spatial scale. The meter follows a slowed ramp through equilibrium solutions. The plotted field omits the very small internal driving field during charging.
 
 Random thermal motion samples semiclassical free flights near the Fermi surface, with isotropic scattering and reflecting copper boundaries. The illustrative speed and path length are rescaled for viewing. The [copper values at room temperature](https://www.copper.org/publications/pub_list/pdf/7014.pdf#page=71) and [Fermi speed and electron density](https://hyperphysics.phy-astr.gsu.edu/hbase/Tables/semgap2.html) give a relaxation time of about 24.3 fs and a mean free path near 38 nm.
 

@@ -1,0 +1,7 @@
+{
+  "promoted": [
+    "circuit-parts",
+    "circuit-lab"
+  ],
+  "local": "The open-loop integrator, load pole and unity feedback test."
+}

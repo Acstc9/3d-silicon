@@ -16,7 +16,9 @@ const sections = [
       ['pnp','Follow holes from a P⁺ emitter through the N-well into the substrate collector.']
     ]},
   {route:'characterization', title:'Device Characterization',
-    summary:'Relate device measurements to operating conditions.', entries:[]},
+    summary:'Relate device measurements to operating conditions.', entries:[
+      ['transit-frequency','Find fT where the short-circuit current gain falls to one.']
+    ]},
   {route:'layout', title:'Layout Techniques',
     summary:'See how layout choices affect the devices around them.',
     entries:[
@@ -24,16 +26,24 @@ const sections = [
       ['latch-up','Drive OUT below GND or above VDD and compare how tap spacing affects latch-up.']
     ]},
   {route:'feedback-and-stability', title:'Feedback and Stability',
-    summary:'Explore loop gain, phase margin and transient response.', entries:[]},
+    summary:'Explore loop gain, phase margin and transient response.', entries:[
+      ['buffer-stability','Load a voltage follower and compare phase margin with overshoot and ringing.']
+    ]},
   {route:'rf-effects', title:'RF Effects',
     summary:'See how parasitics and coupling affect high-frequency signals.',
     entries:[
-      ['visualizing-voltage','Develop a visual intuition for voltage.']
+      ['visualizing-voltage','Develop a visual intuition for voltage.'],
+      ['capacitor-self-resonance','Sweep frequency and see lead inductance take over above resonance.'],
+      ['inductor-self-resonance','Compare the winding current with the current through stray capacitance.'],
+      ['lc-resonance','Watch energy move between the plates and coil. Add wire resistance to see it decay.'],
+      ['transmission-line','Send a pulse down a line. Change the load and follow the reflection back to the source.']
     ]},
   {route:'data-converters', title:'Data Converters',
     summary:'Follow sampling, quantization and signal reconstruction.', entries:[]},
   {route:'clock-circuits', title:'Clock Circuits',
-    summary:'Explore oscillation, phase locking and jitter.', entries:[]},
+    summary:'Explore oscillation, phase locking and jitter.', entries:[
+      ['ring-oscillator','Follow an edge around an odd number of inverters and measure its period.']
+    ]},
   {route:'references', title:'References',
     summary:'Trace how voltage and current references respond to temperature and supply changes.', entries:[]},
   {route:'serdes', title:'SERDES',

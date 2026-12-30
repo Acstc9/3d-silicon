@@ -1,7 +1,8 @@
 {
   "promoted": [
     "editable-range",
-    "characteristic"
+    "characteristic",
+    "dc-source"
   ],
-  "local": "Formation timeline, depletion potential, bias and charge transfer. The current axis uses the ideal signed diffusion ratio."
+  "local": "Formation timeline, depletion potential, bias and charge transfer. The current axis uses the ideal signed diffusion ratio. The junction owns both terminal signs."
 }

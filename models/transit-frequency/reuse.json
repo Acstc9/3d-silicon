@@ -1,0 +1,7 @@
+{
+  "promoted": [
+    "circuit-parts",
+    "circuit-lab"
+  ],
+  "local": "AC short-circuit fixture, direct gate-drain feedthrough and small-signal parameters."
+}

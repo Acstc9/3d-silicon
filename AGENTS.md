@@ -10,6 +10,10 @@ Use Node.js 24. Register the model in engine/models.json, add its scene, optiona
 
 Give each device one continuously adjustable operating point. Terminal voltages drive the geometry, carriers, probe and measurements together. Selectors may change the measured quantity or the sweep axis. Put named effects, example settings and observations in Documentation. Use a single symbol per bias, W and L for MOS geometry, and one plot with a quantity selector. Reuse the shared controls for signed inputs, reference curves, logarithmic magnitudes and sweeps. Spatial plots move X. Current plots change the corresponding voltage. Keep the probe and camera steady during sweeps. Show the spatial inversion contour in place of a panel-wide surface label. Preserve the dedicated scenarios and comparisons in Layout Techniques. Label any physical cut slider **Cutaway depth**. A full crystal such as the PN junction needs no cut slider.
 
+## Instruments and circuits
+
+Reuse the Studio dc-source instrument for adjustable DC supplies. Share the bias input with the crown. Keep the face upright and adapt the range, size and wiring to the experiment. Use circuit-parts and circuit-lab for the 3D components and a synchronized floating scope. Scrubbing a trace pauses time. Frequency plots tune the measurement. Test component limits, current direction and a numerical operating point. Check each intended directory route.
+
 ## Teach from the operating point
 
 Check the published controls and data before reusing an old reading. Pick one question. State what stays fixed, change one quantity and compare readings at named points with units. Explain the missing physical step before introducing a formula. For a discrepancy, check sign, reference, depth and bias first. Separate the direction of force, the population at a point and the rate of charge flow through a section. Distinguish a local probe, a terminal measurement and an example calculation. Keep material beyond the controls in the full guide.

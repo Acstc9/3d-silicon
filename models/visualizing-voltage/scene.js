@@ -315,7 +315,7 @@ function drawWireOverlay(layout,camera,T,wireY,s){
   const gap=Math.hypot(plane[0]-rim[0],plane[1]-rim[1]);
   probePoint(c,probe,vec,unit,{left:0,top:0,right:W,bottom:Ht,limit:Math.max(18,.9*gap)});
   c.shadowColor='#08090a';c.shadowBlur=5;
-  const tip=project(5.32,R+.08,0),dc=project(-L/2-contactLength-.97,.96,0),g=project(-1.62,-H,1.58);
+  const tip=project(5.32,R+.08,0),dc=project(-L/2-contactLength-.97,1.22,0),g=project(-1.62,-H,1.58);
   // A short electron-direction cue appears only while the dial changes.
   const dv=drive.target-drive.V;
   if(Math.abs(dv)>.009&&!byId('play').classList.contains('still')){
@@ -414,7 +414,7 @@ function wireOptics(mesh,y,radius,half){
         'float nearCu=min(wall,(wireH-xCu)/cosCu);',
         'float farCu=max(backWall,(-wireH-xCu)/cosCu);',
         'if (nearCu<farCu) discard;',
-        'float depthCue=exp(-.85*max(0.,nearCu)/wireR);',
+        'float depthCue=cuSurface.x<-(wireH-wireShift)?0.83:exp(-.85*max(0.,nearCu)/wireR);',
         sphere?'gl_FragColor.rgb=mix(vec3(.065,.12,.235),gl_FragColor.rgb,.32+.85*depthCue);':
           'gl_FragColor.a*=.22+.37*depthCue;',
         '}'
@@ -466,7 +466,6 @@ function wireScene(api){
   // terminal touches the plane. The right copper face is open.
   const graphite=api.paint('plane',0x47484a,.67,.20,1.03,.5,.03);
   const black=api.paint('dial',0x1a1b20,.53,.167,.9,.4,.03);
-  const brass=api.paint('brass',0xf2b45b,.78,.12,1.18,.6,.035);
   const silver=api.paint('contact',0xd9d4c8,.8,.15,1.17,.65,.06);
   const groundY=y-H;
   function bar(x,y,z,w,h,d,mat){
@@ -484,10 +483,8 @@ function wireScene(api){
   bar(-1.90,groundY-.086,0,16.95,.172,3.2,graphite);
   puck(sourceX,groundY+.13,0,.43,.26,silver,'y');
   puck(sourceX,groundY+.62,0,.154,1.24,silver,'y');
-  // Thin conductive sleeves around a continuous metal path. Use open ends
-  // so a tracer is never hidden by a cap at the wire/contact interface.
   const lead=api.paint('source-lead',0xbad6e4,.46,.19,1.1,.5,.034);
-  lead.transparent=true;lead.opacity=.142;lead.side=T.DoubleSide;lead.depthWrite=false;
+  lead.transparent=true;lead.opacity=.34;lead.side=T.DoubleSide;lead.depthWrite=false;
   function sleeve(x,rad,len,material){
     const m=place(new T.CylinderGeometry(rad,rad,len,96,1,true),material);
     m.position.set(x,y,0);m.rotation.z=-Math.PI/2;
@@ -497,42 +494,18 @@ function wireScene(api){
     const m=place(new T.TorusGeometry(rad,tube,16,96),material);
     m.position.set(x,y,0);m.rotation.y=Math.PI/2;
   }
-  sleeve(leadX,R,contactLength,lead);
-  for(const x of [-half,-half-contactLength+.04]){
-    sleeve(x,R+.024,.081,silver);
-    lip(x,R+.018,.035,silver);
+  // The solid end plate collects the full section. Only the display
+  // lead beyond that plate is narrowed to a single row of tracers.
+  const marker=.054,neckRadius=marker*1.08;
+  sleeve(leadX,neckRadius,contactLength+.12,lead);
+  puck(-half-.041,y,0,R,.082,silver,'x');
+  lip(-half,R,.027,silver);
+  for(const x of [-half-.095,-half-contactLength+.012]){
+    puck(x,y,0,.116,.155,black,'x');
+    lip(x,.109,.018,silver);
   }
-  lip(-half+.085,R+.005,.021,rim);
-  puck(-half-contactLength-.16,y,0,.64,.32,black,'x');
-  puck(sourceX,y,0,.915,1.40,black);
-  for(const z of [-.71,.71]){
-    puck(sourceX,y,z,.92,.086,brass);
-    puck(sourceX,y,z,.81,.093,black);
-  }
-  const face=api.texture(512,512,(g,w,h)=>{
-    g.translate(w/2,h/2);
-    const grad=g.createRadialGradient(0,-70,60,0,0,255);
-    grad.addColorStop(0,'#303137');grad.addColorStop(.9,'#121316');grad.addColorStop(1,'#090a0c');
-    g.fillStyle=grad;g.fillRect(-256,-256,512,512);
-    for(let i=-20;i<=20;i++){
-      g.save();g.rotate(Math.PI*i/26);
-      g.fillStyle=i%5===0?'#ffdd9e':'#878581';g.fillRect(-2,-234,i%5===0?6:3,i%5===0?31:16);g.restore();
-    }
-    g.fillStyle='#d2c19d';g.font='500 48px Arial';g.textAlign='center';
-    g.fillText('DC',0,-89);g.fillText('−',-135,125);g.fillText('+',135,125);
-  });
-  const faceMat=new T.MeshBasicMaterial({map:face,toneMapped:false});
-  place(new T.CircleGeometry(.742,96),faceMat).position.set(sourceX,y,.76);
-  const reading=faceText(api,'copper',sourceX,y,.766,1.15,.38);
-  const tick=place(new T.BoxGeometry(.044,.12,.024),brass);
-  function meter(V){
-    const t=V*.47;
-    tick.position.set(sourceX+.576*Math.sin(t),y+.576*Math.cos(t),.78);tick.rotation.z=-t;
-    const text=numberText(V,2,true)+' V';
-    reading.set(text,draw=>draw(text,.52,.5,'#ffe2ac','#19151a',4));
-  }
-  const marker=.054;
-  let resetId=drive.reset,orderedId=drive.ordered,cloud=wireTransport(),lastV=NaN;
+  const meter=adjustableSource(api,{layer:'copper',x:sourceX,y,radius:.92,limit:5});
+  let resetId=drive.reset,orderedId=drive.ordered,cloud=wireTransport();
   const tracerAPI={...api,add:(_,mesh,mx,my,mz)=>{
     wireOptics(mesh,y,radius,half);
     mesh.userData.passThrough=true;
@@ -546,12 +519,12 @@ function wireScene(api){
     present(camera,state,view,active){
       if(resetId!==drive.reset){cloud=wireTransport();resetId=drive.reset;}
       if(orderedId!==drive.ordered){cloud.order();orderedId=drive.ordered;}
-      if(lastV!==drive.V){lastV=drive.V;meter(lastV);}
       api.groups.copper.visible=api.groups.electrons.visible=!drive.section;
       camera.updateMatrixWorld();
+      meter(drive.V,camera);
       const points=cloud.sample(drive.V);
       electrons.begin(camera,state,active);
-      if(!drive.section)for(const p of points){
+      if(!drive.section)for(const p of leadView(points,drive.V)){
         center.set(p.x,y+p.y,p.z);
         electrons.mobile(center,p.size);
       }

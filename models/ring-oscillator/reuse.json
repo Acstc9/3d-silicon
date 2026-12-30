@@ -1,0 +1,7 @@
+{
+  "promoted": [
+    "circuit-parts",
+    "circuit-lab"
+  ],
+  "local": "Delay model, odd stage count, inverter placement and timing."
+}

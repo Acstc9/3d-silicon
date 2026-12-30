@@ -1,0 +1,48 @@
+#panel{width:clamp(254px,21vw,285px);padding:16px 16px 11px}
+#subtitle,#panel details{display:none}
+h1{font-size:21px;text-wrap:balance;hyphens:manual;line-height:1.14;letter-spacing:-.55px}
+#lab{margin:12px 0 0}
+#params .row{margin:0;gap:3px}
+#params input[type=range]{margin:0 0 6px}
+.lab-value{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:550;font-variant-numeric:tabular-nums;color:var(--accent)}
+.lab-value input{width:6.1ch;min-width:0;cursor:text;background:none;text-align:right;border:none;border-radius:4px;padding:1px 0;font-weight:600}
+.lab-value input:focus,.lab-value input:hover{background:var(--well)}
+#v-f{width:8ch}
+#actions,#scopes{display:flex;gap:3px;background:var(--well);padding:3px;border-radius:9px;font-size:12px;font-weight:550;margin-top:7px}
+#actions:empty,#scopes:empty{display:none}
+#lab button{flex:1;padding:6px 2px;border-radius:6px;color:var(--sub)}
+#actions button{color:var(--accent)}
+#lab button:hover,#lab button[aria-pressed=true]{background:var(--selected);color:#fff}
+#meters{display:grid;gap:5px;margin:13px 0 8px;border-block:1px solid var(--line);padding:11px 0}
+#meters div{display:flex;align-items:baseline;justify-content:space-between;gap:3px;font-size:12.5px;line-height:1.4;color:var(--sub)}
+#meters b{font-weight:550;font-variant-numeric:tabular-nums;color:#faf8f2}
+#meters div:first-child b{color:var(--accent)}
+#playback .tempo{margin-top:6px}
+#playback input[type=range]{margin:0}
+#scope{position:absolute;inset:0;pointer-events:none}
+#scrub{position:absolute;touch-action:none;cursor:crosshair}
+@media(max-width:760px) and (orientation:portrait){
+ #panel{width:auto;padding:10px 13px 8px;max-height:46%}
+ #params,#meters{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}
+ #params .row{font-size:11px;white-space:nowrap;letter-spacing:-.18px}
+ #params input[type=range]{margin:0;height:19px}
+ .lab-value{font-size:11px;gap:2px}
+ h1{font-size:18px}
+ #lab{margin-top:6px}
+ #meters{margin:7px 0 4px;padding:6px 0}
+ #meters div{font-size:11px}
+ #playback:not([hidden]){margin:5px 0 0}
+ #scopes,#actions{margin-top:4px}
+ #lab button{padding:4px 1px}
+}
+@media(max-width:359px) and (orientation:portrait){
+ #params,#meters{gap:4px 9px}
+ #meters div,#params .row,.lab-value{font-size:10px}
+ #v-f{width:7.6ch}
+}
+@media(max-height:565px) and (orientation:landscape){
+ #panel{width:220px;padding:10px 12px}
+ h1{font-size:18px}
+ #params input[type=range]{height:18px;margin-bottom:3px}
+ #meters{margin:7px 0;padding:6px 0}
+}

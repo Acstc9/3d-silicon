@@ -1,0 +1,8 @@
+{
+  "promoted": [
+    "linear-circuits",
+    "circuit-parts",
+    "circuit-lab"
+  ],
+  "local": "The matched pulse source, two-conductor fixture, probe and termination presets."
+}

@@ -109,41 +109,6 @@ test('PNP holes traverse adjacent bonds, meet base electrons and reverse under c
   assert(gold&&cyan&&seen.has('Diffusion in the N-well')&&seen.has('Collector contact'));
   assert(tr.packets.some(p=>p.reverse));
 });
-const {latchCircuit,latchTransport}=load('latch-up','latchCircuit,latchTransport');
-test('A finite trigger latches the unprotected pair, short ties and supply interruption clear it',()=>{
-  const c=latchCircuit();
-  for(const [kind,near] of [['loop',false],['npn',false],['pnp',false],['taps',true],['taps',false]]){
-    c.select(kind,near);
-    const mid=c.at(2.5),end=c.at(c.span);
-    assert.equal(mid.inj+mid.sink,.63);assert.equal(end.inj+end.sink,0);
-    const held=kind==='loop'||kind==='taps'&&!near;
-    assert.equal(end.held,held);
-    if(held)assert(end.current>2&&Math.abs(end.du)+Math.abs(end.dw)<1e-8);
-    if(near)assert(mid.u<.3&&end.current<.001);
-    if(kind==='npn')assert(mid.cn>1&&mid.cp<.001);
-    if(kind==='pnp')assert(mid.cp>1&&mid.cn<.001);
-    for(let i=0;i<2800;i++){
-      const a=c.at(i/480);
-      assert(a.u>=0&&a.w>=0&&a.u<a.well);
-      assert(Math.abs(a.current-a.cn-a.bn-a.u/a.rs-.61*a.du+.64*a.dw+a.inj-a.sink)<1e-10);
-    }
-    c.power(false);assert.equal(c.frame().current,0);c.power(true);assert(!c.frame().held);
-  }
-});
-test('The charge paths follow the selected experiment and timeline',()=>{
-  const m=latchTransport(),c=m.circuit;
-  for(const [mode,t] of [['loop',5.6],['pnp',2.55],['npn',2.55],['switching',.86],['switching',3.66]]){
-    c.select(mode);c.seek(t);const f=m.sample();
-    if(mode==='switching'){
-      assert(f.vin?m.electrons.length&&!m.holes.length:m.holes.length&&!m.electrons.length);
-    }else assert(m.holes.length&&m.electrons.length);
-    for(const h of m.holes)if(h.next)assert(h.b.nb.includes(h.next));
-    if(mode==='loop'){
-      c.power(false);m.sample();assert(!m.holes.length&&!m.electrons.length);
-      c.power(true);m.sample();assert(!m.holes.length&&!m.electrons.length);
-    }
-  }
-});
 test('Only a view button or Reset may change the camera preset',()=>{
   const viewer=read('engine/viewer.js');
   assert(!viewer.includes('showSection')&&!viewer.includes('motion.start'));

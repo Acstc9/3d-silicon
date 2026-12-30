@@ -1,36 +1,27 @@
 <div id="experiment">
-  <label for="lesson">Observe</label>
-  <select id="lesson">
-    <option value="switching">Inverter switching</option>
-    <option value="npn">Parasitic NPN</option>
-    <option value="pnp">Parasitic PNP</option>
-    <option value="loop" selected>Trigger and latch</option>
-    <option value="taps">Tap placement</option>
-  </select>
-  <div id="tap-choice" hidden>
-    <div class="row">Tap spacing</div>
-    <div class="choice"><button id="far">Far</button><button id="near">Near</button></div>
-  </div>
   <div data-cutaway></div>
-  <div id="readings">
-    <div id="logic" hidden>
-      <div class="row"><span>Input</span><output id="vin"></output></div>
-      <div class="row"><span>Output</span><output id="vout"></output></div>
-    </div>
-    <div id="junction-monitor">
-      <div class="row"><span id="stimulus">Substrate pulse</span><output id="pulse"></output></div>
-      <div class="row"><span>Local substrate</span><output id="vs"></output></div>
-      <div class="row"><span>Local N-well</span><output id="vw"></output></div>
-      <div class="row"><span>Supply current</span><output id="idd"></output></div>
-      <div id="pair">
-        <div><b>NPN</b> V<sub>BE</sub><output id="vbe"></output><i></i></div>
-        <div><b>PNP</b> V<sub>EB</sub><output id="veb"></output><i></i></div>
-      </div>
-    </div>
+  <div class="row" id="trigger-heading">Trigger</div>
+  <div class="choice" role="group" aria-labelledby="trigger-heading">
+    <button id="below" title="Drive OUT below GND">Below GND</button>
+    <button id="above" title="Drive OUT above VDD">Above VDD</button>
   </div>
+  <div class="row" id="spacing-heading">Tap spacing</div>
+  <div class="choice" role="group" aria-labelledby="spacing-heading">
+    <button id="far">Far</button><button id="near">Near</button>
+  </div>
+  <section id="readings" aria-labelledby="read-heading">
+    <h2 id="read-heading">Voltages &amp; Current</h2>
+    <div class="row"><span>P-substrate</span><output id="vs"></output></div>
+    <div class="row"><span>N-well</span><output id="vw"></output></div>
+    <div id="pair">
+      <div><b>NPN</b> V<sub>BE</sub><output id="vbe"></output><i></i></div>
+      <div><b>PNP</b> V<sub>EB</sub><output id="veb"></output><i></i></div>
+    </div>
+    <div class="row"><span>Supply current</span><output id="idd"></output></div>
+  </section>
   <div id="playhead">
     <output for="timeline" id="phase"></output>
     <input id="timeline" aria-label="Experiment progress" type="range" min="0" max="1000" value="0" step="1">
   </div>
-  <div class="choice"><button id="replay">Replay</button><button id="supply">Cut power</button></div>
+  <div class="choice" id="actions"><button id="replay">Replay</button><button id="supply">Cut power</button></div>
 </div>

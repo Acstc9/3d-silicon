@@ -1,23 +1,63 @@
-#panel [hidden],#panel.plan #experiment,#panel.plan #playback,#panel:not(.plan) .plan-only{display:none!important}
-#panel{padding:15px 16px 10px}
+#panel [hidden],#panel.plan #experiment,#panel.plan #actions,#panel.plan #playback,#panel:not(.plan) .plan-only{display:none!important}
+#panel{padding:14px 16px 10px}
 #title{font-size:20px}
 #subtitle{font-size:11.5px}
-nav{margin:12px 0}
+nav{margin:11px 0 7px}
 #experiment{font-size:12px;font-variant-numeric:tabular-nums}
-#experiment .row,#experiment output{font-size:12px;margin:0;line-height:22px}
-#experiment label[for=lesson]{color:var(--sub);font-weight:500}
-#lesson{display:block;width:100%;margin:4px 0 8px;padding:8px;border:1px solid #dce2ea;border-radius:8px;background:#f5f7fa;color:#203859;font:600 12px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
-#readings{border-top:1px solid var(--line);padding:8px 0}
-.choice{display:flex;gap:5px;margin:3px 0 9px}
-.choice button{border-radius:7px;padding:7px 0;flex:1;color:#244b7a;background:#edf3fb;font-size:12px;font-weight:550}
-.choice button:hover,.choice button[aria-pressed=true]{background:#224c79;color:#fff}
-#pair{display:flex;gap:7px;margin:8px 0 2px}
-#pair div{flex:1;background:#f1f6fe;position:relative;padding:7px 8px;border-radius:8px;overflow:hidden;color:#245794;font-size:11px}
+#experiment .row,#experiment output{font-size:12px;margin:0;line-height:21px}
+#experiment #slicing input{margin:0 0 6px}
+#readings{border-top:1px solid var(--line);padding:9px 0 7px}
+#read-heading{font-size:13px;font-weight:610;margin:0 0 4px}
+#readings .row span{font-weight:450}
+.choice{display:flex;gap:4px;margin:3px 0 8px}
+.choice button{border-radius:7px;padding:6px 0;flex:1;color:#244b7a;background:#edf3fb;font-size:12px;font-weight:550}
+.choice button:enabled:hover,.choice button[aria-pressed=true]{background:#224c79;color:#fff}
+#experiment button:disabled,#panel #play:disabled,#timeline:disabled{opacity:.55;cursor:default}
+#pair{display:flex;gap:7px;margin:5px 0}
+#pair div{flex:1;background:#f1f6fe;position:relative;padding:6px 8px;border-radius:8px;overflow:hidden;color:#245794;font-size:11px}
 #pair div+div{background:#fff2ee;color:#a04332}
 #pair i{position:absolute;left:0;bottom:0;height:3px;background:currentColor;width:var(--drive,0%)}
 #pair output{display:block;font-weight:600;color:inherit}
 #phase{color:#244e78;font-weight:600}
-#phase[data-held=true]{color:#bc4928}
+#phase[data-held=true]{color:#b33e1d}
+#phase[data-recovered=true]{color:var(--accent)}
 #timeline{margin:0;height:18px}
-#playhead{padding:4px 0;border-top:1px solid var(--line)}
+#playhead{padding:6px 0;border-top:1px solid var(--line)}
 #playback{margin-top:9px}
+#playback .tempo{margin-top:7px}
+#rate{margin-bottom:8px}
+@media(max-height:770px) and (orientation:landscape){
+  #subtitle{display:none}
+  #panel{padding-top:11px;padding-bottom:8px}
+  nav{margin:7px 0 4px}
+  .choice{margin:2px 0 6px}
+  #readings{padding:6px 0}
+  #playback{margin-top:4px}
+  #playback .tempo{margin-top:4px}
+  #rate{margin:0 0 6px}
+  summary{padding-top:9px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  #panel{padding:12px 13px 8px}
+  #title{font-size:clamp(16px,4.4vw,20px)}
+  #panel nav{width:38%;right:53px}
+  #panel #experiment{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+  #slicing,#playhead,#actions{grid-column:1/-1}
+  #trigger-heading,#spacing-heading,.choice[role=group]{grid-column:1}
+  #readings{grid-column:2;grid-row:2/6;border:0;padding:0}
+  #read-heading{font-size:12px;margin:0}
+  #pair{gap:3px;margin:2px 0}
+  #pair div{padding:3px 5px}
+  #experiment .row,#experiment output,.choice button{font-size:clamp(10px,2.85vw,12px);line-height:18px}
+  #playhead{display:flex;gap:10px;align-items:center;margin-top:5px}
+  #phase{white-space:nowrap}
+  #actions{margin-bottom:1px}
+  #playback .tempo{margin:0}
+  #experiment .choice[role=group]{align-self:start}
+  #panel.plan #experiment{display:none}
+}
+@media(max-width:370px) and (orientation:portrait){
+  #panel nav{width:35%;right:47px}
+  nav button{font-size:11px}
+  #panel{padding:10px}
+}

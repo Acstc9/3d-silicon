@@ -21,7 +21,7 @@ const sections = [
     summary:'See how layout choices affect the devices around them.',
     entries:[
       ['guard-ring','Compare guard rings and triple wells. Track an injected electron and measure the local substrate voltage change.'],
-      ['latch-up','Find the parasitic NPN and PNP in a CMOS inverter. Trigger latch-up, then compare tap placement.']
+      ['latch-up','Drive OUT below GND or above VDD and compare how tap spacing affects latch-up.']
     ]},
   {route:'gds', title:'GDSII to 3D',
     summary:'Explore chip layouts reconstructed from GDSII files.', entries:[]},

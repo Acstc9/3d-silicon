@@ -22,7 +22,7 @@ Set **N⁺ injection** to **0.50 µA**. Under **Guard configuration**, the table
 1. Choose **Double**, then **Under the ring**. Press **Pause below ring**. Find the circled electron below the NMOS. It has already passed beneath the left N-well.
 2. While paused, switch between **Double** and **Triple well**. The electron stays in place. Look directly above it. The blue deep N-well joins both sidewalls and encloses the inner P-well.
 3. Press **Replay** for each structure. In **Double**, this electron diffuses upward to the source. In **Triple well**, the field sweeps it into the buried N layer. Follow it to the N⁺ contact through the connected N-type silicon.
-4. In **Triple well**, set **P-well bias** to **−0.30 V**. Both inner P⁺ strips now read **−0.30 V**. The outer N⁺ strips stay at **1.80 V** and the remote substrate tap B stays at **0 V**. Both P regions form reverse-biased junctions with the N region at +1.8 V. Return the bias to **0 V**.
+4. In **Triple well**, set **P-well bias** to **−0.30 V**. Both inner P⁺ strips now read **−0.3 V**. The outer N⁺ strips stay at **1.8 V** and the remote substrate tap B stays at **0 V**. Both P regions form reverse-biased junctions with the N region at +1.8 V. Return the bias to **0 V**.
 
 ## Recombination · See the carriers meet
 

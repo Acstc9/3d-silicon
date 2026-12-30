@@ -33,6 +33,14 @@ test('Metal 1 updates both base bars, keeps millivolts, and restores hidden labe
   assert.equal(metal.children.length,4);
   assert.deepEqual(show({}),[]);
 });
+test('Narrow contacts use one line and omit only insignificant trailing zeros',()=>{
+  const {bank,show,metal}=fixture(0);
+  bank.block('P⁺',-1,.68,.86,1.32,-3,3);
+  bank.block('B',1,.68,.86,1.32,-3,3);
+  assert.deepEqual(show({'P⁺':-.30,B:0}),['P⁺ −0.3 V','B 0 V']);
+  assert.deepEqual(show({'P⁺':-.01,B:1.8}),['P⁺ −0.01 V','B 1.8 V']);
+  assert(metal.children.filter(m=>m.visible).every(m=>m.material.map.strings.length===1));
+});
 test('Cutaway removes missing conductors and constrains the top and end faces',()=>{
   for(const front of [-7.6,-4.60,-3,-2.49,0,2.47,9.50]){
     const {bank,show,metal}=fixture(front,3);
@@ -70,23 +78,47 @@ test('The injector estimate follows the imposed current independently of isolate
   assert.deepEqual(sim.terminalVoltages,{...before,'P⁺':-.30});
   sim.setMode(2);assert.equal(sim.terminalVoltages['P⁺'],0);
 });
-test('IN, OUT and the rails reflect the same paused frame, supply and replay',()=>{
-  const sim=Function(['engine/silicon.js','engine/charge-paths.js','models/latch-up/motion.js'].map(read).join('\n;\n')+';return latchTransport()')();
-  const {bank,show}=fixture(0);
-  bank.block('IN',0,1.32,.915,1.4,-4.05,-3.25,{frontX:-3.41});
-  bank.block('OUT',0,3.19,.915,1.4,-.43,.43);
-  const frame=()=>{
-    const f=sim.sample();
-    return show({IN:f.vin,OUT:f.vout});
+test('Both trigger polarities use a horizontal IN and OUT on the same frame',()=>{
+  const c=Function(read('models/latch-up/motion.js')+';return latchCircuit()')();
+  const {bank,show,metal}=fixture(0);
+  bank.block('IN',0,1.34,.915,1.4,-4.05,-3.25,{frontX:-3.41,inline:true});
+  bank.bridge('OUT',[-2.735,-1.595],[1.595,2.735],.915,1.40,-2.11,2.11,-.43,.43);
+  const frame=(view='front')=>{
+    const f=c.frame();
+    return show({IN:f.vin,OUT:f.vout},view);
   };
-  sim.circuit.select('switching');
-  sim.circuit.seek(.1*sim.circuit.span);
-  assert.deepEqual(frame(),['IN 0.00 V','OUT  0.85 V']);
-  assert.deepEqual(frame(),frame());
-  sim.circuit.seek(.6*sim.circuit.span);
-  assert.deepEqual(frame(),['IN 1.80 V','OUT  0.95 V']);
-  sim.circuit.select('loop');sim.circuit.power(false);
-  assert.equal(sim.sample().rail,0);assert.deepEqual(frame(),['IN 0.00 V','OUT  0.00 V']);
-  sim.circuit.power(true);assert.equal(sim.sample().rail,1.8);
-  assert.deepEqual(frame(),['IN 0.00 V','OUT  1.80 V']);
+  c.seek(1);
+  assert.deepEqual(frame(),['IN  1.80 V','OUT  −0.70 V']);
+  assert.equal(metal.children[0].position.x,-3.41);assert.deepEqual(frame(),frame());
+  c.select('above');c.seek(1);
+  assert.deepEqual(frame('orbit'),['IN  0.00 V','OUT  2.50 V']);
+  assert.equal(metal.children[0].position.x,0);
+  c.power(false);assert.deepEqual(frame(),['IN  0.00 V','OUT  0.00 V']);
+  c.power(true);assert.deepEqual(frame(),['IN  0.00 V','OUT  1.80 V']);
+});
+test('H terminals centre both rails on the joined metal or use the two visible legs',()=>{
+  for(const tap of [9.25,7.02])for(const side of [-1,1]){
+    const rail=side===-1?'GND':'VDD';
+    const source=[side*5.04-.54,side*5.04+.54],tie=[side*tap-.42,side*tap+.42];
+    const [a,b]=side===-1?[tie,source]:[source,tie];
+    for(const front of [-4,-2.11,-1,-.45,0,.47,1,5]){
+      const {bank,show,metal}=fixture(front);
+      bank.bridge(rail,a,b,.915,1.40,-2.11,2.11,-.47,.47);
+      const lines=show({[rail]:1.80});
+      if(front<=-2.11){assert(!lines.length);continue;}
+      if(front<-.44||(front>.47&&tap<8))assert.deepEqual(lines,[rail,'1.80 V']);
+      else{
+        assert.deepEqual(lines,[rail+'  1.80 V']);
+        if(front===0)assert(Math.abs(metal.children[0].position.x-(a[0]+b[1])/2)<1e-10);
+      }
+      const anchors=metal.children.map(m=>m.position.toArray());
+      show({[rail]:-.12});
+      assert.deepEqual(metal.children.map(m=>m.position.toArray()),anchors);
+      for(const mesh of metal.children.filter(m=>m.visible)){
+        assert.equal(mesh.material.map.strings.length,1);
+        assert(Math.abs(mesh.position.y-1.1575)<1e-10);
+      }
+      assert(show({[rail]:0},'orbit','top').join(' ').includes('0.00 V'));
+    }
+  }
 });

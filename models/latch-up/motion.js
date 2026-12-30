@@ -1,67 +1,81 @@
 'use strict';
-// A reduced two-node model in mA and kΩ. Time is a teaching coordinate.
-// u is the local substrate potential, w the drop from VDD into the well.
-// Positive collector currents are magnitudes. Both base currents load
-// their own node. The other collector supplies the positive feedback.
+// Potentials in V, currents in mA, resistances in kΩ. The independent
+// variable is teaching time. u = Vsub, w = VDD - Vwell at the source pair.
 function latchCircuit(){
   const dt=1/480,span=5.8,vt=.02585;
-  let lesson='loop',near=false,powered=true,clock=0,states=[];
+  let trigger='below',near=false,powered=true,clock=0,states=[],windows={};
+  // An externally driven output starts at the nearer rail. The excess
+  // current collected from the forward-biased drain is a separate path
+  // from the two rail-connected BJTs that can sustain conduction.
+  const peak=.70,series=.20,imax=.63,is=imax/Math.expm1((peak-imax*series)/vt);
+  function collected(v){
+    if(v<=0)return 0;
+    if(v>=peak)return imax;
+    let lo=0,hi=imax;
+    for(let k=0;k<32;k++){
+      const i=(lo+hi)/2;
+      if(vt*Math.log1p(i/is)+i*series<v)lo=i;else hi=i;
+    }
+    return (lo+hi)/2;
+  }
   function evaluate(t,u,w){
-    const on=powered&&lesson!=='switching';
-    const pulse=on&&t>=.28&&t<2.74;
-    const inj=pulse&&lesson!=='pnp'?.63:0,sink=pulse&&lesson==='pnp'?.63:0;
-    const r=near?.43:2.05;
-    const rs=lesson==='pnp'?.04:r,rw=lesson==='npn'?.04:r;
-    const base=v=>on?.1*Math.expm1(Math.max(0,v)/vt)/Math.expm1(.65/vt):0;
+    const rail=powered?1.8:0,below=trigger==='below';
+    const level=powered?Math.max(0,Math.min(1,(t-.36)/.32,(3.22-t)/.32)):0;
+    const excursion=peak*level,vin=below?rail:0;
+    const vout=below?0-excursion:rail+excursion;
+    const i=collected(excursion);
+    // N+ OUT injects electrons collected by the well. P+ OUT injects
+    // holes collected by the substrate. The stimulus vanishes on return.
+    const outN=below?i:0,outP=below?0:i;
+    const rs=near?.43:2.05,rw=rs;
+    const base=v=>powered?.1*Math.expm1(Math.max(0,v)/vt)/Math.expm1(.65/vt):0;
     const bn=base(u),bp=base(w);
-    // Finite collector drive models a current-limited supply. It keeps both
-    // junctions within the intended forward-active demonstration.
     const cn=Math.min(1.18,6*bn),cp=Math.min(1.18,5*bp);
-    const du=(inj+cp-u/rs-bn)/.61,dw=(sink+cn-w/rw-bp)/.64;
-    const rail=powered?1.8:0,vin=powered&&lesson==='switching'&&t%span>=span/2?1.8:0;
-    return {t,u,w,rail,vin,vout:rail-vin,well:rail-w,rs,rw,inj,sink,bn,bp,cn,cp,du,dw,
-      current:cp+bp+w/rw,held:!pulse&&cn>.2&&cp>.2};
+    const du=(outP+cp-u/rs-bn)/.61,dw=(outN+cn-w/rw-bp)/.64;
+    // Count current drawn from VDD by the SCR, excluding the forced OUT driver.
+    const current=cp+bp+w/rw;
+    return {t,u,w,rail,vin,vout,well:rail-w,rs,rw,outN,outP,excursion,bn,bp,cn,cp,du,dw,current};
   }
   function rebuild(){
-    states=[];
+    states=[];windows={};
     let u=0,w=0;
     for(let i=0;i<=Math.round(span/dt);i++){
       const t=i*dt,a=evaluate(t,u,w);
       states.push(a);
-      const b=evaluate(t,u+dt*a.du/2,w+dt*a.dw/2);
+      for(const key of ['outN','outP','cn','cp']){
+        if(a[key]<.01)continue;
+        if(!windows[key])windows[key]={start:t};
+        windows[key].end=t>=span-dt/2?Infinity:t+dt;
+      }
+      const b=evaluate(t+dt/2,u+dt*a.du/2,w+dt*a.dw/2);
       u+=dt*b.du;w+=dt*b.dw;
     }
   }
   function select(next,close=false){
-    lesson=next;near=close;clock=0;powered=true;rebuild();
+    if(!['below','above'].includes(next))throw Error('Unknown OUT trigger');
+    trigger=next;near=close;clock=0;rebuild();
   }
   function power(enabled){
-    powered=enabled;clock=span;
-    if(enabled){
-      // Reconnecting the supply does not replay the original transient.
-      const quiet=evaluate(span,0,0);states=states.map(()=>quiet);
-    }else rebuild();
+    powered=enabled;clock=0;rebuild();
   }
   const at=t=>states[Math.round(Math.min(span,Math.max(0,t))/dt)];
   function frame(){
-    const t=lesson==='switching'?clock%span:Math.min(clock,span);
-    const a=at(t);
-    const phase=!powered?'Supply disconnected':lesson==='switching'?
-      (a.vin?'NMOS discharges OUT':'PMOS charges OUT'):
-      a.held?'Latched after the pulse':a.inj||a.sink?
-      a.cn>.1&&a.cp>.1?'Positive feedback':a.cn>.1?'NPN conducts':a.cp>.1?'PNP conducts':
-      a.sink?'Well voltage falls':'Substrate voltage rises':
-      t<.28?'Before the pulse':a.cn>.01||a.cp>.01?'Charge drains away':'Pulse off · recovered';
-    return {...a,phase,clock,lesson,near,powered};
+    const a=at(clock);
+    const loop=a.cn>.1&&a.cp>.1;
+    const held=!a.excursion&&loop;
+    const phase=!powered?'Power off':a.t<=.36?'Normal':held?'Latched':
+      loop?'Positive feedback':a.excursion?'Triggering':'Recovered';
+    return {...a,phase,held,clock,trigger,near,powered};
   }
   rebuild();
-  return {select,frame,power,span,at,advance(dt){clock+=dt;},
-    seek(t){if(!powered||states[0].t!==0)select(lesson,near);clock=Math.min(span,Math.max(0,t));},
-    get lesson(){return lesson;},get near(){return near;},get powered(){return powered;}};
+  return {select,frame,power,span,at,window:key=>windows[key],
+    advance(dt){if(powered)clock+=dt;},
+    seek(t){if(powered)clock=Math.min(span,Math.max(0,t));},
+    get trigger(){return trigger;},get near(){return near;},get powered(){return powered;}};
 }
 
-// A slice through two active strips. The left N+ and right P+ source
-// regions belong to both the MOS devices and the parasitic pair.
+// The two inner diffusions connect to OUT. Outer sources sustain the SCR.
+// The paths use the same contacts and current windows as the display.
 function latchTransport(){
   const circuit=latchCircuit(),half=5;
   const {atoms,bonds}=diamondLattice({pitch:.225,ix:[-45,45],iy:[-28,0],iz:[-21,22],offset:[0,-.09,-.13],
@@ -79,67 +93,48 @@ function latchTransport(){
     if(!sites.has(key)||d<sites.get(key).d)sites.set(key,{d,a,donor});
   }
   for(const {a,donor} of sites.values())a.dopant=donor?'P':'B';
-  const paths=bondRoutes(bonds);
-  const holeRoutes=[],switching=[];
-  for(const z of [-1.62,-.83,-.16,.81,1.58]){
-    holeRoutes.push(paths.path([[5.2,-.22,z],[5.18,-1.44,z],[4.68,-3.82,z],
-      [4.12,-4.51,z],[2.01,-5.13,z],[-.52,-4.65,z],[-3.95,-3.63,z],[-5.2,-1.67,z]]));
-    switching.push(paths.path([[5.2,-.21,z],[4.32,-.21,z],[3.45,-.21,z],[2.3,-.22,z]]));
-  }
-  const taps=[9.25,7.02],supply=taps.map((x,i)=>paths.path([[-5.22,-1.9-i*.43,-1.14],
-    [-x+.16,-1.59-i*.53,-1.12],[-x,-.52,-1.03]]));
-  const trigger=paths.path([[-.6,-6.28,-.71],[-2.55,-4.96,-.69],[-4.2,-3.8,-.73],[-5.3,-1.51,-.69]]);
-  const electronPath=[[-5.2,0],[-5.05,-1.26],[-4.21,-2.05],[-2.7,-2.64],[-.5,-2.52],
-    [1.22,-2.16],[3.9,-2.24],[6.18,-2.18],[8.89,-1.54],[9.25,0]];
+  const paths=bondRoutes(bonds),taps=[9.25,7.02];
+  const holesAt=(x,z,tap)=>paths.path([[x,-.20,z],[x,-1.5,z],[x-.35,-3.70,z],
+    [x-.72,-4.53,z],[.10,-5.16,z],[-3.37,-4.54,z],[-5.2,-2.51,z],
+    [-tap+.23,-1.42,z],[-tap,-.34,z]]);
+  // The OUT stream ends after the last pulse carriers reach a tap.
+  // Both rail streams keep circulating if the feedback sustains itself.
+  const routes=taps.map(tap=>({
+    outP:[-1.53,-.51,.53].map(z=>holesAt(2.165,z,tap)),
+    cp:[-1.12,-.11,.95,1.63].map(z=>holesAt(5.04,z,tap))
+  }));
   const electrons=[];
-
   function sample(){
-    const f=circuit.frame(),t=f.clock,a=+f.near,tap=taps[a];
-    const pos=(v)=>v-Math.floor(v);
+    const f=circuit.frame(),t=f.clock,tap=taps[+f.near];
     paths.clear();electrons.length=0;
     if(!f.powered)return f;
-    if(f.lesson==='switching'){
-      const u=(f.t%(circuit.span/2))/(circuit.span/2);
-      const q=Math.min(1,u*1.36);
-      f.vout=1.8*(f.vin?(1-q)**2:1-(1-q)**2);
-      for(let i=0;i<5;i++){
-        const v=(u-i*.075)/.46;
-        if(v<0||v>1)continue;
-        if(f.vin)electrons.push({p:chargeCurve([[-5.04,0],[-4.8,-.31],[-3.55,-.18],[-2.32,-.32],[-2.165,0]].map(([x,y])=>[x,y,-1.61+.79*i]),v,i),mark:i===1});
-        else paths.vacancy(switching[i],v,i===1);
-      }
-      return f;
-    }
-    // A pulse only admits new carriers until its trailing edge.
-    // Previously injected carriers finish their transit at either contact.
-    function train(route,start,duration,count,mark=false,until=Infinity){
-      for(let i=0;i<count;i++){
-        const u=(t-start)/duration-i/count;
-        if(u>=0&&t-pos(u)*duration<until)paths.vacancy(route,pos(u),mark&&i===0);
+    // Schedule by launch time, not by the instantaneous end-of-flight current.
+    function train(key,duration,count,emit){
+      const window=circuit.window(key);
+      if(!window||t<window.start)return;
+      const step=duration/count,elapsed=t-window.start;
+      const last=Math.floor(elapsed/step);
+      for(let i=Math.max(0,last-count+1);i<=last;i++){
+        const launch=window.start+i*step;
+        if(launch<window.end)emit((t-launch)/duration,i,i%count===0);
       }
     }
-    const quiet=f.t>=circuit.span&&!f.held;
-    if(!quiet&&f.lesson!=='pnp')train(trigger,.28,.91,3,true,2.74);
-    if(f.u>.025)train(supply[a],.76,.83,f.near?3:2);
-    if(f.sink)for(let i=0;i<4;i++){
-      const s=(t-.28)/.78-i/4;
-      if(s>=0)electrons.push({p:chargeCurve([[1,-3.57,-1.04],[4.72,-2.03,-1.04],[8.42,-1.52,-1.01],[tap,0,-1.04]],pos(s)),mark:i===0});
-    }
-    if(f.cn>.009||f.lesson==='npn'&&t>2.74&&t<4.36){
-      const pts=electronPath.map(([x,y])=>[x>6?(6+(x-6)*(tap-6)/3.25):x,y]);
-      for(let i=0;i<14;i++){
-        const s=(t-1.02)/1.56-i/14;
-        if(s<0||f.lesson==='npn'&&t-pos(s)*1.56>=2.8)continue;
+    for(const key of ['outN','cn']){
+      const drain=key==='outN',x=drain?-2.165:-5.04;
+      const way=[[x,0],[x,-1.1],[x+.53,-1.85],[-.65,-2.24],[.81,-2.11],
+        [3.93,-2.12],[tap-1.5,-1.89],[tap,-1.25],[tap,0]];
+      train(key,drain?1.28:1.56,drain?8:12,(u,i,mark)=>{
         const z=[-.82,-.37,-1.32,.46,1.45][i%5];
-        const p=chargeCurve(pts.map(([x,y],k)=>[x,y+.16*Math.sin(i*7+k)*Math.sin(k*Math.PI/9),z]),pos(s),i);
-        electrons.push({p,mark:i===0});
-      }
+        const curve=way.map(([x,y],k)=>[x,y+.16*Math.sin(i*7+k)*Math.sin(k*Math.PI/8),z]);
+        electrons.push({p:chargeCurve(curve,u,i),mark,key});
+      });
     }
-    if(f.cp>.009||f.lesson==='pnp'&&t>2.74&&t<4.74){
-      for(const [i,route] of holeRoutes.entries()){
-        const start=(f.lesson==='pnp'?1.05:1.52)+i*.11;
-        train(route,start,1.94,3,i===1,f.lesson==='pnp'?2.8:Infinity);
-      }
+    for(const key of ['outP','cp']){
+      const tracks=routes[+f.near][key];
+      train(key,key==='outP'?1.65:1.94,tracks.length*3,(u,i,mark)=>{
+        const h=paths.vacancy(tracks[i%tracks.length],u,mark);
+        if(h)h.key=key;
+      });
     }
     return f;
   }

@@ -25,7 +25,7 @@
     ['valence','Bound electrons','#2078ef','Occupied valence states',false],
 
     ['dopants','Fixed ions','#eda126','Donor and acceptor sites',false],
-    ['labels','Labels','#557c96','Terminal voltages and local nodes'],
+    ['labels','Labels','#557c96','Terminal and base voltages'],
     ['mask','Background','#24324b','Layout background']
   ];
   createViewer({
@@ -35,46 +35,56 @@
     home:{az:.13,el:.29,zoom:1.092,lens:.61,focusY:0},
     front:{zoom:1.095,focusY:.04},topView:{zoom:1.06,focusY:0},cut:50,fullPlan:true,plan,layers,
     controls({panel,redraw,rows,setPlaying,reduced,setSubtitle}){
-      const dropdown=el('lesson'),timeline=el('timeline'),details=panel.querySelector('details');
+      const timeline=el('timeline'),details=panel.querySelector('details');
       rows.mask.classList.add('plan-only');details.open=false;
       panel.querySelector('.timing span').textContent='Playback';
-      const volts=v=>v.toFixed(2)+' V';
       const txt=(id,s)=>{const child=el(id);if(child.textContent!==s)child.textContent=s;};
+      const play=el('play');
       function refresh(){
-        const kind=circuit.lesson,logic=kind==='switching';
-        dropdown.value=kind;
-        el('tap-choice').hidden=kind!=='taps';
-        el('supply').hidden=!['loop','taps'].includes(kind);
-        el('logic').hidden=!logic;el('junction-monitor').hidden=logic;
-        el('near').setAttribute('aria-pressed',circuit.near);el('far').setAttribute('aria-pressed',!circuit.near);
-        txt('stimulus',kind==='pnp'?'Well current sink':'Substrate pulse');
+        for(const id of ['below','above'])el(id).setAttribute('aria-pressed',id===circuit.trigger);
+        el('near').setAttribute('aria-pressed',circuit.near);
+        el('far').setAttribute('aria-pressed',!circuit.near);
+        for(const id of ['play','timeline','replay','below','above','near','far'])el(id).disabled=!circuit.powered;
         txt('supply',circuit.powered?'Cut power':'Restore power');
-        setSubtitle(!circuit.powered?'VDD disconnected':({npn:'N-well held near VDD',pnp:'Substrate held near ground',switching:'CMOS inverter',loop:'CMOS inverter',taps:circuit.near?'Shorter tap paths':'Longer tap paths'})[kind]);
+        setSubtitle(circuit.powered?'CMOS inverter':'VDD disconnected');
       }
-      function begin(near){
-        circuit.select(dropdown.value,near);refresh();setPlaying(!reduced.matches);redraw();
+      function change(trigger,near){
+        // Paused comparisons keep the instant, view and section fixed.
+        const paused=play.classList.contains('still'),t=circuit.frame().t;
+        circuit.select(trigger,near);
+        if(paused)circuit.seek(t);
+        refresh();redraw();
       }
-      dropdown.onchange=()=>begin(dropdown.value==='taps');
-      el('near').onclick=()=>begin(true);el('far').onclick=()=>begin(false);
-      el('replay').onclick=()=>{begin(circuit.near);setPlaying(true);};
-      el('supply').onclick=()=>{circuit.power(!circuit.powered);refresh();redraw();};
-      timeline.oninput=()=>{setPlaying(false);circuit.seek(+timeline.value*circuit.span/1000);refresh();redraw();};
+      for(const id of ['below','above'])el(id).onclick=()=>change(id,circuit.near);
+      for(const id of ['near','far'])el(id).onclick=()=>change(circuit.trigger,id==='near');
+      el('replay').onclick=()=>{
+        circuit.seek(0);setPlaying(true);refresh();redraw();
+      };
+      el('supply').onclick=()=>{
+        setPlaying(false);circuit.power(!circuit.powered);refresh();redraw();
+      };
+      timeline.oninput=()=>{setPlaying(false);circuit.seek(+timeline.value*circuit.span/1000);redraw();};
       ui.update=f=>{
         txt('phase',f.phase);el('phase').dataset.held=f.held;
-        txt('vin',volts(f.vin));txt('vout',volts(f.vout));
-        txt('pulse',f.inj||f.sink?'0.63 mA':'Off');
-        txt('vs',volts(f.u));txt('vw',volts(f.well));txt('idd',f.current.toFixed(2)+' mA');
+        el('phase').dataset.recovered=f.phase==='Recovered';
+        txt('vs',terminalReading(f.u));txt('vw',terminalReading(f.well));
+        txt('idd',f.current.toFixed(2)+' mA');
         for(const [id,v,i] of [['vbe',f.u,f.cn],['veb',f.w,f.cp]]){
-          txt(id,volts(v));el(id).parentElement.style.setProperty('--drive',100*i/1.18+'%');
+          txt(id,terminalReading(v));
+          el(id).parentElement.style.setProperty('--drive',100*i/1.18+'%');
         }
         timeline.value=Math.round(f.t*1000/circuit.span);
         timeline.style.setProperty('--progress',+timeline.value/10+'%');
-        timeline.setAttribute('aria-valuetext',f.phase);
+        timeline.setAttribute('aria-valuetext',Math.round(+timeline.value/10)+'% · '+f.phase);
       };
+      // Keep the playhead directly above playback and the two actions below.
+      el('playback').after(el('actions'));
       refresh();
       let wasOpen=false;
-      return {reset(){circuit.select('loop');details.open=false;el('rate').value=1;el('rate').oninput();refresh();},
-        view(on){if(on){wasOpen=details.open;details.open=true;}else details.open=wasOpen;}};
+      return {reset(){
+        circuit.power(true);circuit.select('below');details.open=false;
+        el('rate').value=1;el('rate').oninput();refresh();setPlaying(!reduced.matches);
+      },view(on){if(on){wasOpen=details.open;details.open=true;}else details.open=wasOpen;}};
     },
     build(api,front){
       const {T,add,box,pad,materials:m,groups,footprint,paint,mark,texture}=api;
@@ -145,14 +155,11 @@
       if(inputStrip&&front>-2.11)inputStrip.userData.recessed=true;
       metal(-1.595,1.595,-.43,.43);
       const terminals=metalTerminals(api,front);
-      const pin=(id,x,width,z0,z1)=>terminals.block(id,x,width,.915,1.40,z0,z1);
-      pin('GND',-5.04,1.08,-2.11,2.11);
-      pin('VDD',5.04,1.08,-2.11,2.11);
-      // IN is behind OUT. Use the exposed gap between the two NMOS
-      // diffusions so the two front-face readings cannot obscure each other.
-      terminals.block('IN',0,1.32,.915,1.40,-4.05,-3.25,{frontX:front>-2.11?-3.41:0});
-      if(front>-.405)pin('OUT',0,3.19,-.43,.43);
-      else for(const side of [-1,1])pin('OUT',side*2.165,1.14,-2.11,2.11);
+      // The gate net is behind OUT. In Front use the gap between the
+      // adjacent NMOS diffusions, keeping the OUT crossbar unobstructed.
+      terminals.block('IN',0,front>-2.11?1.34:2.8,.915,1.40,-4.05,-3.25,
+        {frontX:front>-2.11?-3.41:0,inline:true});
+      terminals.bridge('OUT',[-2.735,-1.595],[1.595,2.735],.915,1.40,-2.11,2.11,-.43,.43);
       const batches=[];
       for(const [idx,d] of sim.taps.entries()){
         const starts=Object.values(groups).map(g=>g.children.length);
@@ -162,13 +169,17 @@
           for(let j=-2;j<=2;j++)contact(x,j*.85);
           metal(x-.42,x+.42,-2.11,2.11);
           metal(s<0?x+.42:5.58,s<0?-5.58:x-.42,-.47,.47);
+          const source=[s*5.04-.54,s*5.04+.54],tie=[x-.42,x+.42];
+          mark('metal',s<0?'GND':'VDD','#fff',s*(4.50+d+.42)/2,1.75,0,1.14,.55,'plan').renderOrder=8;
+          terminals.bridge(s<0?'GND':'VDD',s<0?tie:source,s<0?source:tie,
+            .915,1.40,-2.11,2.11,-.47,.47);
           if(s<0){iso(-10.5,x-.46,-2.2,2.2);iso(x+.46,-6.02,-2.2,2.2);}
           else {iso(6.02,x-.46,-2.2,2.2);iso(x+.46,10.5,-2.2,2.2);}
         }
         const children=Object.values(groups).flatMap((g,i)=>g.children.slice(starts[i]));
         batches.push(children);
       }
-      for(const [id,x,z] of [['GND',-5.04,0],['VDD',5.04,0],['OUT',0,0],['IN',0,-3.65]])
+      for(const [id,x,z] of [['OUT',0,0],['IN',0,-3.65]])
         mark('metal',id,'#fff',x,1.75,z,1.14,.55,'plan').renderOrder=8;
       const gfx=carrierRenderer(api,sim,{extent:[10.5,3.3,5],latticeDepth:1.32,radius:.123,size:1.02,
         capacity:170,latticeFade:true,separateBonds:true,waveLayer:'lattice'});
@@ -185,29 +196,47 @@
       }
       const blue='#144eaa',red='#a83727';
       const central=Math.abs(front)<2.2;
-      const bipolar=f=>f.lesson!=='switching',logic=f=>!bipolar(f);
-      const nOnly=f=>f.lesson==='npn',pOnly=f=>f.lesson==='pnp';
-      const loop=f=>f.lesson==='taps'||f.lesson==='loop';
       for(const [s,mos,sd,tie] of [[-1,'NMOS','N⁺','P⁺'],[1,'PMOS','P⁺','N⁺']]){
         label(mos,s*3.58,2.64,2.85,'#213e56',()=>front>-2.2,false,.58);
         label(tie+' tap',s*9.25,-.46,1.67,'#163547',()=>central,true);
         label(sd,s*2.17,-.46,.78,'#183747',()=>central);
         label(sd,s*5.04,-.46,.78,'#183747',()=>central);
       }
-      label('P substrate',-4.1,-5.61,3.04,red,f=>!nOnly(f)&&!pOnly(f));
-      label('N-well',6.42,-3.51,2.35,blue,f=>!nOnly(f)&&!pOnly(f));
-      label('E   ·   N⁺ source',-5.04,-1.19,3.25,blue,f=>nOnly(f)&&central);
-      label('B   ·   P substrate',-4.32,-4.01,4.18,red,nOnly);
-      label('C   ·   N-well',5.34,-3.34,3.22,blue,nOnly);
-      label('E   ·   P⁺ source',5.04,-1.20,3.25,red,f=>pOnly(f)&&central);
-      label('B   ·   N-well',2.55,-2.91,3.21,blue,pOnly);
-      label('C   ·   P substrate',.3,-5.84,4.27,red,pOnly);
-      label('Lateral NPN',-5.06,-1.42,2.77,blue,f=>loop(f)&&central);
-      label('Vertical PNP',5.02,-1.42,2.92,red,f=>loop(f)&&central);
-      label('Hole pulse',-.63,-6.02,2.61,red,f=>!!f.inj);
-      label('Well current sink',7.73,-1.27,3.72,blue,f=>!!f.sink);
-      label('Electron channel',-3.57,-1.59,3.73,blue,f=>logic(f)&&f.vin&&central);
-      label('Hole channel',3.57,-1.59,3.35,red,f=>logic(f)&&!f.vin&&central);
+      label('Lateral NPN',-5.04,-1.42,2.77,blue,()=>central);
+      label('Vertical PNP',5.04,-1.42,2.92,red,()=>central);
+      // Anchor the two base potentials to the silicon, away from the
+      // source contacts whose voltages remain on Metal 1.
+      function reading(name,x,nodeY,captionY,ink){
+        const z=Math.min(.05,front+.04);
+        const map=texture(820,108,()=>{}),ctx=map.image.getContext('2d');
+        const material=new T.SpriteMaterial({map,depthTest:false,depthWrite:false,toneMapped:false});
+        const tag=add('labels',new T.Sprite(material),x,captionY,z);
+        tag.scale.set(4.44,.585,1);
+        const style=new T.LineBasicMaterial({color:ink,transparent:true,opacity:.72,
+          depthTest:false,depthWrite:false,toneMapped:false});
+        const bar=add('labels',new T.Line(new T.BufferGeometry().setFromPoints([
+          new T.Vector3(0,0,0),new T.Vector3(0,captionY-nodeY+.28,0)]),style),x,nodeY,z);
+        const dot=add('labels',new T.Mesh(new T.CircleGeometry(.085,24),new T.MeshBasicMaterial({
+          color:ink,depthTest:false,depthWrite:false,transparent:true,toneMapped:false})),x,nodeY,z);
+        let previous;
+        return (v,visible)=>{
+          for(const obj of [tag,dot,bar]){
+            obj.renderOrder=8;obj.visible=visible;obj.userData.passThrough=true;
+          }
+          const value=terminalReading(v);
+          if(value===previous)return;
+          previous=value;
+          const title=name+'  '+value;
+          ctx.clearRect(0,0,820,108);
+          ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.font='600 65px "Helvetica Neue",Arial,sans-serif';
+          ctx.strokeStyle='rgba(255,255,255,.94)';ctx.lineJoin='round';ctx.lineWidth=12;
+          ctx.strokeText(title,410,56,800);ctx.fillStyle=ink;ctx.fillText(title,410,56,800);
+          map.needsUpdate=true;
+        };
+      }
+      const sub=reading('P-substrate',-5.04,-1.91,-3.25,red);
+      const wellRead=reading('N-well',5.04,-1.91,-3.25,blue);
       const channels=[-1,1].map(s=>box('active',s>0?p:n,s*3.58-.48,s*3.58+.48,-.12,0,-2.2,2.2));
       function syncTaps(){
         for(const [i,objects] of batches.entries())for(const obj of objects)obj.layers.set(i===+circuit.near?0:1);
@@ -219,6 +248,9 @@
           const f=sim.sample();
           ui.update(f);syncTaps();
           terminals.update({GND:0,VDD:f.rail,IN:f.vin,OUT:f.vout},view);
+          const visible=central&&Math.cos(state.az)*Math.cos(state.el)>.34;
+          sub(f.u,visible&&groups.body.visible);
+          wellRead(f.well,visible&&groups.wells.visible&&groups.body.visible);
           glass.value=+(active==='body');
           u.driveN.value=f.cn/1.18;u.pnp.value=f.cp/1.18;u.show.value=+groups.wells.visible;
           for(const [i,m] of channels.entries())if(m)m.visible=f.powered&&(i===0?!!f.vin:!f.vin);

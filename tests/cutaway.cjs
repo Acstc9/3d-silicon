@@ -55,7 +55,7 @@ test('A frozen volume recovers the identical bonds, carriers, waves and tracker 
   assert.deepEqual(render(0,2),start);
 });
 test('NPN playback gives the previous quarter-speed transit and operates across all collector rails',()=>{
-  const {npnTransport,npnSecondsPerUnit,npnRoute}=Function(['engine/thermal.js','engine/silicon.js','models/npn/motion.js'].map(read).join('\n')+'\nreturn {npnTransport,npnSecondsPerUnit,npnRoute}')();
+  const {npnTransport,npnSecondsPerUnit,npnRoute}=Function(['engine/thermal.js','engine/silicon.js','engine/bipolar.js','models/npn/motion.js'].map(read).join('\n')+'\nreturn {npnTransport,npnSecondsPerUnit,npnRoute}')();
   const data=require('../models/npn/device.json'),tr=npnTransport(data);
   for(const rate of [.25,1,2])assert.equal(playbackTime(1,rate,npnSecondsPerUnit),playbackTime(1,rate*.25));
   assert(tr.track(0));assert.equal(tr.status(),'Emitter injection');

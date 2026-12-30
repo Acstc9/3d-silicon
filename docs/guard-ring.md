@@ -7,7 +7,7 @@ Set **N⁺ injection** to **0.50 µA**. Under **Guard configuration**, the table
 
 ## Carrier stream · Compare the rings
 
-1. Choose **Front** and **Observe** → **Carrier stream**. Select **None**. Find the injector at the left, the sensitive NMOS in the middle and the grounded P⁺ tap B at the right. **Electron destinations** shows the steady fractions.
+1. Choose **Front** and **Observe** → **Carrier stream**. Select **None**. Find the **Noisy N⁺ injector** at the left, the sensitive NMOS in the middle and the grounded P⁺ tap B at the right. **Electron destinations** shows the steady fractions.
 2. Switch to **P⁺**. The nearby P⁺ contact reduces the body shift from **−3.47 mV** to **−0.57 mV**. The fraction reaching S/D stays at **37.6%**.
 3. Switch to **Double**. An N-well tied to +1.8 V surrounds the P⁺ ring and collects electrons. The fraction reaching S/D falls to **1.5%**.
 4. Choose **3D** and set **Cutaway** to **0%** to see both closed rings. Choose **Top** to inspect the layout, then **Front**. Drag **Cutaway** to **50%** to expose the middle of the NMOS. The two blue N-well slices belong to the same ring.

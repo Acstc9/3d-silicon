@@ -40,7 +40,7 @@ createViewer({
   device:'Guard rings around a sensitive NMOS',width:X*2,depth:Z*2,base:-H,top:3.0,
   layers,plan,fullPlan:true,animation:true,cut:50,baseLayer:'body',gridStep:1,
   home:{az:.166,el:.364,zoom:1.085,lens:.54},front:{zoom:1.105},topView:{zoom:1.05},
-  controls({panel,redraw,rows,setPlaying,showSection,reduced}){
+  controls({panel,redraw,rows,setPlaying,reduced}){
     const get=id=>panel.querySelector('#'+id);
     const btns=Array.from(get('modes').querySelectorAll('button'));
     const bars=get('split').children,drive=get('drive'),cut=get('cut'),details=panel.querySelector('details');
@@ -54,10 +54,6 @@ createViewer({
     const progress=(elem,v)=>{
       elem.value=v;
       elem.style.setProperty('--progress',100*(v-Number(elem.min))/(Number(elem.max)-Number(elem.min))+'%');
-    };
-    const closeUp=()=>{
-      const p=sim.capture[sim.mode].hole.point;
-      return {x:p.x,y:p.y+.14,zoom:3.13};
     };
     function refresh(redrawNow=true){
       const {mode,section,drive:I,lesson}=sim;
@@ -104,18 +100,11 @@ createViewer({
     for(const b of get('pBias').querySelectorAll('button'))
       b.onclick=()=>{sim.setBodyBias(Number(b.value));refresh();};
     drive.oninput=()=>{
-      const close=sim.lesson==='recombination';
       sim.setDrive(drive.valueAsNumber);
-      if(close&&!sim.focus)showSection();
       refresh();
     };
     focus.onchange=()=>{
-      const previous=sim.lesson;
       sim.setLesson(focus.value);
-      if(sim.lesson!=='stream'||previous==='recombination'){
-        if(sim.lesson!=='stream'){cut.value=50;cut.oninput();}
-        showSection(sim.lesson==='recombination'?closeUp():null);
-      }
       if(!reduced.matches)setPlaying(true);
       refresh();
     };
@@ -386,7 +375,7 @@ createViewer({
     batch(0,2,'any',()=>caption('labels','Body tap',8.4,2.57,-.68,2.5,.50,'#214663'));
     batch(3,3,'any',()=>caption('labels','Substrate tap  ·  0 V',8.07,2.57,-.68,4.03,.46,'#214663'));
     batch(0,3,'any',()=>{
-      for(const [x,txt,w] of [[-6.6,'N⁺ injector',3.3],[cx,'Sensitive NMOS',4.6]]){
+      for(const [x,txt,w] of [[-6.6,'Noisy N⁺ injector',4.65],[cx,'Sensitive NMOS',4.6]]){
         const z=x===cx?-1.72:-.68;
         stem('labels',x,1.34,2.28,z,0x6790aa);
         caption('labels',txt,x,2.57,z,w,.5,'#214663');

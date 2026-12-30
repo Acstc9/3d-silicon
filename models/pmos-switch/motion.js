@@ -155,11 +155,11 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
   }
   function setManual(v){
     if(!Number.isFinite(v))throw Error('Expected finite VSG');
-    cycle=false;vsg=clamp(v,0,1.8);update();
+    cycle=false;vsg=clamp(v,-.6,1.8);update();
   }
   function setBias(d,b){
     if(!Number.isFinite(d+b))throw Error('Expected finite VSD and VBS');
-    vsd=clamp(d,0,.20);vbs=clamp(b,0,.60);update();
+    vsd=clamp(d,-.20,.20);vbs=clamp(b,-.15,.60);update();
   }
   update();
   for(const e of electrons)if(e.surface)e.y-=e.edge;

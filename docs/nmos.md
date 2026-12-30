@@ -40,6 +40,14 @@ Use **Front** to see the silicon cross section. Moving **Gate** takes manual con
 
 1. Choose **Front**. Under **Source of Bulk Leak Current**, press **Track a thermally generated pair**. The gate holds its voltage. Follow the two marks from the cyan pulse to collection or recombination. A gold pulse marks recombination.
 2. Choose **Top** to find B beside the source. In **3D**, rotate the device to connect this P⁺ tap to the P-type body. Return to **Front** for the probe.
+
+## Reverse the drain bias
+
+1. In **Front**, set **Gate VGS** to **1.20 V**, **Bulk VBS** to **0 V** and **Drain VDS** to **+0.10 V**. Read **Net electron velocity** at the center of the channel.
+2. Move **Drain VDS** through zero to **−0.10 V**. Check the direction at the same point. The physical terminal names stay fixed.
+3. Set **Drain VDS** to **0 V** and **Bulk VBS** to **+0.10 V**. Move **Gate VGS** down to **−0.60 V**. Inspect **Surface condition** and the terminal voltages.
+
+The gate sweep covers −0.60 to +1.80 V and the drain sweep covers −0.20 to +0.20 V. The body control spans −0.60 to +0.15 V. The transport solver describes channel conduction. It excludes body diode terminal current, avalanche and oxide damage.
 <!-- /walkthrough -->
 
 ## Horizontal velocity at the drain edge
@@ -89,7 +97,7 @@ Switch between **Electric field** and **Force on electron** at a fixed point. Th
 | $n_i$, $N_A$, $N_D$ | $10^{10}$, $3\times10^{16}$, $10^{18}$ cm⁻³ |
 | Low-field electron mobility and saturation speed | 300 cm²/(V·s) and $10^5$ m/s |
 | Zero-body-bias threshold parameter and body coefficient | 0.49 V and 0.42 V½ |
-| $V_{GS}$, $V_{DS}$, $V_{BS}$ | 0 to 1.80 V, 0 to 0.20 V, −0.60 to 0 V |
+| $V_{GS}$, $V_{DS}$, $V_{BS}$ | −0.60 to +1.80 V, −0.20 to +0.20 V, −0.60 to +0.15 V |
 
 The unknowns are electrostatic potential $\psi$ and electron quasi-Fermi potential $V_n$. Holes stay in equilibrium with the body at $V_B$. With Boltzmann statistics, the charge and electrostatic potential satisfy
 

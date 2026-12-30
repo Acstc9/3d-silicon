@@ -1,10 +1,10 @@
 # Silicon 3D
 
-[Open the interactive models](https://3d-silicon.linearili.com/) · [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [NMOS](https://3d-silicon.linearili.com/nmos/) · [PMOS](https://3d-silicon.linearili.com/pmos/) · [NPN](https://3d-silicon.linearili.com/npn/) · [Guard Rings](https://3d-silicon.linearili.com/guard-ring/)
+[Open the interactive models](https://3d-silicon.linearili.com/) · [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [NMOS](https://3d-silicon.linearili.com/nmos/) · [PMOS](https://3d-silicon.linearili.com/pmos/) · [NPN](https://3d-silicon.linearili.com/npn/) · [Guard Rings](https://3d-silicon.linearili.com/guard-ring/) · [PNP](https://3d-silicon.linearili.com/pnp/) · [CMOS Latch-Up](https://3d-silicon.linearili.com/latch-up/)
 
 Explore analog integrated circuit design with interactive 3D models. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
 
-Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) for junctions and transistors or [Layout Techniques](https://3d-silicon.linearili.com/layout/) for guard rings. The other sections are [Device Characterization](https://3d-silicon.linearili.com/characterization/), [Operational Amplifiers](https://3d-silicon.linearili.com/operational-amplifiers/), [Data Converters](https://3d-silicon.linearili.com/data-converters/), [GDS to 3D](https://3d-silicon.linearili.com/gds/), [RF Effects](https://3d-silicon.linearili.com/rf-effects/) and [Signal Chains](https://3d-silicon.linearili.com/signal-chains/). They have no published models yet.
+Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) for junctions and transistors or [Layout Techniques](https://3d-silicon.linearili.com/layout/) for guard rings and CMOS latch-up. The [model library](https://3d-silicon.linearili.com/) lists all ten sections.
 
 | Start with a question | Model and guide | Source |
 | --- | --- | --- |
@@ -12,6 +12,8 @@ Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) fo
 | Near the drain, how can electrons move right while the electric force points left? | [NMOS](https://3d-silicon.linearili.com/nmos/) · [Gate control, drift and diffusion](docs/nmos.md) | [Device model](models/nmos-switch/motion.js) · [Transport test](tests/transport.cjs) |
 | How does lowering the gate voltage form a channel of holes? | [PMOS](https://3d-silicon.linearili.com/pmos/) · [Hole transport and well bias](docs/pmos.md) | [Device model](models/pmos-switch/motion.js) · [Switching test](tests/pmos-switch.cjs) |
 | How do electrons reach the collector through a thin base? | [NPN](https://3d-silicon.linearili.com/npn/) · [Injection, diffusion and collection](docs/npn.md) | [Device model](models/npn/motion.js) · [Geometry and current tests](tests/npn.cjs) |
+| How do holes reach the substrate collector? | [Vertical PNP](https://3d-silicon.linearili.com/pnp/) · [Walkthrough](docs/pnp.md) | [Transport](models/pnp/motion.js) |
+| Why can current persist after an injection pulse ends? | [CMOS Latch-Up](https://3d-silicon.linearili.com/latch-up/) · [Walkthrough](docs/latch-up.md) | [Transport](models/latch-up/motion.js) |
 | Can a carrier pass underneath a double guard ring? | [Guard Rings](https://3d-silicon.linearili.com/guard-ring/) · [Compare a double ring with a triple well](docs/guard-ring.md) | [Cross section and transport](models/guard-ring/motion.js) · [Path and voltage tests](tests/guard-ring.cjs) |
 
 Choose **Documentation** below the model title for a walkthrough. Closing the guide restores the previous playback state. The [guide index](https://3d-silicon.linearili.com/llms.txt) pairs each public model with its plain Markdown guide. A reader or AI assistant can follow the numbered steps directly. For example, open Guard Rings, set **N⁺ injection** to **0.50 µA** and compare **Double** with **Triple well** using **Under the ring** and **Pause below ring**.
@@ -37,6 +39,8 @@ Open any file in `Exports/` directly. Each file includes its own walkthrough. Th
 | [`/pmos/`](https://3d-silicon.linearili.com/pmos/) | `Exports/pmos-switch.html` | [PMOS switching](models/pmos-switch/) · [Hole transport guide](docs/pmos.md) |
 | [`/npn/`](https://3d-silicon.linearili.com/npn/) | `Exports/npn.html` | [Vertical NPN](models/npn/) · [Bias and carrier transport](docs/npn.md) |
 | [`/guard-ring/`](https://3d-silicon.linearili.com/guard-ring/) | `Exports/guard-ring.html` | [Guard rings and triple wells](models/guard-ring/) |
+| [/pnp/](https://3d-silicon.linearili.com/pnp/) | Exports/pnp.html | [Vertical PNP](models/pnp/) |
+| [/latch-up/](https://3d-silicon.linearili.com/latch-up/) | Exports/latch-up.html | [CMOS Latch-Up](models/latch-up/) |
 | Offline layout reference | `Exports/nmos.html` | [Static NMOS geometry](models/nmos/) · [Layout guide](docs/nmos-layout.md) |
 
 ## Change a model

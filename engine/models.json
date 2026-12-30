@@ -4,5 +4,7 @@
   "pmos-switch": {"title":"PMOS","guide":"pmos"},
   "guard-ring": {"title":"Guard Rings","guide":"guard-ring"},
   "npn": {"title":"NPN","guide":"npn","deviceData":true},
+  "pnp": {"title":"PNP","guide":"pnp","deviceData":true},
+  "latch-up": {"title":"CMOS Latch-Up","guide":"latch-up"},
   "nmos": {"title":"NMOS Layout","guide":"nmos-layout"}
 }

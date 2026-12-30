@@ -403,7 +403,7 @@ function createViewer(spec) {
     };
   }
   // Optional project controls adjust live parameters without rebuilding meshes.
-  const controls=spec.controls?.({panel,reduced,redraw,rows,showSection:spot=>setView('front',false,spot),setPlaying:on=>{if(playing!==on)el('play').click();},setSubtitle(text){
+  const controls=spec.controls?.({panel,reduced,redraw,rows,setPlaying:on=>{if(playing!==on)el('play').click();},setSubtitle(text){
     if(el('subtitle').textContent===text)return;
     el('subtitle').textContent=text;
     document.title=[spec.title,spec.technology,text].filter(Boolean).join(' · ');
@@ -456,7 +456,7 @@ function createViewer(spec) {
     redraw();
   }
   const home={az:.175,el:.51,zoom:1,dx:0,dy:0,focusX:0,focusY:0,lens:1,reveal:0,...spec.home};
-  let state={...home},motion=null,raf=0,view='orbit',size,needCut=false;
+  let state={...home},raf=0,view='orbit',size,needCut=false;
   function resize(){
     const w=stage.clientWidth,h=stage.clientHeight,rect=panel.getBoundingClientRect();
     const left=compact.matches?0:rect.right, top=compact.matches?rect.bottom:0;
@@ -515,34 +515,25 @@ function createViewer(spec) {
     if(!raf)raf=requestAnimationFrame(tick);
   }
   function tick(now){
-    if(motion){
-      const t=clamp((now-motion.start)/motion.ms,0,1),k=t*t*(3-2*t);
-      for(const a in state)state[a]=motion.from[a]*(1-k)+motion.to[a]*k;
-      if(motion.startCut!==motion.endCut){
-        cut.value=motion.startCut*(1-k)+motion.endCut*k;needCut=true;
-      }
-      if(t===1)motion=null;
-    }
     if(needCut){needCut=false;build();}
     const adjusting=controls?.update?.(now);
     const running=playing&&!document.hidden&&!(spec.fullPlan&&view==='top');
     if(running&&lastTime!==null)dynamics.advance(playbackTime(clamp((now-lastTime)/1000,0,.075),rate,spec.secondsPerUnit));
     lastTime=running?now:null;
     frame();raf=0;
-    if(motion||running||adjusting)redraw();
+    if(running||adjusting)redraw();
   }
   function updateButtons(){
     for(const b of panel.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
   }
-  function setView(next,reset=false,spot=null){
+  function setView(next,reset=false){
     view=next;updateButtons();
     const to={...home};
     if(next==='front')Object.assign(to,{az:0,el:0,lens:0,zoom:1.09},spec.front);
-    if(spot)Object.assign(to,{focusX:spot.x,focusY:spot.y-(spec.base+spec.top)/2,zoom:spot.zoom});
     if(next==='top')Object.assign(to,{az:0,el:Math.PI/2-.00001,lens:0,zoom:1.04,reveal:1},spec.topView);
     const endCut=cutForView(Number(cut.value),spec.cut,reset);
-    state.az=to.az+Math.atan2(Math.sin(state.az-to.az),Math.cos(state.az-to.az));
-    motion={from:{...state},to,startCut:Number(cut.value),endCut,start:performance.now(),ms:reduced.matches?1:500};
+    Object.assign(state,to);
+    if(endCut!==Number(cut.value)){cut.value=endCut;needCut=true;}
     redraw();
   }
   if(spec.orbitOnly)panel.querySelector('nav').remove();
@@ -557,7 +548,6 @@ function createViewer(spec) {
   };
   cut.oninput=()=>{
     // Dragging the cut during a camera move takes over the cut only.
-    if(motion)motion.startCut=motion.endCut=Number(cut.value);
     needCut=true;redraw();
   };
   const pointers=new Map(),ray=new T.Raycaster();
@@ -569,11 +559,11 @@ function createViewer(spec) {
     state.zoom*=k;
   }
   stage.onpointerdown=e=>{
-    stage.setPointerCapture(e.pointerId);motion=null;lightUp(null);pointers.set(e.pointerId,point(e));
+    stage.setPointerCapture(e.pointerId);lightUp(null);pointers.set(e.pointerId,point(e));
   };
   stage.onpointermove=e=>{
     if(!pointers.has(e.pointerId)){
-      if(e.pointerType==='mouse'&&!motion&&pointers.size===0){
+      if(e.pointerType==='mouse'&&pointers.size===0){
         ray.setFromCamera({x:e.clientX/size.w*2-1,y:1-2*e.clientY/size.h},camera);
         const obj=ray.intersectObjects(Object.values(groups).filter(g=>g.visible),true).find(hit=>hit.object.visible&&!hit.object.userData.passThrough)?.object;
         lightUp(obj?.userData.layer||null);
@@ -598,7 +588,7 @@ function createViewer(spec) {
   stage.onpointerleave=()=>lightUp(null);
   stage.oncontextmenu=e=>e.preventDefault();
   stage.addEventListener('wheel',e=>{
-    e.preventDefault();motion=null;
+    e.preventDefault();
     magnify(Math.exp(-clamp(e.deltaY*(e.deltaMode?14:1),-200,200)*(e.ctrlKey ? .008 : .0016)),e.clientX,e.clientY);
     redraw();
   },{passive:false});

@@ -169,7 +169,7 @@ assert(m.fringeWidth(-1)>beforeBias[3]&&m.fringeWidth(1)>beforeBias[4]);
 run(3);
 m.setManual(.60);m.setBias(0,0);const zeroBulk=m.target;m.setBias(0,-.6);assert(m.target<zeroBulk);
 assert.throws(()=>m.setBias(NaN,.1));
-m.setBias(-1,1);assert.equal(m.drain,0);assert.equal(m.bulk,0);
+m.setBias(-1,1);assert.equal(m.drain,-.2);assert.equal(m.bulk,.15);
 m.setBias(1,-1);assert.equal(m.drain,.20);assert.equal(m.bulk,-.60);
 console.log('Verified sustained electron transport to D and the body effect.');
 for(let i=0;i<105;i++){

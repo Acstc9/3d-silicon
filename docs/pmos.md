@@ -40,6 +40,14 @@ The source stays at **1.80 V**. Raising **Gate VSG** lowers the actual gate volt
 
 1. Choose **Front**. Under **Source of Bulk Leak Current**, press **Track a thermally generated pair**. The gate holds its voltage and the cyan pulse marks generation.
 2. Follow the red vacancy and blue electron. A hole can reach the channel or a P⁺ region while the electron moves through the well toward B. A gold pulse marks recombination. These selected events are separate from the steady transport calculation.
+
+## Reverse the drain bias
+
+1. In **Front**, set **Gate VSG** to **1.20 V**, **Well VBS** to **0 V** and **Drain VSD** to **+0.10 V**. Read **Net hole velocity** at the center of the channel.
+2. Move **Drain VSD** through zero to **−0.10 V**. Check the direction at the same point. The physical terminal names stay fixed.
+3. Set **Drain VSD** to **0 V** and **Well VBS** to **−0.10 V**. Move **Gate VSG** down to **−0.60 V**. Inspect **Surface condition** and the terminal voltages.
+
+The gate sweep covers −0.60 to +1.80 V and the drain sweep covers −0.20 to +0.20 V. The body control spans −0.15 to +0.60 V. The transport solver describes channel conduction. It excludes body diode terminal current, avalanche and oxide damage.
 <!-- /walkthrough -->
 
 ## Read the probe

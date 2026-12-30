@@ -3,9 +3,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {test}=require('node:test');
 const {models,site,project,files,published,sections}=require('../website/catalog.cjs');
 const read=name=>fs.readFileSync(path.resolve(__dirname,'..',name),'utf8');
-const js=['engine/thermal.js','engine/silicon.js','models/npn/motion.js'].map(read).join('\n');
+const js=['engine/thermal.js','engine/silicon.js','engine/bipolar.js','models/npn/motion.js'].map(read).join('\n');
 const mask=read('models/npn/scene.js').split('function npnCrystal')[0];
-const {npnDC,npnRegion,npnMask,npnTransport,npnRoute}=Function(js+'\n'+mask+'\nreturn {npnDC,npnRegion,npnMask,npnTransport,npnRoute}')();
+const {bjtDC,npnRegion,npnMask,npnTransport,npnRoute}=Function(js+'\n'+mask+'\nreturn {bjtDC,npnRegion,npnMask,npnTransport,npnRoute}')();
 const table=require('../models/npn/device.json');
 const localFile=name=>fs.existsSync(path.join(__dirname,'../models/npn/local',name));
 const region=p=>npnRegion(p.x,-p.y,p.z);
@@ -58,11 +58,11 @@ test('Every Virtuoso contact has the correct enclosure and terminal',()=>{
 });
 
 test('DC interpolation reproduces every knot and preserves the current signs',()=>{
-  const dc=npnDC(table);
-  assert.equal(table.vce.length,91);
-  for(let i=0;i<91;i++)for(let j=0;j<161;j++){
-    const p=dc(j/200,table.vce[i]);
-    assert.equal(p.ic,table.ic[i*161+j]);assert.equal(p.ib,table.ib[i*161+j]);
+  const dc=bjtDC(table);
+  assert.equal(table.vce.length,191);
+  for(let i=0;i<191;i++)for(let j=0;j<321;j++){
+    const p=dc((j-160)/200+Math.min(0,table.vce[i]),table.vce[i]);
+    assert.equal(p.ic,table.ic[i*321+j]);assert.equal(p.ib,table.ib[i*321+j]);
     assert.equal(p.ie,p.ic+p.ib);
   }
   assert(dc(.75,1).ic>26e-6&&dc(.75,1).ic<26.4e-6);
@@ -136,9 +136,14 @@ test('Tracking uses existing electrons and carrier exchange precedes every gold 
 });
 
 if(localFile('check.json'))test('Independent Spectre measurements validate intermediate biases',()=>{
-  const dc=npnDC(table),check=require('../models/npn/local/check.json');
+  const dc=bjtDC(table),check=require('../models/npn/local/check.json');
   assert.equal(check.length,56);
-  assert.deepEqual(table,require('../models/npn/local/device.json'));
+  const original=require('../models/npn/local/device.json');
+  assert.deepEqual(table.contacts,original.contacts);
+  for(const [i,vc] of original.vce.entries())for(let j=0;j<161;j++){
+    const p=dc(j/200,vc);
+    for(const k of ['ic','ib'])assert(Math.abs(p[k]-original[k][i*161+j])<1e-16+Math.abs(p[k])*1e-5);
+  }
   let worst=0,tiny=0;
   for(const [be,ce,ic,ib,ie] of check){
     const p=dc(be,ce);

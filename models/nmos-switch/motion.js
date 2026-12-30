@@ -63,7 +63,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
   }
   function setGate(v){
     if(!Number.isFinite(v))throw Error('Gate voltage must be finite');
-    voltage=clamp(v,0,limit);
+    voltage=clamp(v,-.6,limit);
     if(!section.solve(Math.round(voltage*100)/100,drain,bulk))return;
     band=scale*section.width(0);
     const count=updateSheet();
@@ -72,7 +72,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
   }
   function setBias(vds,vbs){
     if(!Number.isFinite(vds)||!Number.isFinite(vbs))throw Error('Bias must be finite');
-    drain=clamp(vds,0,.20);bulk=clamp(vbs,-.60,0);
+    drain=clamp(vds,-.20,.20);bulk=clamp(vbs,-.60,.15);
     threshold=section.threshold(bulk);
     setGate(voltage);
   }

@@ -11,7 +11,7 @@
         <label for="vgs">Gate <span>V<sub>GS</sub></span></label>
         <output for="vgs" id="gate-value">0.00 V</output>
       </div>
-      <input id="vgs" type="range" min="0" max="1.80" step=".01" value="0.00" aria-label="Gate voltage VGS">
+      <input id="vgs" type="range" min="-0.60" max="1.80" step=".01" value="0.00" aria-label="Gate voltage VGS">
     </div>
   </div>
   <div class="meter" title="At zero drain bias, both ends can charge the channel. Steady net electron flow is zero.">
@@ -25,7 +25,7 @@
         <label for="vds">Drain <span>V<sub>DS</sub></span></label>
         <output for="vds" id="drain-value">0.10 V</output>
       </div>
-      <input id="vds" type="range" min="0" max="0.20" step=".01" value="0.10" aria-label="Drain voltage VDS">
+      <input id="vds" type="range" min="-0.20" max="0.20" step=".01" value="0.10" aria-label="Drain voltage VDS">
     </div>
   </div>
   <div class="meter" title="VBS = VB − VS. A more negative bulk raises the threshold.">
@@ -39,7 +39,7 @@
         <label for="vbs">Bulk <span>V<sub>BS</sub></span></label>
         <output for="vbs" id="bulk-value">0.00 V</output>
       </div>
-      <input id="vbs" type="range" min="-0.60" max="0" step=".01" value="0.00" aria-label="Bulk voltage VBS">
+      <input id="vbs" type="range" min="-0.60" max="0.15" step=".01" value="0.00" aria-label="Bulk voltage VBS">
     </div>
   </div>
 </section>

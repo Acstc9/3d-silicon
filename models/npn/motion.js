@@ -1,53 +1,7 @@
 'use strict';
-// One measured DC solution per terminal bias. Signed values are essential at
-// small VCE, even with a positive VBE. Both currents use the same axes.
-function npnDC(table){
-  const {ic,ib,vce}=table;
-  const vbe=Array.from({length:161},(_,i)=>i/200);
-  const clamp=(x,lo,hi)=>Math.min(hi,Math.max(x,lo));
-  function stencil(axis,x){
-    x=clamp(x,axis[0],axis.at(-1));
-    let lo=0,hi=axis.length-1;
-    while(hi-lo>1){
-      const m=(lo+hi)>>1;
-      if(axis[m]>x)hi=m;else lo=m;
-    }
-    if(x===axis[lo])return [lo,[1],0];
-    if(x===axis[hi])return [hi,[1],0];
-    const count=axis===vce&&x<=.18?8:6;
-    const start=clamp(lo-count/2+1,0,axis.length-count);
-    const weights=[];
-    for(let i=start;i<start+count;i++){
-      let w=1;
-      for(let j=start;j<start+count;j++)if(i!==j)w*=(x-axis[j])/(axis[i]-axis[j]);
-      weights.push(w);
-    }
-    return [start,weights,lo-start];
-  }
-  function interpolate([start,w,j],val){
-    if(w.length===1)return val(start);
-    const y=w.map((_,i)=>val(i+start)),a=y[j],b=y[j+1];
-    // Log interpolation for steep exponential branches. Interpolate signed
-    // current near a zero, then bound between the adjacent samples.
-    const sign=Math.sign(a);
-    const log=w.length===6 && sign!==0 && y.every(v=>v*sign>0);
-    let result=0;
-    for(let i=0;i<w.length;i++)result+=w[i]*(log?Math.log(sign*y[i]):y[i]);
-    return clamp(log?sign*Math.exp(result):result,Math.min(a,b),Math.max(a,b));
-  }
-  return function measure(be,ce){
-    const u=stencil(vbe,be),v=stencil(vce,ce);
-    const read=field=>interpolate(v,r=>interpolate(u,c=>field[r*161+c]));
-    const c=read(ic),b=read(ib);
-    return {be,ce,bc:+(be-ce).toFixed(6),ic:c,ib:b,ie:c+b};
-  };
-}
-
 // Mask dimensions in micrometers, centered on the emitter. Below the
 // surface these are display coordinates. The layout has no depth profile.
-const npnSecondsPerUnit=16;
 const npnSection={emitter:.92,base:3.14,deep:6.26,side:4.62,floor:7.64,sti:.35};
-const npnClip=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
 function npnRegion(x,depth,z=0){
   const r=Math.max(Math.abs(x),Math.abs(z)),s=npnSection;
   if(depth<0||depth>s.floor||r>10)return 'outside';
@@ -61,23 +15,6 @@ function npnRegion(x,depth,z=0){
   if((r<=7.5&&depth<s.deep)||(r>=5.5&&depth<s.side))return 'collector';
   return 'substrate';
 }
-function npnBias(point,ref){
-  // Relative widths of two abrupt junctions. Forward injection limits the
-  // range where the depletion approximation is useful.
-  const width=(junction,v0,scale)=>scale*Math.sqrt(Math.max(.06,1-junction/v0));
-  const beWidth=width(point.be,.91,.80),bcWidth=width(point.bc,.84,.92);
-  // Resolve the terminal currents into an illustrative two-way exchange.
-  // Spectre constrains the net current, not the microscopic split of IB.
-  const ib=Math.max(0,point.ib),beLoss=Math.min(ib,Math.max(0,ref.ib));
-  const bcLoss=ib-beLoss;
-  const net=point.ic+bcLoss;
-  const common=Math.max(0,ref.ic)*Math.exp(-point.ce/.02569258);
-  const forward=common+Math.max(0,net),reverse=common+Math.max(0,-net);
-  const scale=i=>i<1e-12?0:npnClip(Math.log1p(i/1e-9)/Math.log1p(160e-6/1e-9));
-  return {...point,beWidth,bcWidth,forward,reverse,beLoss,bcLoss,
-    plus:scale(forward),minus:scale(reverse),replenish:scale(beLoss),back:scale(bcLoss)};
-}
-
 // Continuous trajectories connecting physical emitter and collector contacts.
 // Use piecewise cubic interpolation so the change of direction is continuous.
 function npnRoute(reverse,rnd,side,central=false){
@@ -120,14 +57,14 @@ function npnRoute(reverse,rnd,side,central=false){
 }
 
 function npnTransport(table){
-  const measure=npnDC(table);
+  const measure=bjtDC(table);
   let bias,seed=3418892,clockTime=0,serial=0,tag=null,watch='',hold=0;
   function random(){
     seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
     return ((seed>>>0)+.5)/4294967296;
   }
   function setBias(be,ce){
-    bias=npnBias(measure(be,ce),measure(be,1));
+    bias=bjtBias(measure,be,ce);
     return bias;
   }
   setBias(.750,1);

@@ -141,7 +141,7 @@ function coupledSection(solver,transport,channelLength){
     else if(slopeStep&&Math.abs(step/slopeStep)<=2&&Math.abs(step)<=.025){
       for(let k=0;k<N;k++){
         const predicted=f[k]+(step/slopeStep)*(f[k]-previous[k]);
-        previous[k]=f[k];f[k]=Math.max(0,Math.min(vd,predicted));
+        previous[k]=f[k];f[k]=Math.max(Math.min(0,vd),Math.min(Math.max(0,vd),predicted));
       }
     }
     else if(last){
@@ -192,7 +192,7 @@ function coupledSection(solver,transport,channelLength){
           for(let k=0;k<N;k++)next[k]-=a*v.x[k];
         }
       }
-      for(let k=0;k<N;k++)f[k]=Math.min(vd,Math.max(0,next[k]));
+      for(let k=0;k<N;k++)f[k]=Math.min(Math.max(0,vd),Math.max(Math.min(0,vd),next[k]));
     }
     throw Error('Continuity did not converge: '+residual+' V');
   }

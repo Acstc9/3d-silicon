@@ -35,6 +35,12 @@
 2. Choose **Top**. Under **Layers**, hide **METAL1** to reveal the red **DIFF** rings. Hide **CONT** to remove the green contacts. The emitter is the central square.
 3. Turn **METAL1** back on. The base and collector conductors are open on one side. Both diffusion rings are closed. Return to **Front**. Move **Cutaway** from **0%** through the middle at **50%** and on to **90%**. The emitter disappears before the outer collector. Return to **50%** and press **Play**.
 
+## Reverse the collector voltage
+
+1. Set **Base** to **−0.050 V** and **Collector** to **−0.800 V**. Read B–E and B–C. Only B–C is forward biased. Look for electrons crossing from the collector toward the emitter.
+2. Return **Collector** to **−0.400 V**. Set **Base** to **0.340 V**. The collector junction now has **0.740 V** forward bias. Watch the sign of **Collector** current and the direction of electron injection.
+3. Each forward junction stops at **0.800 V**. Dragging C beyond the current B–C limit also moves B. The output plot spans the measured interval at fixed B.
+
 ## What the measurements cover
 
 The top view follows the npn5 cell in Virtuoso. Spectre supplies terminal currents at 25 °C. Junction depths, depletion widths and individual carrier paths illustrate the vertical structure. The particle count compresses the current range.
@@ -44,7 +50,7 @@ The top view follows the npn5 cell in Virtuoso. Spectre supplies terminal curren
 
 The emitter reference is zero. VBC = VBE − VCE. Conventional IC and IB are positive into the collector and base. IE is positive out of the emitter, so IE = IC + IB. The panel shows IC/IB in forward active operation when IB exceeds 1 pA. Regions follow the external junction polarities. A weakly forward-biased junction can carry very little current. The signs alone do not quantify injection.
 
-The [extraction script](../models/npn/extract.cjs) reads Spectre PSF ASCII data for one npn5 at the typical bipolar corner, area factor one. The [viewer data](../models/npn/device.json) include contact centers and two current arrays in amperes. Each array groups samples by increasing VCE, with VBE increasing within each group. The table has 161 VBE values at 5 mV spacing from 0 to 0.8 V and 91 VCE values from 0 to 1.8 V with finer steps near saturation. [The interpolator](../models/npn/motion.js) uses signed current near zero and logarithms on smooth single-sign branches. The Gummel plot omits values below 1 fA. The output characteristic uses signed linear current and rescales with VBE.
+The [viewer data](../models/npn/device.json) come from a Spectre sweep of one npn5, typical bipolar corner, unit area. Each current array holds 191 rows of VCE from −0.80 to +1.80 V. Each row sweeps max(VBE, VBC) from −0.80 to +0.80 V in 5 mV steps. The [interpolator](../engine/bipolar.js) uses separate stencils on each side of zero collector bias, signed current near zero and logarithms on smooth single-sign branches. The Gummel plot omits values below 1 fA. The output characteristic uses signed linear current and rescales with VBE. The sweep excludes reverse breakdown and permanent damage.
 
 ## From masks to motion
 

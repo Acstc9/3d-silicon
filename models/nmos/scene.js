@@ -1,4 +1,4 @@
 'use strict';
-// Measured TSMC 180 nm structure. The switching view shares this PCell.
-const {spec,scale}=nmos2v();
+// The static layout and the switching view share the same plan.
+const {spec,scale}=mosLayout();
 createViewer(spec);

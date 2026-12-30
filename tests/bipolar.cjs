@@ -31,7 +31,7 @@ for(const k of ['npn','pnp']){
     assert.equal(bjtRegion(m(-.4*s,.4*s),s),'Cutoff');
     assert.equal(bjtRegion(m(0,0),s),'Equilibrium');
   });
-  if(fs.existsSync(local(k,'signed-check')))test(k+' held-out Spectre measurements at signed biases',()=>{
+  if(fs.existsSync(local(k,'signed-check')))test(k+' held-out DC samples at signed biases',()=>{
     const rows=require(local(k,'signed-check'));assert.equal(rows.length,192);
     assert.deepEqual(require(local(k,'signed')),table);
     let worst=0,tiny=0;
@@ -59,7 +59,7 @@ test('PNP contacts and via cuts land on both adjoining masks',()=>{
   assert.deepEqual([.23,1.31,4.17].map(h=>pnpRegion(0,h)),['emitter','base','collector']);
   assert.equal(pnpRegion(7.5,.2),'collectorTap');assert.equal(pnpRegion(-4,.2),'baseTap');
 });
-if(fs.existsSync(local('pnp','signed-masks')))test('PNP metal and active footprints agree with every Virtuoso polygon',()=>{
+if(fs.existsSync(local('pnp','signed-masks')))test('PNP metal and active footprints agree with every layout polygon',()=>{
   const layout=pnpMask(pnp),masks=require(local('pnp','signed-masks'));
   const edges=new Set([0,19]);
   for(const [layer,,box,poly] of masks)if(['DIFF','METAL1','METAL2'].includes(layer))

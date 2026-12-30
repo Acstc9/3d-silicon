@@ -1,2 +1,2 @@
 'use strict';
-mosView(switchingDevice,mosTransport(switchingDevice,{automaticPairs:true}));
+mosView(switchingDevice,mosTransport);

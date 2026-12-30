@@ -7,6 +7,7 @@
     "charge-paths.js": "439a8026cdbf25c9bf402b7ddc6468a3e13f02392d1eb06576989e54102f268d",
     "continuity.js": "257a15b75ba1ad08e6bcde71f867d0d07b83538fa85bebb6becade54daf4d42d",
     "crystal.js": "572c92a59d3085c72c1e16c50fddb783a581e7e6d4e27a7e9d096cc757935a3d",
+    "editable-range.js": "11ce7148030d69552dc2885903a13f69ced7f611c2513db0ebf5366ddc7204ec",
     "guide.cjs": "d0bc4f25466ee916115e5382e02b3a339e8aa13098d297bbc9f208898b116452",
     "guide.css": "ae18e443870128405d9869c784405bb3117eb92ada0778c17094d4358397f6c2",
     "pack.cjs": "7ec523cc95d297a51fd85e58f8aa98984953c9e71ceb4356db5461984793ed1a",
@@ -19,6 +20,6 @@
     "thermal.js": "4b71ddb4304a43edcc0650c0412a07bb17ca0c1b4061c9f5022beb911d6072e4",
     "vendor/three-r160/LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
     "vendor/three-r160/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
-    "viewer.js": "be8f61927b546bc3df6ffd4550bb95db4420d53f5b32e62bed2d8facfb7a5e6f"
+    "viewer.js": "011519108b97d81f34ddeb713ca4e90db182cfc996534f7f725ef5fac5c0d41a"
   }
 }

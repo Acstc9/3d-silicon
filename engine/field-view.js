@@ -83,7 +83,7 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
   const concentration=s=>holes?s.p:s.n;
   let z=front+.088;
   const half=scale*section.half, maxDepth=section.depth.at(-1);
-  const W=2*half+2.04,H=2.98,cy=ceiling+2.04;
+  const ivHalf=4.2,W=11.7,H=2.98,cy=ceiling+2.04;
   const tex=api.texture(Math.round(140*W),Math.round(140*H),()=>{});
   const chart=add('energy',new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({
     map:tex,transparent:true,depthWrite:false,toneMapped:false
@@ -92,8 +92,10 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
   const ctx=tex.image.getContext('2d'),u=tex.image.width/W;
   ctx.scale(u,u);ctx.lineCap='round';ctx.lineJoin='round';ctx.textBaseline='middle';
   const cx=W/2,x0=cx-half,x1=cx+half,top=.64,bottom=2.45;
+  const compactPlot=matchMedia('(max-width:760px) and (orientation:portrait)');
   const blue='#6bbaff',ink='#e9f1ff',soft='#bcc7d6';
   function textAt(t,x,y,size,color,align='center',weight=560){
+    if(compactPlot.matches)size*=size<.2?1.37:1.42;
     ctx.font=weight+' '+size+'px "Helvetica Neue", Arial, sans-serif';
     ctx.fillStyle=color;ctx.textAlign=align;
     ctx.fillText(t,x,y);
@@ -114,7 +116,64 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
   function label(v){
     return (Math.abs(v)<.0005?0:v).toFixed(3).replace('-','−')+(probe.curve==='energy'?' eV':' V');
   }
+  function drawCurrent(){
+    const {trace,ref,legend,x,y:amps,axis,log}=probe.iv;
+    const {lo,hi}=trace;
+    const toY=i=>log?Math.log10(Math.abs(i)):i;
+    const values=[...trace.points,...(ref?.points||[])].map(r=>toY(r[1])).filter(Number.isFinite);
+    const empty=!values.length;
+    let loY=log?Math.floor(Math.min(...values)):Math.min(0,...values);
+    let hiY=log?Math.ceil(Math.max(...values)):Math.max(0,...values);
+    if(empty){loY=0;hiY=1;}
+    if(loY===hiY)hiY=loY+1;
+    const xp=v=>cx-ivHalf+2*ivHalf*(v-lo)/(hi-lo);
+    const yp=i=>bottom-(toY(i)-loY)/(hiY-loY)*(bottom-top);
+    const gold='#ebc27e',first=xp(lo),last=xp(hi);
+    ctx.clearRect(0,0,W,H);
+    const title=log?'|ID| · log (A)':'ID';
+    textAt(title,first,.26,.25,ink,'left',610);
+    textAt(mosAmp(log?Math.abs(amps):amps),last,.26,.27,blue,'right',620);
+    if(legend){
+      const size=Math.min(.185,8.25/legend.length);
+      textAt(legend,cx,.26,compactPlot.matches?size*.76:size,gold);
+    }
+    const format=y=>log?'1e'+y:mosAmp(y).replace(' ','');
+    if(!empty)for(const y of [loY,hiY]){
+      const v=bottom-(y-loY)/(hiY-loY)*(bottom-top);
+      stroke(first,v,last,v,'#656d78',.012);
+      const tick=format(y);
+      textAt(tick,first-.13,v,Math.min(.197,2.5/tick.length),soft,'right');
+    }
+    if(!log&&loY<0&&hiY>0)stroke(first,yp(0),last,yp(0),'#788899',.011);
+    for(const v of [lo,hi])textAt(v.toFixed(2).replace('-','−'),xp(v),bottom+.23,.215,soft);
+    textAt(axis+' (V)',cx,bottom+.23,.218,soft);
+    stroke(xp(0),top,xp(0),bottom,'#686d73',.011);
+    function path(data,color,dash){
+      ctx.save();ctx.lineWidth=.041;ctx.strokeStyle=color;
+      if(dash)ctx.setLineDash([.115,.082]);
+      ctx.beginPath();
+      let prior;
+      for(const [v,i] of data.points){
+        if(!Number.isFinite(yp(i))){prior=undefined;continue;}
+        if(prior===undefined||(log&&i*prior<0))ctx.moveTo(xp(v),yp(i));
+        else ctx.lineTo(xp(v),yp(i));
+        prior=i;
+      }
+      ctx.stroke();ctx.restore();
+    }
+    if(ref)path(ref,gold,true);
+    path(trace,blue,false);
+    const px=xp(x),py=yp(amps);
+    stroke(px,Number.isFinite(py)?py:top,px,bottom,'#aeccec',.014);
+    if(Number.isFinite(py)){
+      ctx.save();ctx.globalCompositeOperation='destination-out';
+      ctx.beginPath();ctx.arc(px,py,diameter/3,0,2*Math.PI);ctx.fill();ctx.restore();
+      ctx.drawImage(circle.image,px-diameter/2,py-diameter/2,diameter,diameter);
+    }else textAt('Zero current',cx,top+.42,.21,ink);
+    tex.needsUpdate=true;
+  }
   function drawChart(resample,local){
+    if(probe.iv)return drawCurrent();
     const {curve,h,x}=probe,energy=curve==='energy',density=curve==='density';
     if(resample)for(let i=0;i<=points;i++){
       const px=section.half*(2*i/points-1);
@@ -122,25 +181,25 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
       samples[i]=density?concentration(sample):sample.v;
     }
     const low=density?0:Math.min(holes?source-.315:-.68,Math.min(...samples)-.055);
-    const high=density?1.09*Math.max(reference,...samples):holes?Math.max(source+.68,Math.max(...samples)+.055):.315;
+    const high=density?1.09*Math.max(reference,...samples):holes?Math.max(source+.68,Math.max(...samples)+.055):Math.max(.315,Math.max(...samples)+.055);
     const logarithmic=density&&h===0;
     const gold='#ffc469';
     const floor=logarithmic?Math.min(13,Math.floor(Math.log10(Math.max(1e-40,Math.min(...samples))))):0;
     const y=v=>{
-      if(logarithmic)return bottom-(bottom-top)*clamp((Math.log10(v)-floor)/(19-floor),0,1);
+      if(logarithmic)return bottom-(bottom-top)*clamp((Math.log10(v)-floor)/(Math.max(19,Math.ceil(Math.log10(high)))-floor),0,1);
       const f=(v-low)/(high-low);
       return top+(energy&&!holes?f:1-f)*(bottom-top);
     };
     const px=cx+scale*x;
     const v=density?concentration(local):local.v,py=y(v);
     ctx.clearRect(0,0,W,H);
-    textAt(logarithmic?'Surface '+carrier.toLowerCase()+' concentration · log':density?carrier+' concentration':energy?carrier+' potential energy':'Electrostatic potential',x0,.268,.251,ink,'left',620);
-    textAt(density?densityLabel(v,logarithmic?Infinity:reference):label(energy?local.u:v),x1,.268,density ? .241:.278,blue,'right',650);
+    textAt(logarithmic?carrier+(compactPlot.matches?' · log':' concentration · log'):density?carrier+' concentration':energy?carrier+' potential energy':'Electrostatic potential',cx-ivHalf,.268,.251,ink,'left',620);
+    textAt(density?densityLabel(v,logarithmic||compactPlot.matches?Infinity:reference):label(energy?local.u:v),cx+ivHalf,.268,density ? .241:.278,blue,'right',650);
     if(logarithmic){
       for(const [n,label] of [[1e18,'10¹⁸'],[holes?section.nd:section.na,holes?'Nᴅ':'Nₐ'],[1e14,'10¹⁴']]){
         const ref=n===(holes?section.nd:section.na);
         stroke(x0,y(n),x1,y(n),ref?'#c9a265':'#545a63',ref?.014:.008);
-        textAt(label,x0-.12,y(n),.19,ref?gold:soft,'right',510);
+        if(n<1e18||y(holes?section.nd:section.na)-y(n)>(compactPlot.matches?.29:.205))textAt(label,x0-.12,y(n),.19,ref?gold:soft,'right',510);
       }
       for(const {left,right} of probe.gaps){
         ctx.fillStyle='rgba(255,192,87,.13)';
@@ -167,7 +226,7 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
       ctx.save();
       ctx.beginPath();ctx.rect(cx+scale*left,top,scale*(right-left),bottom-top);ctx.clip();
       trace(samples);ctx.strokeStyle=gold;ctx.stroke();ctx.restore();
-      textAt(holes?'p < Nᴅ':'n < Nₐ',cx+scale*(left+right)/2,bottom+.19,.202,gold);
+      if((right-left)*scale>.62)textAt(holes?'p < Nᴅ':'n < Nₐ',cx+scale*(left+right)/2,bottom+.19,.202,gold);
     }
     ctx.save();
     ctx.globalCompositeOperation='destination-out';
@@ -241,7 +300,7 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
     if(!(groups.energy.visible||groups.field.visible)||!hit(sx,sy))return false;
     if(mode!=='drag'){
       const v=cy+.5*H-point.y;
-      const graph=groups.energy.visible&&Math.abs(point.x)<=half+.08&&v>=top-.16&&v<=bottom+.15;
+      const graph=groups.energy.visible&&Math.abs(point.x)<=(probe.iv?ivHalf:half)+.08&&v>=top-.16&&v<=bottom+.15;
       const atHandle=Math.hypot(point.x-handle.position.x,point.y-handle.position.y)<.213;
       const onCut=Math.abs(point.x)<=half&&point.y<=0&&point.y>=-scale*maxDepth;
       const kind=graph?'profile':atHandle?'handle':onCut?'silicon':null;
@@ -250,6 +309,9 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
       dx=atHandle?point.x-handle.position.x:0;
       dy=atHandle?point.y-handle.position.y:0;
       if(atHandle)return kind;
+    }
+    if(dragging==='profile'&&probe.iv){
+      probe.seek(clamp(.5+.5*point.x/ivHalf,0,1));return dragging;
     }
     const tx=clamp((point.x-dx)/scale,-section.half,section.half);
     probe.x=Math.abs(tx)<.003?0:tx;
@@ -262,13 +324,14 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
   function draw(camera,changed){
     eye=camera;
     const {h,x,curve,vector}=probe,visible=groups.energy.visible,field=groups.field.visible;
-    const resample=changed||!cache||visible!==cache.visible||h!==cache.h||curve!==cache.curve;
+    const narrow=compactPlot.matches;
+    const resample=changed||!cache||narrow!==cache.narrow||probe.iv!==cache.iv||visible!==cache.visible||h!==cache.h||curve!==cache.curve;
     const moved=resample||x!==cache.x;
     if(moved||field!==cache.field||vector!==cache.vector){
       const local=section.sample(x,h);
       if(visible&&moved)drawChart(resample,local);
       drawProbe(local);
-      cache={h,x,curve,vector,visible,field};
+      cache={h,x,curve,vector,visible,field,iv:probe.iv,narrow};
     }
     placeReadout(camera);
   }
@@ -279,5 +342,6 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
     }
     z=next;plane.constant=-z;eye=cache=dragging=null;
   };
+  draw.dispose=()=>{for(const glyph of Object.values(glyphs))glyph.dispose();};
   return draw;
 }

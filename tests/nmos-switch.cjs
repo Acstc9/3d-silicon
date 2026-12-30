@@ -2,10 +2,10 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const read=name=>fs.readFileSync(path.join(__dirname,'../models/nmos-switch',name),'utf8');
-const {mosTransport,switchingDevice,nmos2v,addBodyTerminal,bodyTap,mosSection,siliconPoisson,surfaceScale,playbackTime,electronForce,probeVector,probeLabelPosition}=vm.compileFunction([
+const {mosTransport,switchingDevice,mosLayout,addBodyTerminal,bodyTap,mosSection,siliconPoisson,surfaceScale,playbackTime,electronForce,probeVector,probeLabelPosition}=vm.compileFunction([
   read('../../engine/viewer.js'),read('../../engine/thermal.js'),
   ...JSON.parse(read('modules.json')).map(id=>read('../../engine/'+id+'.js')),
-  read('motion.js'),'return ({mosTransport,switchingDevice,nmos2v,addBodyTerminal,bodyTap,mosSection,siliconPoisson,surfaceScale,playbackTime,electronForce,probeVector,probeLabelPosition})'
+  read('motion.js'),'return ({mosTransport,switchingDevice,mosLayout,addBodyTerminal,bodyTap,mosSection,siliconPoisson,surfaceScale,playbackTime,electronForce,probeVector,probeLabelPosition})'
 ].join('\n;\n'))();
 function plan(device){
   const result=[];
@@ -18,7 +18,7 @@ function plan(device){
 const layout=plan(switchingDevice);
 assert.equal(layout.length,19);
 assert.equal(layout.filter(row=>row[0]==='via').length,14);
-assert.deepEqual(layout,plan(nmos2v()));
+assert.deepEqual(layout,plan(mosLayout()));
 const extra=[];
 addBodyTerminal(switchingDevice,{box(){},pad(){},materials:{},mark(){},
   footprint(id,...xy){extra.push([id,...xy.slice(0,4)]);}

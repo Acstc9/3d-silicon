@@ -1,6 +1,6 @@
 # NMOS layout
 
-[Layout geometry](../engine/nmos2v.js) · [Viewer](../models/nmos/scene.js) · [Footprint checks](../tests/nmos-layout.cjs) · [Four-terminal switching guide](nmos.md)
+[Layout geometry](../engine/mos-layout.js) · [Viewer](../models/nmos/scene.js) · [Footprint checks](../tests/nmos-layout.cjs) · [Four-terminal switching guide](nmos.md)
 
 <!-- walkthrough -->
 Open **Exports/nmos.html** for the one-finger NMOS layout. The gate crosses a single active strip. The two rows of contacts land on the source and drain.
@@ -25,7 +25,7 @@ Open **Exports/nmos.html** for the one-finger NMOS layout. The gate crosses a si
 
 ## Geometry
 
-This is the static TSMC 180 nm layout reference. The plan uses the measured nmos2v contact centers, gate and active outlines and three Metal 1 runs. The viewer enlarges the gate oxide for visibility. The junction profile and spacers illustrate a cross section. The [switching model](https://3d-silicon.linearili.com/nmos/) adds a body tap and voltage controls.
+The static layout shows the contact centers, gate and active outlines and three Metal 1 runs. The viewer enlarges the gate oxide for visibility. The junction profile and spacers illustrate a cross section. The [switching model](https://3d-silicon.linearili.com/nmos/) adds a body tap and voltage controls.
 
 ## Verify the implementation
 

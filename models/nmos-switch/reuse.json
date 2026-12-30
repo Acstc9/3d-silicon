@@ -1,4 +1,6 @@
 {
-  "promoted": [],
-  "local": "NMOS electron motion and body polarity. The two MOS devices share bias controls, a live characteristic, inversion contours and body transport in the course. Studio provides the depth-resolved continuity flux."
+  "promoted": [
+    "editable-range"
+  ],
+  "local": "NMOS electron motion and body bias. The two lessons share a sized MOS section, a DC fit, a profile and characteristic display, and gate and drain sweeps. Studio owns editable controls and geometry replacement."
 }

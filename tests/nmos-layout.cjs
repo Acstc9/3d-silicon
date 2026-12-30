@@ -1,10 +1,10 @@
 'use strict';
-// Compare the viewer's geometry with the independently read tsmc18rf/nmos2v
-// PCell rectangles in Virtuoso coordinates. One finger, 3/1.2, upper gate strap.
+// Compare the geometry with the reference layout.
+// One finger, 3/1.2, upper gate strap.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 let spec;
-const src=['../../engine/nmos2v.js','scene.js'].map(file=>fs.readFileSync(path.join(__dirname,'../models/nmos',file),'utf8')).join('\n');
+const src=['../../engine/mos-layout.js','scene.js'].map(file=>fs.readFileSync(path.join(__dirname,'../models/nmos',file),'utf8')).join('\n');
 const {scale}=vm.runInNewContext(src+'\n;({scale})',{createViewer(s){spec=s}});
 const sections=[],parts=[],plan=[];
 const realX=x=>x/scale+.6,realY=z=>1.5-z/scale;
@@ -71,6 +71,6 @@ for(const [layer,shapes] of Object.entries({metal:pads,via:plugs,gate:[gate]})){
 }
 checkRect(plan.find(p=>p.layer==='sd').xy,[-.48,0,1.68,3],'DIFF plan');
 assert.equal(Object.values(spec.plan).map(p=>p[1]).join('/'),'#00e6e6/#00cc66/#0000ff/#ff0000');
-console.log('tsmc18rf/nmos2v · 3.00/1.20 µm · 1 finger · top gate contacts');
+console.log('NMOS · 3.00/1.20 µm · 1 finger · top gate contacts');
 console.log('Verified DIFF, POLY1, 3 METAL1 footprints and 14 CONT locations (S/G/D = '+counts.join('/')+').');
 console.log('Nominal POLY1 and METAL1 heights, cut joins and grid scale verified.');

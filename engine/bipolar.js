@@ -61,7 +61,7 @@ function bjtBias(measure,be,ce,sign=1){
   const width=(junction,v0,scale)=>scale*Math.sqrt(Math.max(.06,1-junction/v0));
   const beWidth=width(point.be,.91,.80),bcWidth=width(point.bc,.84,.92);
   // Resolve the terminal currents into an illustrative two-way exchange.
-  // Spectre constrains the net current, not the microscopic split of IB.
+  // The DC table constrains the net current. Several paths may contribute to IB.
   const ib=Math.max(0,point.ib),beLoss=Math.min(ib,Math.max(0,sign*ref.ib));
   const bcLoss=ib-beLoss;
   const net=point.ic+bcLoss;

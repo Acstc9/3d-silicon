@@ -24,7 +24,7 @@ function pmosSection(device,geometry){
 }
 
 function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
-  const {scale,layout,stack,base,X,Z,L,dieX,dieZ}=device;
+  const {scale,layout,stack,base,X,Z,L,W,dieX,dieZ}=device;
   const gate=X(L),outer=X(layout.diff[2]),contact=X(layout.sdX[1]),extent=Z(0);
   const depth=stack.junction*scale,sti=stack.field*scale,radius=.063,dt=1/120;
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -47,7 +47,7 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
   // physical bonds sharing one silicon site, even at the diffusion edges.
   const pitch=.3625;
   const {atoms,bonds}=diamondLattice({
-    pitch,ix:[-35,31],iy:[-10,0],iz:[-31,36],offset:[0,-.068,0],inside:inSi,
+    pitch,ix:[-38,35],iy:[-10,0],iz:[-35,38],offset:[0,-.068,0],inside:inSi,
     orient(a){
       const {x,z}=a;
       a.x=(x-z)*Math.SQRT1_2;
@@ -77,12 +77,12 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
   }
   for(const face of [-1,1])for(const side of [-1,1]){
     for(const [x,z] of [[3.55,-.72],[3.15,-2.14],[3.6,-3.65],[3.1,-5.02]])
-      dope('B',x*side,-.71,face*z,inDiffusion);
+      dope('B',(x-2.4+gate)*side,-.71,face*z*W/3,inDiffusion);
     for(const [x,y,z] of [[.77,-.74,-1.4],[1.62,-1.08,-3.65],[3.58,-2.35,-1.4],
         [1.33,-2.65,-2.8],[4.33,-2.57,-4.5],[2.62,-2.7,-6.85]])
       dope('P',x*side,y,face*z,a=>!inDiffusion(a)&&!inTap(a));
   }
-  for(const z of [-.6,-2.2,-3.8,-5.16,.6,2.2,3.8,5.16])dope('P',bodyTap.x,-.62,z,inTap);
+  for(const z of [-.6,-2.2,-3.8,-5.16,.6,2.2,3.8,5.16])dope('P',bodyTap.x,-.62,z*W/3,inTap);
 
   const holes=[],electrons=[],waves=[];
   const tally={fromS:0,fromD:0,toS:0,toD:0,through:0,reverse:0,generated:0,recombined:0,
@@ -109,9 +109,9 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
     const origin={x,y,z};
     electrons.push({...origin,origin,surface,mode:'well',vx:0,vy:0,vz:0});
   };
-  for(const face of [-1,1])for(let i=0;i<12;i++)well(-1.68+.672*(i%6),-.065-between(.02,.19),face*(i<6?between(.37,1.5):between(2,5.5)),true);
-  for(let i=0;i<50;i++)well(between(-5.89,4.69),between(base+.42,-2.03),between(-8.9,8.9));
-  for(const z of [-.5,-1.78,-3.19,-4.8,.5,1.78,3.19,4.8])well(bodyTap.x,-.6,z);
+  for(const face of [-1,1])for(let i=0;i<12;i++)well(gate*(-.7+.28*(i%6)),-.065-between(.02,.19),face*W/3*(i<6?between(.37,1.5):between(2,5.5)),true);
+  for(let i=0;i<50;i++)well(between(-5.89,4.69),between(base+.42,-2.03),between(.62-dieZ,dieZ-.62));
+  for(const z of [-.5,-1.78,-3.19,-4.8,.5,1.78,3.19,4.8])well(bodyTap.x,-.6,z*W/3);
   let time=0,elapsed=0,cycle=true,vsg=0,vsd=.1,vbs=0;
   const period=12;
   function ramp(t){
@@ -149,7 +149,7 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
       }
     }
     // Show sparse inversion at low overdrive without altering the computed charge.
-    target=Math.round(lanes.length*4.8*charge/(.0015+charge));
+    target=Math.round(lanes.length*Math.min(4.8,lanes[0].length*.48)*charge/(.0015+charge));
     direction=vsd?Math.tanh(section.stats.flux.total*section.mobility/(2.2*Math.max(charge,1e-20))):0;
     // Spread successive arrivals over the visible section.
     lanes.forEach((lane,i)=>{lane.goal=Math.floor((target+lanes.length-1-(i*5)%lanes.length)/lanes.length);});
@@ -292,14 +292,14 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
     const index=focus?0:sequence++%4;
     const deep=index%2===1;
     const surface=!deep&&target>0&&index!==2;
-    const tx=surface?-.38:index===2?3.45:-3.45;
+    const tx=surface?-.38:index===2?contact:-contact;
     const wanted=deep?{x:.38,y:-2.73,z:-1.04}:{x:tx,y:surface?-.60:-1.42,z:-1.04};
     const candidates=[];
     for(const b of bonds){
       if(!free(b)||b.lane||b.implant||Math.abs(b.x)>outer||Math.abs(b.z)>extent)continue;
       if(deep){if(b.y< -2.2)candidates.push({b});continue;}
       for(const k of b.nb){
-        const ok=surface?k.to.lane&&Math.abs(k.to.x)<gate-.24:
+        const ok=surface?k.to.lane&&Math.abs(k.to.x)<gate-Math.min(.24,.28*gate):
           k.to.implant&&!k.to.lane&&Math.abs(k.to.x)>gate+.55;
         if(!ok||!free(k.to))continue;
         const path=surface?[]:pathToContact(k.to);

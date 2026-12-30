@@ -1,74 +1,9 @@
 'use strict';
-// SI units. Positive terminal current enters the device. Include the independently
-// modeled current through each body junction once. The gate DC current is zero.
-function mosCurrents(s,widthUM,ds,bs,hole=!!s.hole){
-  const k=hole?-1:1;
-  const mobile=s.stats.flux.total*(hole?s.na:s.nd)*s.mobility*1.602176634e-19*widthUM*1e-4;
-  const bsAmps=bodyDiodeCurrent(k*bs,hole);
-  const bdAmps=bodyDiodeCurrent(k*bs-ds,hole);
-  return {d:k*(mobile-bdAmps),s:-k*(mobile+bsAmps),b:k*(bsAmps+bdAmps),g:0};
-}
-
 function mosAmp(value){
   const exp=Math.max(-18,Math.min(0,3*Math.floor(Math.log10(Math.abs(value)||1)/3)));
   const unit=['a','f','p','n','µ','m',''][6+exp/3]+'A';
   const label=Number((value/10**exp).toPrecision(4)).toString().replace('-','−');
   return label+' '+unit;
-}
-
-// Device-specific curve samples use a second instance of the same transport
-// equations. The worker never changes the live device, probe or animation.
-function mosCurveSolver(config){
-  const {device,geometry,hole}=config;
-  const m={...geometry,junction:x=>mosJunction(device,geometry.gate,x)};
-  const core=mosSection(device,m,config);
-  const source=hole?{get stats(){return core.stats;},mobility:core.mobility,na:core.nd}:core;
-  return ({gate,drain,bulk,axis},x)=>{
-    const g=axis==='gate'?x:gate,d=axis==='gate'?drain:x;
-    core.solve(g,d,hole?-bulk:bulk);
-    return mosCurrents(source,device.W,d,bulk,hole).d;
-  };
-}
-function mosCurveQueue(send,schedule){
-  let sample,active;
-  return data=>{
-    if(data.device){sample=mosCurveSolver(data);return;}
-    active=data;
-    const points=[];
-    function next(){
-      if(active!==data)return;
-      const x=data.x.shift();
-      points.push([x,sample(data,x)]);
-      if(points.length===1||points.length%4===0||!data.x.length)
-        send({key:data.key,points:points.slice(),done:!data.x.length});
-      if(data.x.length)schedule(next);
-    }
-    if(data.x.length)schedule(next);
-  };
-}
-function mosCurveWorker(config,receive){
-  let worker,local,last;
-  function fallback(){
-    worker?.terminate();worker=null;
-    local=mosCurveQueue(receive,fn=>setTimeout(fn,16));
-    local(config);
-    if(last)local({...last,x:[...last.x]});
-  }
-  try{
-    const source=[siliconPoisson,mobilityReduction,electronContinuity,coupledSection,mosSection,mosJunction,
-      bodyDiodeCurrent,mosCurrents,mosCurveSolver,mosCurveQueue].map(fn=>fn.toString()).join('\n');
-    const code=source+'\nconst accept=mosCurveQueue(msg=>postMessage(msg),fn=>setTimeout(fn,0));onmessage=e=>accept(e.data);';
-    const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
-    try{worker=new Worker(url);}finally{URL.revokeObjectURL(url);}
-    worker.onmessage=e=>receive(e.data);
-    worker.onerror=()=>fallback();
-    worker.postMessage(config);
-  }catch{fallback();}
-  return data=>{
-    last=data;
-    if(worker)worker.postMessage(data);
-    else local({...data,x:[...data.x]});
-  };
 }
 
 // Map only the silicon between the two diffusion extensions. The strong-inversion
@@ -107,137 +42,101 @@ function inversionProfile(section,steps=144){
   return {depths,gaps:density(0,0)>=na?gaps:[]};
 }
 
+// The current readout and both sweeps share the same signed dc model.
+function mosTrace(dc,axis,g,d,b,negative=d<0){
+  const gate=axis==='gate',lo=gate?-.60:negative?-.20:0,hi=gate||!negative?1.80:0;
+  const points=Array.from({length:Math.round(100*(hi-lo))+1},(_,i)=>{
+    const x=(i+Math.round(100*lo))/100;
+    return [x,dc(gate?x:g,gate?d:x,b).d];
+  });
+  return {lo,hi,points};
+}
 function mosOutput(d,mos){
-  const section=mos.section,p=!!section.hole;
-  let probe,sweeping=false,axis='drain',clock=0,sign=1,range;
+  let section=mos.section,dc=mosDC(deviceData,d.W,d.L);
+  const p=!!section.hole;
+  let probe,sweeping=false,clock=0,sign=1,previous='',trace=null,log=false;
+  const pins=new Map();
   const gate=()=>p?mos.vsg:mos.vgs,drain=()=>p?mos.vsd:mos.drain,bulk=()=>p?mos.vbs:mos.bulk;
-  const xValue=()=>axis==='gate'?gate():drain();
-  function domain(){
-    if(axis==='gate')return [-.60,1.80];
-    return drain()<0?[-.20,0]:[0,1.80];
-  }
+  const active=()=>probe.curve==='gate'||probe.curve==='drain';
+  const xValue=()=>probe.curve==='gate'?gate():drain();
+  const axisName=()=>probe.curve==='gate'?(p?'VSG':'VGS'):(p?'VSD':'VDS');
   function change(v){
     const x=Math.round(100*v)/100;
     if(x===xValue())return;
-    if(axis==='gate')mos.setManual(x);
+    if(probe.curve==='gate')mos.setManual(x);
     else mos.setBias(x,bulk());
   }
   function advance(dt){
-    if(!sweeping)return;
-    clock+=dt*sign*(range[1]-range[0])/6;
-    if(clock>=range[1]||clock<=range[0]){
-      sign*=-1;clock=Math.max(range[0],Math.min(range[1],clock));
+    if(!sweeping||!dt)return;
+    clock+=dt*sign*(trace.hi-trace.lo)/6;
+    if(clock>=trace.hi||clock<=trace.lo){
+      sign*=-1;clock=Math.max(trace.lo,Math.min(trace.hi,clock));
     }
     change(clock);
   }
+  function bind(device,model){
+    d=device;mos=model;section=mos.section;dc=mosDC(deviceData,d.W,d.L);
+    previous='';trace=null;
+  }
   function controls(ui){
-    const {panel,get,cycle,setPlaying,diodes,refresh,redraw}=ui;
+    const {get,cycle,setPlaying,refresh,redraw}=ui;
     probe=ui.probe;
-    const axisSelect=get('axis'),svg=get('iv'),path=get('iv-line'),fill=get('iv-area');
-    const dot=get('iv-dot'),guide=get('iv-guide'),details=get('terminal-more'),toggle=get('more');
+    const details=get('terminal-more'),toggle=get('more'),pin=get('pin'),scale=get('log');
     const outputs=Object.fromEntries(['d','g','s','b'].map(t=>[t,get('i'+t+'-value')]));
     details.append(get('diodes'),get('bulk'));
     toggle.onclick=()=>{
       details.hidden=!details.hidden;
       toggle.setAttribute('aria-expanded',!details.hidden);
     };
-    const cache=new Map();
-    let key,values=[],timer,version=-1,activeRange;
-    const submit=mosCurveWorker({
-      device:{stack:d.stack,scale:d.scale,layout:{cut:d.layout.cut},W:d.W},
-      geometry:{gate:mos.gate,outer:mos.outer,contact:mos.contact},hole:p,
-      mobility:section.mobility,saturation:section.saturation
-    },result=>{
-      if(result.done){
-        if(cache.size>=12)cache.delete(cache.keys().next().value);
-        cache.set(result.key,result.points);
-      }
-      if(result.key!==key)return;
-      values=result.points;draw();
-      svg.setAttribute('aria-busy',!result.done);
-    });
-    function request(){
-      activeRange=sweeping?range:domain();
-      const [a,b]=activeRange;
-      const state={axis,gate:gate(),drain:drain(),bulk:bulk()};
-      const id=[axis,a,axis==='gate'?state.drain:state.gate,state.bulk].join('/');
-      if(key===id)return;
-      clearTimeout(timer);key=id;
-      values=cache.get(key)||[];
-      svg.setAttribute('aria-busy',!values.length);
-      if(values.length)return;
-      const start=[a,b,0],count=axis==='gate'?32:a<0?10:24;
-      const points=new Set(start);
-      if(axis==='drain'&&a===0)for(const x of [.10,.2,.4,.8,.05,.02,.01,.03,.06,.08,.12,.18])points.add(x);
-      for(const stride of [8,4,2,1])for(let i=0;i<=count;i+=stride)
-        points.add(Math.round(100*(a+(b-a)*i/count))/100);
-      timer=setTimeout(()=>submit({...state,key:id,x:[...points]}),130);
-    }
-    const format=v=>String(Number(v.toPrecision(3))).replace('-','−');
-    function draw(){
-      const [a,b]=activeRange;
-      const currents=mosCurrents(section,d.W,drain(),bulk());
-      for(const id in outputs)outputs[id].value=mosAmp(currents[id]);
-      const data=values.filter(([x])=>x!==xValue()).concat([[xValue(),currents.d]]).sort((l,r)=>l[0]-r[0]);
-      const yy=data.map(row=>row[1]),lo=Math.min(0,...yy),hi=Math.max(0,...yy);
-      const peak=Math.max(1e-18,Math.abs(lo),hi);
-      const unit=Math.max(0,Math.min(6,6+Math.floor(Math.log10(peak)/3)));
-      const scale=10**((unit-6)*3);
-      const bottom=lo,top=hi===lo?peak:hi;
-      const xp=x=>36+(x-a)/(b-a)*166;
-      const yp=y=>76-(y-bottom)/(top-bottom)*61;
-      const curve=data.map(([x,i],j)=>(j?'L':'M')+xp(x).toFixed(2)+' '+yp(i).toFixed(2)).join('');
-      const complete=data[0][0]===a&&data.at(-1)[0]===b&&data.length>=5;
-      path.setAttribute('d',complete?curve:'');
-      fill.setAttribute('d',complete?curve+'V'+yp(0)+'H36Z':'');
-      get('iv-zero').setAttribute('d','M36 '+yp(0)+'H202');
-      get('iv-max').textContent=format(top/scale);
-      get('iv-min').textContent=format(bottom/scale);
-      get('iv-unit').textContent=['a','f','p','n','µ','m',''][unit]+'A';
-      get('iv-first').textContent=format(a);get('iv-last').textContent=format(b);
-      get('iv-label').textContent=(axis==='gate'?(p?'VSG':'VGS'):(p?'VSD':'VDS'))+' (V)';
-      const x=xp(xValue()),y=yp(currents.d);
-      dot.setAttribute('cx',x);dot.setAttribute('cy',y);
-      guide.setAttribute('d','M'+x+' '+yp(0)+'V'+y);
-      svg.setAttribute('aria-label',(axis==='gate'?'Gate':'Drain')+' bias on the current curve');
-      svg.setAttribute('aria-valuemin',a);svg.setAttribute('aria-valuemax',b);
-      svg.setAttribute('aria-valuenow',xValue());
-      svg.setAttribute('aria-valuetext',xValue().toFixed(2)+' volts, '+outputs.d.value);
-    }
+    let last='',version=0;
     function plot(){
-      if(version===section.version)return;
-      version=section.version;request();draw();
+      const g=gate(),v=drain(),b=bulk(),axis=probe.curve;
+      const id=[d.W,d.L,g,v,b,axis,log,pins.has(axis)].join('/');
+      if(last===id)return;
+      last=id;
+      const currents=dc(g,v,b);
+      for(const t in outputs)outputs[t].value=mosAmp(currents[t]);
+      cycle.hidden=pin.hidden=!active();scale.hidden=axis!=='gate';
+      if(!active()){probe.iv=null;return;}
+      const fixed=axis==='gate'?v:g;
+      const negative=axis==='drain'&&(v<0||(v===0&&trace?.hi===0));
+      const key=[axis,d.W,d.L,fixed,b,negative].join('/');
+      if(key!==previous){
+        previous=key;
+        trace={...mosTrace(dc,axis,g,v,b,negative),W:d.W,L:d.L,fixed,b};
+      }
+      const pinned=pins.get(axis);
+      const ref=pinned?.lo===trace.lo?pinned:null,diff=[];
+      if(ref){
+        if(trace.W!==ref.W)diff.push('W '+ref.W+' µm');
+        if(trace.L!==ref.L)diff.push('L '+ref.L+' µm');
+        if(fixed!==ref.fixed)diff.push((axis==='gate'?(p?'VSD':'VDS'):(p?'VSG':'VGS'))+' '+ref.fixed.toFixed(2)+' V');
+        if(b!==ref.b)diff.push('VBS '+ref.b.toFixed(2)+' V');
+      }
+      pin.setAttribute('aria-pressed',!!ref);pin.textContent=ref?'Unpin':'Pin';
+      pin.title=ref?'Remove reference curve':'Hold a reference curve';
+      scale.setAttribute('aria-pressed',log);
+      probe.iv={trace,ref,legend:diff.join(' · '),x:xValue(),y:currents.d,axis:axisName(),version:++version,log:axis==='gate'&&log};
     }
-    function hold(){
-      sweeping=false;cycle.setAttribute('aria-pressed',false);
-    }
-    let dragRange;
-    function drag(e){
-      const {x}=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-      const [a,b]=dragRange;
-      change(a+Math.min(1,Math.max(0,(x-36)/166))*(b-a));refresh();redraw();
-    }
-    svg.onpointerdown=e=>{
-      if(e.button!==0||!e.isPrimary)return;
-      hold();dragRange=activeRange;svg.setPointerCapture(e.pointerId);drag(e);
+    function hold(){sweeping=false;cycle.setAttribute('aria-pressed',false);}
+    probe.seek=fraction=>{
+      hold();change(trace.lo+(trace.hi-trace.lo)*fraction);
+      refresh();redraw();
     };
-    svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))drag(e);};
-    svg.onkeydown=e=>{
-      const v=xValue(),[a,b]=activeRange;
-      const keys={ArrowLeft:v-.01,ArrowDown:v-.01,ArrowRight:v+.01,ArrowUp:v+.01,Home:a,End:b};
-      if(!Object.hasOwn(keys,e.key))return;
-      e.preventDefault();hold();change(keys[e.key]);refresh();redraw();
+    pin.onclick=()=>{
+      if(probe.iv.ref)pins.delete(probe.curve);
+      else pins.set(probe.curve,trace);
+      last='';plot();redraw();
     };
-    axisSelect.onchange=()=>{hold();axis=axisSelect.value;version=-1;plot();};
+    scale.onclick=()=>{log=!log;plot();redraw();};
     cycle.onclick=()=>{
-      if(sweeping){hold();version=-1;plot();return;}
-      range=domain();clock=xValue();sign=clock>=range[1]?-1:1;
-      sweeping=true;cycle.setAttribute('aria-pressed',true);setPlaying(true);
-      version=-1;plot();redraw();
+      if(sweeping){hold();return;}
+      clock=xValue();sign=clock>=trace.hi?-1:1;
+      sweeping=true;cycle.setAttribute('aria-pressed',true);setPlaying(true);redraw();
     };
     function reset(){
-      hold();mos.setManual(.60);mos.advance(2.25);
-      axis=axisSelect.value='drain';version=-1;
+      hold();pins.clear();trace=null;previous='';log=false;last='';
+      mos.setManual(.60);mos.advance(2.25);
       details.hidden=true;toggle.setAttribute('aria-expanded',false);
     }
     return {plot,reset,hold};
@@ -286,5 +185,5 @@ function mosOutput(d,mos){
       });
     };
   }
-  return {controls,build,advance};
+  return {controls,build,advance,bind};
 }

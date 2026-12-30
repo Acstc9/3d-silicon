@@ -1,14 +1,16 @@
 'use strict';
-// One branch for each 0.48 × 3 µm² diffusion. Positive current and
+// One branch for each 0.48 × W µm² diffusion. Positive current and
 // voltage both refer to P → N. Anchor the 300 K forward branch at a
 // rounded, isolated +0.30 V DC reading per junction (S = D = G).
-function bodyDiodeCurrent(v,pChannel){
+function bodyDiodeCurrent(v,pChannel,width=3){
   const vt=1.380649e-23*300/1.602176634e-19;
   const at300mV=pChannel?1.298e-12:1.579e-12;
   // The isolated reverse DC sweep has a linear section near zero
   // and a leakage plateau. This fit is only for the branch readout.
   const factor=v<0?Math.max(-1,v/vt):Math.expm1(v/vt);
-  return at300mV*factor/Math.expm1(.30/vt);
+  // Relative slope per µm measured at 150 mV, including perimeter current.
+  const perWidth=pChannel?.28926:.28954;
+  return (1+(width-3)*perWidth)*at300mV*factor/Math.expm1(.30/vt);
 }
 
 function bodyDiodeLabel(amps){
@@ -37,7 +39,7 @@ function mosBodyDiodes(mos,device){
     for(const branch of branches){
       const drop=v-(branch.side<0?0:p?mos.vsd:mos.drain);
       branch.volts=Math.abs(drop)<1e-12?0:drop;
-      branch.amps=bodyDiodeCurrent(branch.volts,p);
+      branch.amps=bodyDiodeCurrent(branch.volts,p,device.W);
       if(branch.amps<=0){
         branch.wait=0;
         if(selected===branch)selected=null;

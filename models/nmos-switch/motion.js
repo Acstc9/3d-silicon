@@ -1,6 +1,6 @@
 'use strict';
 function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
-  const {X,Z,L,layout,scale,dieX,base,stack,dieZ}=device;
+  const {X,Z,L,W,layout,scale,dieX,base,stack,dieZ}=device;
   const gate=X(L),outer=X(layout.diff[2]),depth=stack.junction*scale;
   const extent=Z(0),contact=X(layout.sdX[1]),mouth=gate+.155*scale;
   const ports=layout.sdY.map(Z);
@@ -61,7 +61,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     kick=sigma*Math.sqrt(1-decay*decay);
     // A denser tracer sample makes a lightly inverted channel visible.
     // Only this display count is compressed. The flux uses physical depth.
-    const population=540*2*section.gate*average;
+    const population=540*2*section.gate*average*W/3;
     // Continuous sampling gain follows inversion charge above the body density.
     const density=section.sample(0,0).n;
     const gain=1+10*density/(density+section.na);
@@ -134,7 +134,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
   const inSi=p=>p.y>base+.08&&p.y<0&&p.x>bodyTap.left+.08&&p.x<dieX-.08&&Math.abs(p.z)<dieZ-.08&&
     (((Math.abs(p.x)<outer||Math.abs(p.x-bodyTap.x)<bodyTap.half)&&Math.abs(p.z)<extent)||p.y< -stack.field*scale-.045);
   const nType=p=>Math.abs(p.x)>=gate-.016*scale&&Math.abs(p.x)<=outer&&Math.abs(p.z)<=extent&&p.y>=-junction(p.x);
-  const graph=diamondLattice({pitch,ix:[-18,13],iy:[-8,0],iz:[-22,22],offset:[0,-.176,-.19],inside:inSi});
+  const graph=diamondLattice({pitch,ix:[-18,13],iy:[-8,0],iz:[-27,27],offset:[0,-.176,-.19],inside:inSi});
   const {atoms,bonds}=graph;
   // Use nearest fully coordinated sites, never a free-floating impurity.
   function dopant(symbol,x,y,z){
@@ -145,11 +145,11 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
   }
   for(const face of [-1,1])for(const side of [-1,1]){
     for(const [x,y,z] of [[3.75,-.58,-.6],[3,-.63,-2.2],[3.7,-.55,-3.65],[3.02,-.61,-5.1]])
-      dopant('P',side*x,y,face*z);
+      dopant('P',side*(x-2.4+gate),y,face*z*W/3);
     for(const [x,y,z] of [[.77,-.72,-1.4],[1.62,-1.08,-3.6],[3.58,-2.35,-1.4],[1.33,-2.65,-2.8],[4.33,-2.57,-4.5],[2.62,-2.7,-6.85]])
       dopant('B',side*x,y,face*z);
   }
-  for(const face of [-1,1])for(const z of [-.64,-2.25,-3.84,-5.05])dopant('B',bodyTap.x,-.60,face*z);
+  for(const face of [-1,1])for(const z of [-.64,-2.25,-3.84,-5.05])dopant('B',bodyTap.x,-.60,face*z*W/3);
   // Holes transfer by neighbor-to-neighbor valence hops, on the exact same
   // bond graph as in the PN specimen. Only the energy landscape changes.
   const holes=[];
@@ -163,10 +163,11 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     b.missing=uniform()<.5?0:1;
     holes.push({b,home:b,surface,next:null,wait:uniform()*.45});
   }
-  for(const face of [-1,1])for(let i=0;i<11;i++){
-    const x=-1.74+3.48*(i%6)/5,z=face*(i<6?between(.4,1.9):between(2.6,4.9));
+  for(const face of [-1,1])for(let i=0;i<Math.max(1,Math.round(11*L/1.2));i++){
+    const x=gate*(-.725+1.45*(i%6)/5),z=face*W/3*(i<6?between(.4,1.9):between(2.6,4.9));
     const candidates=available.filter(b=>b.missing===-1&&b.inside&&b.y>-.88&&b.near<.12);
     const score=b=>Math.abs(b.x-x)+.33*Math.abs(b.z-z);
+    if(!candidates.length)break;
     vacancy(candidates.sort((a,b)=>score(a)-score(b))[0],true);
   }
   for(let i=0;i<52;i++)vacancy(pick(available.filter(b=>b.missing===-1&&b.y< -1.55&&b.near<.12)),false);
@@ -300,7 +301,7 @@ function mosTransport(device=switchingDevice,{automaticPairs=false}={}){
     p.label='Electron → '+label.toLowerCase();
     // Follow the local field with thermal jitter, conditioning this path on
     // the demonstrated collection endpoint. No path crosses the oxide.
-    const tx=dest?dest*contact:clamp(p.start.x,-gate+.65,gate-.65);
+    const tx=dest?dest*contact:clamp(p.start.x,-gate*.73,gate*.73);
     const ty=dest?-.48:-.134;
     const duration=.57+Math.hypot(p.start.x-tx,p.start.y-ty)*.48;
     const f=smooth((t-p.begin)/duration),w=1-f;

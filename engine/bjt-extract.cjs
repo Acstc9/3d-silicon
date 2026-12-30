@@ -1,5 +1,5 @@
 'use strict';
-// Convert a Spectre PSF ASCII sweep and the Virtuoso contact boxes to the
+// Convert a PSF ASCII sweep and the layout contact boxes to the
 // self-contained local data used in the viewer. No model cards are required.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const [root,kind]=process.argv.slice(2);
@@ -33,7 +33,7 @@ function scan(name,type){
 const {vce,out}=scan('family','transfer');
 assert.equal(vce.length,191);assert.equal(out.length,321*vce.length);
 out.forEach((row,i)=>assert(Math.abs(row.vb-((i%321)-160)/200)<1e-9));
-// Read the original Virtuoso bounding boxes and vertices independently
+// Read the original layout bounding boxes and vertices independently
 // from the renderer. Keep polygons in layout X/Y for the geometry tests.
 function readLayout(source){
   const tokens=source.match(/"[^"]*"|\(|\)|[^()\s]+/g);

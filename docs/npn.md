@@ -43,14 +43,14 @@
 
 ## What the measurements cover
 
-The top view follows the npn5 cell in Virtuoso. Spectre supplies terminal currents at 25 °C. Junction depths, depletion widths and individual carrier paths illustrate the vertical structure. The particle count compresses the current range.
+The top view shows the device footprint. The terminal currents are tabulated at 25 °C. Junction depths, depletion widths and individual carrier paths illustrate the vertical structure. The particle count compresses the current range.
 <!-- /walkthrough -->
 
 ## Measurement and sign convention
 
 The emitter reference is zero. VBC = VBE − VCE. Conventional IC and IB are positive into the collector and base. IE is positive out of the emitter, so IE = IC + IB. The panel shows IC/IB in forward active operation when IB exceeds 1 pA. Regions follow the external junction polarities. A weakly forward-biased junction can carry very little current. The signs alone do not quantify injection.
 
-The [viewer data](../models/npn/device.json) come from a Spectre sweep of one npn5, typical bipolar corner, unit area. Each current array holds 191 rows of VCE from −0.80 to +1.80 V. Each row sweeps max(VBE, VBC) from −0.80 to +0.80 V in 5 mV steps. The [interpolator](../engine/bipolar.js) uses separate stencils on each side of zero collector bias, signed current near zero and logarithms on smooth single-sign branches. The Gummel plot omits values below 1 fA. The output characteristic uses signed linear current and rescales with VBE. The sweep excludes reverse breakdown and permanent damage.
+The [viewer data](../models/npn/device.json) describe one transistor at 25 °C with an area factor of one. Each current array holds 191 rows of VCE from −0.80 to +1.80 V. Each row sweeps max(VBE, VBC) from −0.80 to +0.80 V in 5 mV steps. The [interpolator](../engine/bipolar.js) uses separate stencils on each side of zero collector bias, signed current near zero and logarithms on smooth single-sign branches. The Gummel plot omits values below 1 fA. The output characteristic uses signed linear current and rescales with VBE. The sweep excludes reverse breakdown and permanent damage.
 
 ## From masks to motion
 
@@ -58,4 +58,4 @@ The [viewer data](../models/npn/device.json) come from a Spectre sweep of one np
 
 The N⁺ emitter injects electrons into the P-type base. Excess electrons diffuse toward the collector junction in forward active operation. Its field collects electrons into the N-type collector. Some carriers recombine in the base. Holes injected into the emitter also contribute to base current. The particle animation illustrates these separate contributions. The terminal sweep does not determine their individual rates or a transit time. When a bias changes, the electrical readings update immediately while previously injected carriers finish their paths.
 
-The [validation checks](../tests/npn.cjs) cover every current sample, all contact rectangles, bond exchanges and the order of recombination events. Two additional local checks compare the model with the original layout polygons and a separate Spectre sweep of 56 intermediate bias points.
+The [validation checks](../tests/npn.cjs) cover every current sample, all contact rectangles, bond exchanges and the order of recombination events. Two additional local checks compare the model with the layout polygons and a separate set of 56 intermediate bias points.

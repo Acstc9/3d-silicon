@@ -38,7 +38,7 @@ test('Closed diffusion and U-shaped metal have the measured bounds',()=>{
   assert.deepEqual([.2,1.8,4].map(y=>npnRegion(7.5,y)),['collectorTap','collector','collector']);
 });
 
-test('Every Virtuoso contact has the correct enclosure and terminal',()=>{
+test('Every layout contact has the correct enclosure and terminal',()=>{
   const {via,metal}=npnMask(table.contacts);
   assert.equal(via.length,237);
   assert.equal(new Set(table.contacts.map(String)).size,237);
@@ -135,7 +135,7 @@ test('Tracking uses existing electrons and carrier exchange precedes every gold 
   assert(tr.bias.bcWidth<wide);
 });
 
-if(localFile('check.json'))test('Independent Spectre measurements validate intermediate biases',()=>{
+if(localFile('check.json'))test('Independent DC samples validate intermediate biases',()=>{
   const dc=bjtDC(table),check=require('../models/npn/local/check.json');
   assert.equal(check.length,56);
   const original=require('../models/npn/local/device.json');

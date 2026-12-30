@@ -216,8 +216,8 @@ function bipolarViewer(table,tr,layout,solid){
   ];
   let planMode=false,detailsWasOpen=false;
   createViewer({
-    title,subtitle:'Vertical '+title,technology:'TSMC 180 nm  ·  '+(pnp?'vpnp5':'npn5'),
-    device:'tsmc18rf / '+(pnp?'vpnp5':'npn5')+' · 5 × 5 µm emitter',animation:true,secondsPerUnit:npnSecondsPerUnit,
+    title,subtitle:'Vertical '+title,technology:'5 × 5 µm emitter',
+    device:'5 × 5 µm emitter',animation:true,secondsPerUnit:npnSecondsPerUnit,
     width,depth:width,base:-7.64,top:pnp?2.29:1.28,baseLayer:'body',gridStep:1,
     home:{az:.125,el:.258,zoom:1.002,lens:.62,focusY:1.30},
     front:{zoom:1.065,focusY:pnp?1.05:1.68},topView:{zoom:1.02,focusY:0},cut:50,fullPlan:true,plan,layers,

@@ -1,30 +1,35 @@
 'use strict';
-function nmos2v({scale=2.2,halfWidth=1.90,display={}}={}){
-  // Reference layout measured in Cadence Virtuoso, tsmc18rf / nmos2v / layout.
-  // One finger, nominal 1.8 V, W = 3 um, L = 1.2 um, full source and drain
-  // coverage, polyContacts enabled and routePolydir = Top. Units are microns.
-  // The PCell origin is at the lower left of the channel. Keep the snapped
-  // contact coordinates (the first pitch differs from the others by 5 nm).
+function mosLayout({scale=2.2,halfWidth=1.90,display={},width=3,length=1.2}={}){
+  // One finger with full source and drain coverage and a top gate contact.
+  // Use micrometers from the lower left corner of the channel.
+  const W=width,L=length,round=v=>Math.round(v*1000)/1000;
+  // Top-contact, one-finger plan. Both polarities use the same 5 nm grid.
+  const rows={2:[.21,.74,1.265,1.79],3:[.21,.73,1.245,1.76,2.275,2.79],
+    4:[.21,.725,1.24,1.75,2.26,2.77,3.28,3.79]};
+  if(!Object.hasOwn(rows,W)||![.18,.24,.36,.60,1.20].includes(L))throw RangeError('Unsupported MOS dimensions');
+  const left=round(Math.min(0,(L-.42)/2)),right=round(L-left);
   const layout={
-    gate:[0,0,1.2,3], diff:[-.48,0,1.68,3], poly:[0,-.22,1.2,3.52],
-    metal:{S:[-.385,.04,-.155,2.96],G:[0,3.195,1.20,3.425],D:[1.355,.04,1.585,2.96]},
-    sdX:[-.27,1.47], sdY:[.21,.73,1.245,1.76,2.275,2.79], gateX:[.21,.99], gateY:3.31, cut:.22
+    gate:[0,0,L,W],diff:[-.48,0,round(L+.48),W],poly:[0,-.22,L,round(W+.52)],
+    landing:[left,round(W+.10),right,round(W+.52)],
+    metal:{S:[-.385,.04,-.155,W-.04],G:[left,round(W+.195),right,round(W+.425)],
+      D:[round(L+.155),.04,round(L+.385),W-.04]},
+    sdX:[-.27,round(L+.27)],sdY:rows[W],gateX:L===1.2?[.21,.99]:[Math.min(.21,L/2)],gateY:round(W+.31),cut:.22
   };
-  // T018MMSP001, Table 10.1, typical. The vertical origin is the active surface.
+  // The vertical origin is the active surface.
   // The thin gate oxide is magnified. The junction curve and spacer are illustrative.
   const stack={poly:.2,field:.35,m1Bottom:.75,m1:.53,gateOxDrawn:.032,junction:.205,
     spacer:.089,extension:.042,body:.83,...display};
-  const W=layout.gate[3], L=layout.gate[2];
+
   const X=x=>(x-L/2)*scale, Z=y=>(W/2-y)*scale;
-  const dieX=halfWidth*scale, dieZ=2.38*scale;
+  const dieX=halfWidth*scale, dieZ=(W/2+.88)*scale;
   const base=-stack.body*scale,metalTop=(stack.m1Bottom+stack.m1)*scale;
   const spec={
     title:'NMOS',subtitle:'W '+W.toFixed(2)+' µm   ·   L '+L.toFixed(2)+' µm',
-    technology:'TSMC 180 nm  ·  1.8 V', device:'tsmc18rf / nmos2v · 1 finger',
+    technology:'', device:'Single finger',
     width:2*dieX,depth:2*dieZ,base,top:metalTop,cut:50,fullPlan:true,baseLayer:'body',gridStep:scale*.5,
     layers:[
       ['metal','Metal 1','#00cddd','METAL1 · Source, gate and drain conductors'],
-      ['via','Contacts','#ffca18','CONT · 6 per source or drain, 2 on the gate extension'],
+      ['via','Contacts','#ffca18','CONT · Diffusion and gate contacts'],
       ['gate','Polysilicon','#395cff','POLY1 · Gate with an extension over isolation'],
       ['spacer','Sidewall spacers','#a8c4e0','Insulating strips along the edges of the gate'],
       ['gateOx','Gate oxide','#ffe67c','Thin dielectric under the gate · Thickness enlarged'],
@@ -32,7 +37,7 @@ function nmos2v({scale=2.2,halfWidth=1.90,display={}}={}){
       ['sti','STI','#dfebed','Shallow trench isolation around active silicon'],
       ['body','P-type substrate','#9886d6','Silicon body beneath the channel']
     ],
-    // RGB read from the active display packets in Virtuoso, purpose drawing.
+    // Plan colors for active silicon, polysilicon, contacts and Metal 1.
     plan:{
       metal:['METAL1','#00e6e6',3,3,'First metal · Cyan dots'],
       via:['CONT','#00cc66',2,4,'Contact openings · Green crosshatch'],
@@ -72,17 +77,24 @@ function nmos2v({scale=2.2,halfWidth=1.90,display={}}={}){
           s.moveTo(sideX(g),0);s.lineTo(sideX(g+sw),0);
           s.quadraticCurveTo(sideX(g+sw*.82),gateTop*.14,sideX(g+sw*.72),gateTop*.6);
           s.quadraticCurveTo(sideX(g+sw*.48),gateTop-.012,sideX(g),gateTop-.012);
-        },back,end);
+        },left<0?Z(layout.landing[1]):back,end);
       }
       box('sti',m.oxide,-x,x,-d,0,l,-a);
       box('sti',m.oxide,-x,x,-d,0,a,r);
       box('gateOx',m.gateOx,-g,g,0,tox,-a,a);
       box('sti',m.oxide,-g,g,0,tox,back,-a);
       box('sti',m.oxide,-g,g,0,tox,a,end);
-      pad('gate',m.gate,-g,g,tox,gateTop,back,end,.027);
+      const neck=left<0?Z(layout.landing[1]):back;
+      pad('gate',m.gate,-g,g,tox,gateTop,neck,end,.027);
+      if(left<0){
+        box('sti',m.oxide,X(left),-g,0,tox,back,neck);
+        box('sti',m.oxide,g,X(right),0,tox,back,neck);
+        pad('gate',m.gate,X(left),X(right),tox,gateTop,back,neck,.018);
+        footprint('gate',X(left),X(right),back,neck,gateTop);
+      }
       mark('body','P-Si','#f9f8ff',0,-.526*scale,front+.01,1.03,.44,'front');
       footprint('sd',-outer,outer,-a,a,.0001);
-      footprint('gate',-g,g,back,end,gateTop);
+      footprint('gate',-g,g,neck,end,gateTop);
       function contact(x,y,start){
         const cx=X(x),cz=Z(y),h=layout.cut*scale/2;
         footprint('via',cx-h,cx+h,cz-h,cz+h,metalBase);

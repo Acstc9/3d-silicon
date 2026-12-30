@@ -7,7 +7,7 @@ function model(p){
   const m=p?'pmosTransport':'mosTransport';
   return vm.compileFunction([read('engine/thermal.js'),
     ...JSON.parse(read(dir+'modules.json')).map(id=>read('engine/'+id+'.js')),read(dir+'motion.js'),
-    'return {m:'+m+'(switchingDevice,{automaticPairs:true}),d:switchingDevice,mosCurrents,mosCurveSolver,mosBodyDiodes,mosBodyPath,inversionProfile,probeVector}'].join('\n;\n'))();
+    'return {m:'+m+'(switchingDevice,{automaticPairs:true}),d:switchingDevice,mosDC,mosTrace,mosBodyDiodes,mosBodyPath,inversionProfile,probeVector}'].join('\n;\n'))();
 }
 test('One voltage panel per device, independent of the phenomenon',()=>{
   for(const id of ['nmos-switch','pmos-switch','npn','pnp','pn-junction']){
@@ -16,7 +16,10 @@ test('One voltage panel per device, independent of the phenomenon',()=>{
     if(id.includes('mos')){
       assert.match(html,/type="range" min="-0.20" max="1.80"/);
       assert.match(html,/id="terminal-more"/);
-      assert.equal((html.match(/class="meter"/g)||[]).length,3);
+      assert.equal((html.match(/class="adjust"/g)||[]).length,5);
+      assert.doesNotMatch(html,/class="meter"|id="reference"|id="iv"|class="needle"|Surface condition/);
+      assert.match(html,/id="pin"/);
+      assert.match(html,/id="log"/);
     }
   }
   const crystal=read('models/pn-junction/controls.html');
@@ -31,10 +34,9 @@ const near=(a,b,tol)=>assert(Math.abs(a-b)<=tol,a+' vs '+b);
 for(const p of [false,true]){
   const name=p?'PMOS':'NMOS';
   test(name+' · signed current, output and transfer curves at the same bias',()=>{
-    const {m,d,mosCurrents,mosCurveSolver,inversionProfile,probeVector}=model(p);
+    const {m,d,mosDC,mosTrace,inversionProfile,probeVector}=model(p);
     const s=m.section;
-    const curve=mosCurveSolver({device:d,geometry:{gate:m.gate,outer:m.outer,contact:m.contact},
-      hole:p,mobility:s.mobility,saturation:s.saturation});
+    const dc=mosDC(require('../models/'+(p?'p':'n')+'mos-switch/device.json'),d.W,d.L);
     function point(g,v,b,axis='drain'){
       m.setManual(g);m.setBias(v,b);
       const {flux,residual}=s.stats;
@@ -42,10 +44,10 @@ for(const p of [false,true]){
       near(flux.byDepth.reduce((a,b)=>a+b),flux.total,Math.abs(flux.total)*1e-6+1e-28);
       for(const [j,f] of flux.profile.entries())if(Math.abs(s.grid[j])<.73)
         near(f,flux.total,Math.abs(flux.total)*1e-6+1e-28);
-      const currents=mosCurrents(s,d.W,v,b);
-      near(currents.d+currents.b+currents.s+currents.g,0,1e-19);
+      const currents=dc(g,v,b);
+      near(currents.d+currents.b+currents.s+currents.g,0,2e-18);
       const x=axis==='drain'?v:g;
-      const value=curve({axis,gate:axis==='gate'?0:g,drain:axis==='drain'?0:v,bulk:b},x);
+      const value=mosTrace(dc,axis,g,v,b).points.find(row=>row[0]===x)[1];
       near(value,currents.d,Math.max(1e-19,Math.abs(currents.d)*6e-5));
       const {gaps,depths}=inversionProfile(s);
       return {i:currents.d*1e9,gaps,depth:depths[72],status:m.status(.45),
@@ -58,7 +60,8 @@ for(const p of [false,true]){
     assert(c.gaps[0].left<.45&&c.gaps[0].right>.45);
     assert(e.gaps[0].left<c.gaps[0].left&&e.depth>0&&e.depth<a.depth);
     near(e.center,c.center,.003);
-    near(c.i,p?-156.8:215,.06);near(e.i,p?-171.26:234.90,.06);
+    // Signed terminal currents against the independent DC sweep in nA.
+    near(c.i,p?-1998:10149,5);near(e.i,p?-2099:10763,5);
     m.advance(6);assert(m.tally.through>0);
     const sign=p?-1:1;
     for(const v of [-.2,.80,1.20,1.8]){

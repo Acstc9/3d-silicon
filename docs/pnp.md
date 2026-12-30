@@ -31,8 +31,8 @@
 
 ## Geometry and measured currents
 
-The top view follows the 19 × 19 µm vpnp5 cell. Its central P⁺ emitter is 5 × 5 µm. The layout has 81 contacts and 18 vias. The vertical scale and junction depth are illustrative. In the physical device the collector is shared with the P substrate. The voltage controls describe a single device referenced to its emitter.
+The top view shows the 19 × 19 µm footprint. Its central P⁺ emitter is 5 × 5 µm. The layout has 81 contacts and 18 vias. The vertical scale and junction depth are illustrative. In the physical device the collector is shared with the P substrate. The voltage controls describe a single device referenced to its emitter.
 
-The [table](../models/pnp/device.json) uses a pnp5 Spectre sweep at 25 °C, typical bipolar corner, unit area. VBE = VB − VE and VCE = VC − VE. Conventional IC and IB are positive into C and B. IE is positive out of E, so IE = IC + IB. The forward active PNP therefore shows negative IC, IB and IE. The plotted magnitudes use a logarithmic scale down to 1 fA. The output plot uses signed collector current.
+The [table](../models/pnp/device.json) describes one transistor at 25 °C with an area factor of one. VBE = VB − VE and VCE = VC − VE. Conventional IC and IB are positive into C and B. IE is positive out of E, so IE = IC + IB. The forward active PNP therefore shows negative IC, IB and IE. The plotted magnitudes use a logarithmic scale down to 1 fA. The output plot uses signed collector current.
 
 The [interpolator](../engine/bipolar.js) uses 191 collector rows and 321 base points per row. The two coordinates are −VCE and max(−VBE, −VBC). Each bias point uses the same table for both the curve and panel. The animation samples representative paths on the silicon lattice. Their number and timing compress the current range. Reverse breakdown and damage are outside the sweep.

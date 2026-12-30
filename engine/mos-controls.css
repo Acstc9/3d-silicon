@@ -1,28 +1,43 @@
-#panel{padding-top:14px;padding-bottom:10px}
-#subtitle{font-weight:530;font-size:12.5px;line-height:16px;display:flex;align-items:center;gap:6px}
-#subtitle:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--phase,#91a1b3)}
-#panel.plan #subtitle:before{display:none}
-#panel.plan #subtitle{font-size:11.5px}
-#panel.plan #drive,#panel.plan #playback,#panel [hidden]{display:none!important}
-nav{margin:12px 0}
-#panel.plan #field-key,#panel:not(.plan) #plan-note{display:none}
+#panel{padding:14px 17px 10px;--line-soft:#ffffff16}
+#panel [hidden],#subtitle,#panel.plan :is(#drive,#output-plot,#playback,#field-key){display:none!important}
+#panel header{position:relative;height:28px}
+#panel #guide,#panel #reset{position:absolute;right:-2px;display:grid;place-items:center;width:29px;height:29px;margin:0;border-radius:50%;border:0;background:transparent;color:#aaa9ad}
+#panel #guide{top:-1px}
+#panel #guide svg{fill:currentColor;stroke:none;width:18px;height:18px}
+#panel #reset{top:36px}
+#panel #reset svg{width:18px;height:18px}
+#panel :is(#guide,#reset):is(:hover,:focus-visible){color:var(--accent);background:var(--control)}
+#panel nav{position:static;margin:6px 32px 10px 0;width:auto}
+#panel nav button{height:27px;font-size:12px}
+#geometry,#sample{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#geometry{padding-bottom:5px;border-bottom:1px solid var(--line-soft)}
+#drive{padding-top:6px}
+.adjust .row,#sample .row,#panel #slicing .row{margin:0}
+.adjust .row{font-weight:550;height:22px}
+.adjust label{cursor:default}
+.adjust input[type=range],#sample input[type=range],#slicing input[type=range]{display:block;margin:0;height:21px}
+.adjust sub,#more sub{font-size:.72em;line-height:1}
+.reading{display:inline-flex;align-items:center;font-size:12.5px;color:var(--accent);font-weight:540;gap:3px}
+.reading input{font-variant-numeric:tabular-nums;width:51px;border:0;outline:0;background:transparent;text-align:right;padding:0 2px;cursor:text;border-radius:4px}
+.reading input:hover,.reading input:focus{background:#ffffff10}
+.reading input:focus{box-shadow:0 0 0 1px var(--accent)}
+.reading input:invalid{box-shadow:0 0 0 1px var(--red)}
+#geometry .reading{font-size:12px;gap:1px}
+#geometry .reading input{width:37px}
+#output-plot{border-block:1px solid var(--line-soft);margin:4px 0 9px;padding:5px 0;font-size:12px}
+#more{display:flex;width:100%;gap:5px;align-items:center;font-size:13px;height:22px;font-weight:560}
+#id-value{margin-left:auto;color:var(--accent);font-size:13px}
+#more svg{color:var(--sub);width:13px;height:13px}
+#more[aria-expanded=true] svg{transform:rotate(180deg)}
+#currents{display:grid;grid-template-columns:1fr auto;font-size:12px;gap:3px;padding:4px 0}
+#currents output{font-size:12px;font-weight:550;color:var(--ink);text-align:right}
+#terminal-more #bulk{border:0;padding:0;margin:0 0 4px}
 #panel.outside-channel :is(#field-key,#bulk){opacity:.42}
-#plan-note,#reference{font-size:11.5px;color:var(--sub);line-height:1.5;margin-bottom:8px}
-#reference{display:flex;justify-content:space-between;align-items:center}
-#reference b{font-weight:550;color:var(--ink);font-variant-numeric:tabular-nums}
-#drive sub{font-size:.72em;line-height:1}
-#drive label span{font-weight:470;color:var(--sub);padding-left:2px;font-size:12px}
-#drive input{margin:0;height:21px}
-.meter{display:grid;grid-template-columns:38px minmax(0,1fr);gap:9px;align-items:center;margin-top:5px}
-.meter svg{width:38px;height:30px;margin-top:-6px;color:var(--accent)}
-.meter .arc{stroke:var(--track);stroke-width:6}
-.meter .ticks{stroke:var(--sub);stroke-width:1.4}
-.meter .needle{stroke-width:2.5;stroke:var(--accent)}
-.meter circle{fill:var(--accent);stroke:var(--well);stroke-width:.7}
-#panel.plan #bulk,#panel.plan #condition{display:none}
-#condition{margin:7px 0 0;font-size:11.5px;font-weight:500;color:var(--sub)}
-#panel:not(.plan) #subtitle{margin-top:2px;font-weight:570;color:var(--ink)}
-#field-key{container-type:inline-size;border-block:1px solid var(--line);margin:7px 0 9px;padding:5px 0}
+#field-key{container-type:inline-size;border-block:1px solid var(--line-soft);margin:5px 0 10px;padding:6px 0 5px}
+#curve-key{color:var(--ink)}
+#curve-key button:not(.layer){padding:3px 6px;font-size:11px;border-radius:5px;color:var(--sub);background:var(--control)}
+#curve-key button[aria-pressed=true]:not(.layer){background:#e6c68f24;color:var(--accent)}
+#sample #location output,#sample #depth-control output{font-size:11.5px;font-weight:540}
 .probe-row,.picker{display:flex;align-items:center}
 .probe-row{--tone:var(--blue);gap:2px;height:27px;margin:0 -6px;color:var(--tone)}
 .picker{position:relative;gap:2px;flex:1;min-width:0;border-radius:6px;padding:0 1px 0 4px;height:100%;font-size:12px;line-height:13px;font-weight:570}
@@ -88,59 +103,6 @@ nav{margin:12px 0}
 #layers .layer{height:25px;font-size:12.5px}
 #layers .layer.metal{margin-top:5px}
 summary{padding-top:9px}
-@media(max-height:745px){
-  #panel{padding-top:11px;padding-bottom:8px}
-  #panel #layers .layer{height:23px}
-  .meter{margin-top:2px}#field-key{margin:6px 0 8px;padding:4px 0}
-  #playback .tempo{margin-top:6px}
-  #playback input{margin-bottom:4px}
-  nav{margin:7px 0}#condition{margin-top:4px}
-  #reference{margin-bottom:3px}
-  #bulk{padding-bottom:7px;margin-bottom:6px}
-  #bulk h2{font-size:12.5px;line-height:15px;margin-bottom:5px}
-  #sample{margin-top:3px}
-  #drive input,#sample input{height:19px}
-}
-@media(orientation:landscape) and (max-height:490px){
-  .meter{grid-template-columns:29px minmax(0,1fr)}.meter svg{width:29px}
-  #drive label span{display:none}
-}
-@media(max-width:760px) and (orientation:portrait){
-  #panel{padding:10px 15px 9px}
-  nav{margin:8px 0}
-  #playback:not([hidden]){gap:10px}
-  #playback h2{display:none}
-  #playback .timing{gap:5px}
-  #drive .row,#playback .tempo,#playback input,#sample .row{margin:0}
-  #drive{margin-top:8px}#reference{margin:0}
-  #panel #playback .timing button{flex:none;min-width:0;width:70px}
-  #field-key{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:center}
-  #field-key #sample{display:contents}
-  #curve-key{grid-column:1/-1}
-  #location{grid-area:2/1}
-  #depth-control{grid-area:2/2}
-  .probe-row{height:32px}
-  .picker{font-size:11.5px;gap:2px}
-  #panel #layers .layer{height:29px}
-  #layers .layer.metal{margin-top:0}
-  #layers .dopants small{font-size:10px;gap:3px}
-  #condition{display:inline-block;margin-right:7px}
-  #panel:not(.plan) #subtitle{display:inline-flex;font-size:11.5px}
-  #bulk{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}
-  #bulk h2{margin:0;font-size:12px}
-  #thermal{font-size:11.5px;min-height:42px}
-  #thermal svg{display:none}
-}
-@media(max-width:369px) and (orientation:portrait),(max-height:490px) and (orientation:landscape){
-  #field-key{column-gap:6px}
-  .picker{font-size:11px}
-  #panel:not(.plan) #subtitle{display:flex}
-}
-@media(max-width:510px) and (orientation:portrait){
-  #field-key{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
-  #field-key .probe-row{grid-column:1/-1;height:28px}
-  #sample .row,#sample output{font-size:10.5px}
-}
 #diodes{margin:5px 0 9px;font-size:11.5px;font-variant-numeric:tabular-nums}
 #diodes>div{display:flex;justify-content:space-between;align-items:center;color:var(--sub);margin-bottom:2px}
 #diodes>div span{font-size:10px}
@@ -154,35 +116,36 @@ summary{padding-top:9px}
 #diodes button[aria-pressed=true] i{background:currentColor;box-shadow:inset 0 0 0 2px var(--well)}
 @media(max-height:490px) and (orientation:landscape){#diodes{font-size:10.5px}}
 
-#panel.plan #output-plot{display:none}
-#panel #output-plot{padding-top:4px;margin:7px 0 3px;border-top:1px solid var(--line);font-size:12px}
-#output-plot .row{margin:0}
-#axis{background:transparent;border:none;color:var(--ink);cursor:pointer;font-weight:550;font-size:12.2px;font-family:inherit;margin-left:-3px;padding:2px 0}
-#id-value{color:var(--accent);font-weight:600;font-size:12.5px}
-#iv{display:block;max-height:103px;width:100%;height:auto;margin:3px auto;touch-action:none;cursor:ew-resize;overflow:visible;fill:none;stroke:none}
-#iv:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
-#iv text{fill:var(--sub);font-size:11px;font-variant-numeric:tabular-nums}
-#more{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:3px 0;width:100%;color:var(--sub)}
-#more svg{width:14px;height:14px}
-#more[aria-expanded=true] svg{transform:rotate(180deg)}
-#currents{display:grid;grid-template-columns:1fr auto;gap:3px;padding:3px 0}
-#currents output{font-size:12px;font-weight:550;color:var(--ink);text-align:right}
-#terminal-more #bulk{border:0;padding:0;margin:0 0 4px}
-#panel #slicing{margin:6px 0 5px}
-#panel nav{margin:8px 0}
-#panel .meter{margin-top:3px}
-#panel #field-key{margin:6px 0}
-#panel #playback h2{display:none}
-@media(max-height:790px),(max-width:760px) and (orientation:portrait){
-  #panel #iv{max-height:85px}
-  #panel #condition{margin-top:4px}
-  #panel #slicing{margin:4px 0}
-  #panel #output-plot{margin:4px 0;padding-top:3px}
-  #panel .meter input{height:18px}
-  #panel #playback .tempo{margin-top:6px}
+@media(max-height:700px){
+ #panel{padding-block:10px}
+ #panel nav{margin-bottom:5px}
+ #panel #drive input[type=range],#panel #sample input[type=range]{height:17px}
+ #field-key{margin:4px 0;padding:3px 0}
+ #output-plot{margin:2px 0 6px;padding:2px 0}
+ #panel #playback .tempo{margin-top:4px}
 }
 @media(max-width:760px) and (orientation:portrait){
-  #panel nav{margin:0}
-  #panel #condition{font-size:10px}
-  #panel #slicing .row{margin:3px 0 0}
+ #panel{padding:9px 14px 8px;max-height:48%}
+ #panel #geometry{padding-bottom:3px}
+ #panel #drive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:3px}
+ #panel #drive .adjust label{font-size:11.5px}
+ #panel .adjust .row{height:19px}
+ #panel .adjust input[type=range],#panel #slicing input,#panel #sample input[type=range]{height:19px}
+ #panel #drive .reading{font-size:11.5px;gap:0}
+ #panel #drive .reading input{width:40px}
+ #panel nav{margin-block:3px 7px}
+ #panel #reset{top:33px}
+ #panel #field-key{margin:3px 0;padding:3px 0}
+ #panel #output-plot{margin:1px 0 5px;padding:2px 0}
+ #panel #playback{margin:6px 0;gap:10px}
+ #panel #playback .timing button{flex:none;width:70px}
+ #sample{margin-top:2px}
+ #panel .timing,#panel .tempo{margin:0}
+ .probe-row{height:26px}
+ #layers .layer{height:30px}
+ #layers .dopants small{gap:3px;font-size:10px}
+}
+@media(max-width:345px) and (orientation:portrait){
+ #panel #drive{gap:6px}
+ #panel #drive .reading input{width:34px;font-size:10px}
 }

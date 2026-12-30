@@ -1,4 +1,7 @@
 {
-  "promoted": [],
-  "local": "Vertical NPN geometry and measured current samples."
+  "promoted": [
+    "editable-range",
+    "characteristic"
+  ],
+  "local": "Vertical NPN geometry, transport, tabulated currents, junction limits and signed axes."
 }

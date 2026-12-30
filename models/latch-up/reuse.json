@@ -1,4 +1,4 @@
 {
   "promoted": [],
-  "local": "Inverter parasitics, pulse choices and regeneration."
+  "local": "Inverter parasitics, pulse and tap comparisons, regeneration and replay. Uses the common viewer header."
 }

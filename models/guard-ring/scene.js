@@ -36,7 +36,7 @@ const plan={
   labels:['Labels','#6986a0',1,5,'Terminal and guard ring labels']
 };
 createViewer({
-  title:'Guard Rings',technology:'Bulk CMOS   ·   1.8 V',subtitle:'P-type substrate',
+  title:'Guard Rings',technology:'',subtitle:'P-type substrate',
   device:'Guard rings around a sensitive NMOS',width:X*2,depth:Z*2,base:-H,top:3.0,
   layers,plan,fullPlan:true,animation:true,cut:50,baseLayer:'body',gridStep:1,
   home:{az:.166,el:.364,zoom:1.085,lens:.54},front:{zoom:1.105},topView:{zoom:1.05},
@@ -57,8 +57,7 @@ createViewer({
     };
     function refresh(redrawNow=true){
       const {mode,section,drive:I,lesson}=sim;
-      progress(drive,I);
-      get('bias').value=I.toFixed(2)+' µA';drive.setAttribute('aria-valuetext',get('bias').value);
+      showDrive(I);
       btns.forEach((b,i)=>{
         const s=sim.sections[i],[v,f]=b.querySelectorAll('b');
         b.setAttribute('aria-pressed',i===mode);
@@ -77,9 +76,7 @@ createViewer({
       get('meet').hidden=lesson==='collection';
       get('field').hidden=!map;
       get('probe-depth').hidden=!map;
-      progress(depth,ui.depth);
-      get('depthValue').value=ui.depth.toFixed(2)+' µm';
-      depth.setAttribute('aria-valuetext',get('depthValue').value);
+      showDepth(ui.depth);
       rows.well.hidden=mode<2;
       rows.deep.hidden=mode!==3;
       panel.classList.toggle('triple',mode===3);
@@ -99,16 +96,13 @@ createViewer({
     });
     for(const b of get('pBias').querySelectorAll('button'))
       b.onclick=()=>{sim.setBodyBias(Number(b.value));refresh();};
-    drive.oninput=()=>{
-      sim.setDrive(drive.valueAsNumber);
-      refresh();
-    };
+    const showDrive=editableRange(drive,get('bias'),{unit:'µA',commit:i=>{sim.setDrive(i);refresh();}});
+    const showDepth=editableRange(depth,get('depthValue'),{unit:'µm',commit:d=>{ui.depth=d;refresh();}});
     focus.onchange=()=>{
       sim.setLesson(focus.value);
       if(!reduced.matches)setPlaying(true);
       refresh();
     };
-    depth.oninput=()=>{ui.depth=depth.valueAsNumber;refresh();};
     get('replay').onclick=()=>{
       sim.seek(0);setPlaying(true);redraw();
     };

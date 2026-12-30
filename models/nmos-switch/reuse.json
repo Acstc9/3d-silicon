@@ -1,6 +1,7 @@
 {
   "promoted": [
-    "editable-range"
+    "editable-range",
+    "characteristic"
   ],
-  "local": "NMOS electron motion and body bias. The two lessons share a sized MOS section, a DC fit, a profile and characteristic display, and gate and drain sweeps. Studio owns editable controls and geometry replacement."
+  "local": "NMOS electron motion, fitted currents, section physics and geometry. The shared viewer owns numeric controls, bias sweeps and reference traces."
 }

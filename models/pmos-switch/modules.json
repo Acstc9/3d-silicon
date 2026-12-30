@@ -1,1 +1,1 @@
-["mos-layout", "silicon", "crystal", "terminals", "carriers", "poisson", "continuity", "field-view", "mos-section", "body-diodes", "editable-range", "mos-view", "mos-dc", "mos-output", "charge-paths", "mos-body-path"]
+["characteristic", "mos-layout", "silicon", "crystal", "terminals", "carriers", "poisson", "continuity", "field-view", "mos-section", "body-diodes", "editable-range", "mos-view", "mos-dc", "mos-output", "charge-paths", "mos-body-path"]

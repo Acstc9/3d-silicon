@@ -1,10 +1,9 @@
 <div id="npn">
-  <div class="row fine"><span>Terminal voltages</span><span>E &nbsp; 0 V</span></div>
   <div id="source-pair">
-    <div class="meter"><div class="row"><label for="vbe">Base <small>V<sub>BE</sub></small></label><output id="b-read" for="vbe"></output></div>
-      <input type="range" id="vbe" min="-800" max="800" step="1" value="750" aria-label="Base voltage in millivolts"></div>
-    <div class="meter"><div class="row"><label for="vce">Collector <small>V<sub>CE</sub></small></label><output id="c-read" for="vce"></output></div>
-      <input type="range" id="vce" min="-800" max="1800" step="1" value="1000" aria-label="Collector voltage in millivolts"></div>
+    <div class="adjust"><div class="row"><label for="vbe" title="Base to emitter voltage">V<sub>BE</sub></label><span class="reading"><input type="text" inputmode="decimal" autocomplete="off" id="vbe-value" aria-label="Base to emitter voltage in V"><span>V</span></span></div>
+      <input type="range" id="vbe" min="-0.8" max="0.8" step="0.001" value="0.750" aria-label="Base to emitter voltage"></div>
+    <div class="adjust"><div class="row"><label for="vce" title="Collector to emitter voltage">V<sub>CE</sub></label><span class="reading"><input type="text" inputmode="decimal" autocomplete="off" id="vce-value" aria-label="Collector to emitter voltage in V"><span>V</span></span></div>
+      <input type="range" id="vce" min="-0.8" max="1.8" step="0.001" value="1.000" aria-label="Collector to emitter voltage"></div>
   </div>
   <div data-cutaway></div>
   <div id="limit" hidden>B–C forward limit · 0.800 V</div>
@@ -13,17 +12,21 @@
     <div class="row"><span>B–C</span><span id="bc-kind"></span><span id="bc-value"></span></div>
   </div>
   <div id="values">
-    <div class="row fine"><span>DC operating point</span><span>25 °C</span></div>
-    <div class="row c"><span>Collector &nbsp; I<sub>C</sub></span><output id="ic"></output></div>
-    <div class="row b"><span>Base &nbsp; I<sub>B</sub></span><output id="ib"></output></div>
-    <div class="row"><span>Emitter &nbsp; I<sub>E</sub></span><output id="ie"></output></div>
-    <div class="row"><span>Current gain &nbsp; β<sub>DC</sub></span><output id="gain"></output></div>
+    <div class="row c"><span title="Collector current">I<sub>C</sub></span><output id="ic"></output></div>
+    <div class="row b"><span title="Base current">I<sub>B</sub></span><output id="ib"></output></div>
+    <div class="row"><span title="Emitter current">I<sub>E</sub></span><output id="ie"></output></div>
+    <div class="row"><span title="DC current gain">β<sub>DC</sub></span><output id="gain"></output></div>
   </div>
   <div class="row" id="plot-controls">
     <select id="quantity" aria-label="Current plot">
       <option value="gummel">Gummel plot</option>
       <option value="output">Output characteristic</option>
     </select>
+  </div>
+  <div class="curve-actions">
+    <button id="pin" aria-pressed="false" type="button">Pin</button>
+    <button id="log" aria-pressed="true" type="button" title="Logarithmic current magnitude">Log</button>
+    <button id="cycle" aria-pressed="false" type="button" title="Sweep the horizontal axis">Sweep</button>
   </div>
   <button id="follow" type="button">Track an electron</button>
   <div id="phase" aria-live="polite" hidden></div>

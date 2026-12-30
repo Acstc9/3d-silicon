@@ -88,3 +88,10 @@ function bjtLimit(b,c,sign){
   const base=npnClip(b*sign,-800,800+Math.min(0,collector));
   return [sign*base,sign*collector];
 }
+
+function bjtDomain(point,sign,output){
+  // The non-swept terminal stays fixed. Stop before either forward junction exceeds 0.8 V.
+  const a=output?Math.max(-.8,sign*point.be-.8):-.8;
+  const b=output?1.8:.8+Math.min(0,sign*point.ce);
+  return sign===1?{lo:a,hi:b}:{lo:-b,hi:-a};
+}

@@ -29,7 +29,7 @@
     ['mask','Background','#24324b','Layout background']
   ];
   createViewer({
-    title:'CMOS Latch-Up',technology:'Layout Techniques',subtitle:'CMOS inverter',
+    title:'CMOS Latch-Up',technology:'',subtitle:'CMOS inverter',
     device:'CMOS inverter with parasitic NPN and PNP transistors',animation:true,secondsPerUnit:4,
     width:21,depth:10,base:-6.57,top:2.68,baseLayer:'body',gridStep:1,
     home:{az:.13,el:.29,zoom:1.092,lens:.61,focusY:0},

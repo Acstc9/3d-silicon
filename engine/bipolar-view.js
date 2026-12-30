@@ -15,41 +15,64 @@ function npnPlot(transport,sign){
   canvas.id='npn-plot';canvas.setAttribute('role','img');
   document.body.insertBefore(canvas,npnEl('panel'));
   const ctx=canvas.getContext('2d');
-  let cached='',bounds=null,samples=[],series='';
+  let cached='',bounds=null,trace,series='',revision=0,chart;
+  const outputAxis=()=>npnEl('quantity').value==='output';
+  function refresh(){
+    const d=transport.bias,output=outputAxis();
+    const key=output?'out'+d.be:'in'+d.ce;
+    if(series!==key){
+      series=key;
+      const {lo,hi}=bjtDomain(d,sign,output);
+      const fixed=output?d.be:d.ce;
+      const fields=output?['ic']:['ic','ib'];
+      const points=Object.fromEntries(fields.map(f=>[f,[]]));
+      for(let i=0;i<=500;i++){
+        const v=lo+(hi-lo)*i/500;
+        const q=output?transport.measure(d.be,v):transport.measure(v,d.ce);
+        for(const f of fields)points[f].push([v,q[f]]);
+      }
+      trace={lo,hi,fields,fixed,points};
+    }
+    return chart.select(output?'output':'gummel',trace,{allowLog:true});
+  }
+  function bind(setPlaying,commit,redraw){
+    chart=characteristicControls({cycle:npnEl('cycle'),scale:npnEl('log'),pin:npnEl('pin'),
+      defaultLog:['gummel'],setPlaying,read:()=>outputAxis()?transport.bias.ce:transport.bias.be,
+      write:v=>{
+        const id=outputAxis()?'vce':'vbe',r=npnEl(id);
+        if(Math.abs(v-r.valueAsNumber)<.000499)return;
+        r.value=v.toFixed(3);commit();
+      },
+      changed(){revision++;refresh();redraw();}
+    });
+    return {refresh,advance:dt=>chart.advance(dt),hold:chart.hold,
+      reset(){chart.reset();revision++;},switchAxis(){chart.hold();refresh();redraw();}};
+  }
   function slide(e){
     if(!bounds)return;
-    const {left}=canvas.getBoundingClientRect(),{a,w,output}=bounds;
-    const input=npnEl(output?'vce':'vbe');
-    input.value=Math.round(1000*(bounds.min+npnClip((e.clientX-left-a)/w)*bounds.range));
-    input.dispatchEvent(new Event('input'));
+    const {left}=canvas.getBoundingClientRect(),{a,w}=bounds;
+    chart.seek(((bounds.min+(e.clientX-left-a)*bounds.range/w)-trace.lo)/(trace.hi-trace.lo));
   }
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);slide(e);};
   canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))slide(e);};
   const blue='#87bfff',orange='#ff9980',ink='#f3f3f3',gray='#babdc5';
   function draw(left,top,width,height,show){
     const d=transport.bias,output=npnEl('quantity').value==='output';
-    canvas.hidden=!show||height<88||width<236;
+    canvas.hidden=!show||height<68||width<228;
     if(canvas.hidden)return;
-    const key=[left,top,width,height,d.be,d.ce,output,devicePixelRatio].join('/');
+    const {ref,log}=refresh();
+    const key=[left,top,width,height,d.be,d.ce,output,revision,log,devicePixelRatio].join('/');
     if(cached===key)return;
     cached=key;
     const ratio=Math.min(3,devicePixelRatio||1);
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
     Object.assign(canvas.style,{width:width+'px',height:height+'px',left:left+'px',top:top+'px'});
     ctx.scale(ratio,ratio);
-    canvas.setAttribute('aria-label',output?'Collector current versus collector voltage':'Magnitudes of collector and base currents versus base voltage, log scale');
+    canvas.setAttribute('aria-label',(output?'Collector current versus VCE':'Collector and base currents versus VBE')+(log?', log magnitude':'')+(ref?', reference pinned':''));
     const small=width<410,fs=small?10:12,a=small?46:62,b=width-14,h=height-23,y0=small?21:28;
-    const start=output?Math.max(-.8,sign*d.be-.8):-.8;
-    const end=output?1.8:.8+Math.min(0,sign*d.ce);
-    const min=sign===1?start:-end,range=end-start,w=b-a;
-    bounds={a,w,output,min,range};
-    const seriesKey=output?'out'+d.be:'in'+d.ce;
-    if(series!==seriesKey){
-      series=seriesKey;
-      samples=[];
-      const xs=Array.from({length:501},(_,i)=>min+i*range/500);
-      for(const x of xs)samples.push(output?transport.measure(d.be,x):transport.measure(x,d.ce));
-    }
+    const min=Math.min(trace.lo,ref?.lo??trace.lo),max=Math.max(trace.hi,ref?.hi??trace.hi);
+    const range=max-min,w=b-a;
+    bounds={a,w,min,range};
     const text=(str,x,y,color=gray,align='left',sz=fs,weight=500)=>{
       ctx.font=weight+' '+sz+'px -apple-system,BlinkMacSystemFont,Arial,sans-serif';
       ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(str,x,y);
@@ -57,18 +80,17 @@ function npnPlot(transport,sign){
     function stroke(x1,y1,x2,y2,tone,line=1){
       ctx.strokeStyle=tone;ctx.lineWidth=line;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
     }
-    const abs=Math.abs;
-    const values=samples.map(p=>p.ic);
-    const low=output?Math.min(0,...values):-15,high=output?Math.max(0,...values):Math.max(-3,Math.ceil(Math.log10(Math.max(...samples.flatMap(p=>[abs(p.ic),abs(p.ib)])))));
+    const all=[trace,ref].filter(Boolean).flatMap(t=>t.fields.flatMap(f=>t.points[f].map(p=>p[1])));
+    const scale=characteristicScale(all,log,log?1e-15:0);
     const x=u=>a+w*(u-min)/range;
-    const y=v=>h-(h-y0)*npnClip(((output?v:Math.log10(abs(v)||1e-20))-low)/(high-low||1));
-    const ticks=output?[low,0,high]:[1e-15,1e-12,1e-9,1e-6,1e-3,...high> -3?[10**high]:[]];
+    const y=v=>h-(h-y0)*npnClip(scale.normalized(v));
+    const ticks=log?Array.from({length:scale.hi-scale.lo+1},(_,i)=>10**(scale.hi-i)):[scale.hi,scale.lo,0];
     const drawn=[];
     for(const value of ticks){
       const yy=y(value);
       if(drawn.some(i=>Math.abs(yy-i)<fs+1))continue;
       drawn.push(yy);
-      const label=output?npnCurrent(+value.toPrecision(2)):npnCurrent(value);
+      const label=npnCurrent(+value.toPrecision(2));
       text(label,a-7,yy,gray,'right',fs-1);
       stroke(a,yy,b,yy,value===0?'#7a7e86':'#414349');
     }
@@ -76,34 +98,34 @@ function npnPlot(transport,sign){
       const val=min+i*range/4;
       text(+val.toFixed(2)+'',x(val),h+12,gray,'center',fs-1);
     }
-    const title=output?'Collector current':small?'Magnitude':'Current magnitude';
-    text(title,a,10,ink,'left',fs+1,650);
-    text(output?'VCE (V)':'VBE (V)',b,10,ink,'right',fs,600);
-    if(!output){
-      text('|IC|',a+w*.53,10,blue,'center',fs+1,650);
-      text('|IB|',a+w*.67,10,orange,'center',fs+1,650);
+    const gold='#eac586';
+    const label=field=>log?'|'+field+'|':field;
+    text(label('IC'),a,10,blue,'left',fs,650);
+    if(!output)text(label('IB'),a+fs*2.3,10,orange,'left',fs,650);
+    if(ref){
+      const key=(output?'VBE ':'VCE ')+npnVolts(ref.fixed);
+      text(key,a+w*.53,10,gold,'center',fs-1,560);
     }
-    if(min<0&&min+range>0)stroke(x(0),y0,x(0),h,"#5e6269");
+    text(output?'VCE (V)':'VBE (V)',b,10,ink,'right',fs,600);
+    if(min<0&&max>0)stroke(x(0),y0,x(0),h,'#5e6269');
     const operating=x(output?d.ce:d.be);
     stroke(operating,y0,operating,h,'#9599a2',1);
-    for(const field of output?['ic']:['ic','ib']){
-      const tone=field==='ic'?blue:orange;
-      ctx.beginPath();let pen=false;
-      for(const p of samples){
-        const v=p[field];
-        if(!output&&abs(v)<1e-15){pen=false;continue;}
-        const xx=x(output?p.ce:p.be),yy=y(v);
-        if(pen)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);
-        pen=true;
-      }
-      ctx.lineJoin='round';ctx.strokeStyle=tone;ctx.lineWidth=2.2;ctx.stroke();
-      if(output||abs(d[field])>=1e-15){
-        ctx.beginPath();ctx.arc(operating,y(d[field]),small?3.4:4.3,0,2*Math.PI);
-        ctx.fillStyle='#17181b';ctx.fill();ctx.lineWidth=2.3;ctx.stroke();
+    for(const [data,pinned] of [[ref,true],[trace,false]]){
+      if(!data)continue;
+      for(const field of data.fields){
+        const tone=pinned?(field==='ic'?gold:'#d69f59'):(field==='ic'?blue:orange);
+        ctx.save();ctx.lineJoin='round';ctx.strokeStyle=tone;ctx.lineWidth=pinned?1.7:2.2;
+        if(pinned)ctx.setLineDash(field==='ic'?[6,4]:[2,3]);
+        characteristicPath(ctx,data.points[field],x,y,log);
+        if(!pinned&&Number.isFinite(y(d[field]))){
+          ctx.beginPath();ctx.arc(operating,y(d[field]),small?3.4:4.3,0,2*Math.PI);
+          ctx.fillStyle='#17181b';ctx.fill();ctx.lineWidth=2.3;ctx.stroke();
+        }
+        ctx.restore();
       }
     }
   }
-  return {draw,hide(){canvas.hidden=true;}};
+  return {bind,draw,hide(){canvas.hidden=true;}};
 }
 
 function npnLabels(pnp,half){
@@ -165,7 +187,7 @@ function npnLabels(pnp,half){
       const stacked=matchMedia('(max-width:760px) and (orientation:portrait)').matches;
       const left=stacked?0:rect.right,top=stacked?rect.bottom:0;
       const w=Math.round(Math.min(560,(innerWidth-left)*(small?.94:.70)));
-      const h=Math.floor(Math.min(157,ceiling-top-(view==='front'?(pnp?35:57):28)));
+      const h=Math.floor(Math.min(157,ceiling-top-(stacked?13:view==='front'?(pnp?35:57):28)));
       plot.draw(Math.round((innerWidth+left-w)/2),Math.round(top+Math.max(7,(ceiling-top-h)*.38)),w,h,
         groups.plot.visible&&!whole);
     }
@@ -214,9 +236,9 @@ function bipolarViewer(table,tr,layout,solid){
     ['labels','Labels','#53708a','Terminal voltages and semiconductor regions'],
     ...outlines.map(k=>[k,plan[k][0],plan[k][1],plan[k][4]])
   ];
-  let planMode=false,detailsWasOpen=false;
+  let planMode=false,detailsWasOpen=false,curve;
   createViewer({
-    title,subtitle:'Vertical '+title,technology:'5 × 5 µm emitter',
+    title,subtitle:'Vertical '+title,technology:'',
     device:'5 × 5 µm emitter',animation:true,secondsPerUnit:npnSecondsPerUnit,
     width,depth:width,base:-7.64,top:pnp?2.29:1.28,baseLayer:'body',gridStep:1,
     home:{az:.125,el:.258,zoom:1.002,lens:.62,focusY:1.30},
@@ -230,16 +252,19 @@ function bipolarViewer(table,tr,layout,solid){
       for(const key of outlines)rows[key].classList.add('plan-only');
       for(const k of ['electrons','holes','dopants'])rows[k].classList.add(k);
       rows.dopants.querySelector('span').insertAdjacentHTML('afterend','<small><b>−</b><b>+</b></small>');
+      const hold=()=>curve.hold();
+      function bind(input){
+        return editableRange(input,el(input.id+'-value'),{unit:'V',digits:3,hold,
+          commit:v=>{input.value=v;refresh();redraw();}});
+      }
+      const showBE=bind(be),showCE=bind(ce);
+      curve=plot.bind(setPlaying,refresh,redraw);
       function refresh(){
-        const [b,c]=bjtLimit(+be.value,+ce.value,sign);
-        be.value=b;ce.value=c;
+        const [b,c]=bjtLimit(Math.round(+be.value*1000),Math.round(+ce.value*1000),sign);
+        showBE(b/1000);showCE(c/1000);
         el('limit').hidden=sign*(b-c)<800;
-        for(const input of [be,ce]){
-          input.style.setProperty('--progress',100*(input.valueAsNumber-input.min)/(input.max-input.min)+'%');
-          input.setAttribute('aria-valuetext',npnVolts(input.valueAsNumber/1000));
-        }
-        const p=tr.setBias(be.valueAsNumber/1000,ce.valueAsNumber/1000);
-        txt('b-read',npnVolts(p.be));txt('c-read',npnVolts(p.ce));
+        const p=tr.setBias(b/1000,c/1000);
+        curve.refresh();
         for(const key of ['be','bc']){
           const value=p[key];
           el(key+'-kind').dataset.polarity=Math.sign(sign*value);
@@ -253,9 +278,9 @@ function bipolarViewer(table,tr,layout,solid){
         panel.style.setProperty('--phase',p.be===0?'#77899f':active?'#19917d':'#c77a25');
         setSubtitle(planMode?width+' × '+width+' µm  ·  Layout':region);
       }
-      be.oninput=ce.oninput=()=>{refresh();redraw();};
-      el('quantity').onchange=()=>redraw();
+      el('quantity').onchange=curve.switchAxis;
       el('follow').onclick=()=>{
+        curve.hold();
         if(!tr.track(cutPlane(width,+cut.value)))return;
         const carriers=pnp?rows.holes:rows.electrons;
         if(carriers.getAttribute('aria-pressed')!=='true')carriers.click();
@@ -264,7 +289,7 @@ function bipolarViewer(table,tr,layout,solid){
       refresh();
       return {
         reset(){
-          be.value=sign*750;ce.value=sign*1000;el('quantity').value='gummel';
+          curve.reset();be.value=sign*.750;ce.value=sign;el('quantity').value='gummel';
           el('rate').value=1;el('rate').oninput();tr.untrack();refresh();
         },
         view(enabled){
@@ -273,7 +298,7 @@ function bipolarViewer(table,tr,layout,solid){
             else details.open=detailsWasOpen;
           }
           planMode=enabled;
-          if(enabled){labels.hide();plot.hide();}
+          if(enabled){curve.hold();labels.hide();plot.hide();}
           refresh();
         }
       };
@@ -292,7 +317,7 @@ function bipolarViewer(table,tr,layout,solid){
       const gfx=carrierRenderer(api,tr,{extent:[half,4,half],latticeDepth:1.78,radius:.103,capacity:480,
           size:.94,latticeFade:true,separateBonds:true,waveLayer:'events'});
       return {
-        advance:dt=>tr.advance(dt),
+        advance(dt){curve.advance(dt*npnSecondsPerUnit/4);tr.advance(dt);},
         present(camera,state,view,active){
           crystal(tr.bias,active);
           const status=tr.status(),phase=npnEl('phase');

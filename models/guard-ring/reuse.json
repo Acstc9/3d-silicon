@@ -1,4 +1,6 @@
 {
-  "promoted": [],
-  "local": "Injection sites, tap placement, ring and well configurations."
+  "promoted": [
+    "editable-range"
+  ],
+  "local": "Injection, collection paths, scenario selection, guard configurations and potential maps."
 }

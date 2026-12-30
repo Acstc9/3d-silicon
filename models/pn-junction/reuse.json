@@ -1,4 +1,7 @@
 {
-  "promoted": [],
-  "local": "One crystal, a reversible preparation timeline and continuous bias. The junction owns the histories and carrier generation rates."
+  "promoted": [
+    "editable-range",
+    "characteristic"
+  ],
+  "local": "Formation timeline, depletion potential, bias and charge transfer. The current axis uses the ideal signed diffusion ratio."
 }

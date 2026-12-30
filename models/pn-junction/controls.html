@@ -2,7 +2,7 @@
   <div id="bias-panel">
     <div class="row">
       <label for="bias" title="P terminal voltage minus N terminal voltage">Bias <span>(P − N)</span></label>
-      <output id="voltage" for="bias">0.00 V</output>
+      <span class="reading"><input type="text" inputmode="decimal" autocomplete="off" id="voltage" aria-label="Bias in V"><span>V</span></span>
     </div>
     <input type="range" id="bias" value="0" min="-0.60" max="0.60" step="0.01" aria-label="Bias (P − N)" aria-describedby="bias-description">
     <div class="limits" aria-hidden="true"><span>−0.60</span><span>0</span><span>+0.60</span></div>
@@ -18,7 +18,12 @@
     <div class="limits" aria-hidden="true"><span>Intrinsic silicon</span><span>Equilibrium</span></div>
   </div>
   <div class="row profile-label" title="Potential rise across the junction from P to N">
-    <span id="profile-title">Junction barrier</span><span id="barrier"></span>
+    <span id="profile-title" hidden>Built-in potential</span>
+    <select id="quantity" aria-label="Junction plot">
+      <option value="potential">Junction barrier</option>
+      <option value="current">I/IS vs Bias</option>
+    </select>
+    <span id="barrier"></span>
   </div>
   <svg id="potential" viewBox="0 0 200 46" preserveAspectRatio="none" role="img" aria-labelledby="bias-description">
     <title id="bias-description">Electrostatic potential from P to N. Violet marks the depletion region.</title>
@@ -36,4 +41,8 @@
     <path id="potential-line" stroke="url(#potential-ink)" stroke-width="2.3" stroke-linecap="round"/>
     <text x="8" y="15" fill="var(--red)">P</text><text x="192" y="39" fill="var(--blue)" text-anchor="end">N</text>
   </svg>
+  <div id="diode-plot" hidden>
+    <canvas id="iv" width="560" height="226" role="img" aria-label="Ideal diffusion current divided by saturation current against applied bias"></canvas>
+    <div class="curve-actions"><button id="log" aria-pressed="true" type="button">Log</button><button id="cycle" aria-pressed="false" type="button">Sweep</button></div>
+  </div>
 </section>

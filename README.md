@@ -45,6 +45,12 @@ Open any file in `Exports/` directly. Each file includes its own walkthrough. Th
 | [/latch-up/](https://3d-silicon.linearili.com/latch-up/) | Exports/latch-up.html | [CMOS Latch-Up](models/latch-up/) |
 | Offline layout reference | `Exports/nmos.html` | [Static NMOS geometry](models/nmos/) · [Layout guide](docs/nmos-layout.md) |
 
+## Compare operating points
+
+The muted GitHub icon above Reset opens each model’s guide. Adjust a bias by dragging or by clicking its number and pressing Enter. Click the cut depth or speed to enter a precise value. Reset restores the starting conditions.
+
+Use **Pin** on a MOS or bipolar characteristic, then change one fixed voltage or a MOS dimension. Compare the two curves at the same horizontal coordinate. **Sweep** changes just that axis. **Log** displays magnitudes. The panel keeps the signed values. The PN junction also offers an ideal normalized current curve and its potential profile. Guard rings and latch-up keep their scenario controls.
+
 ## Change a model
 
 Register each model in [the model list](engine/models.json) and write its English Markdown guide in `docs/`. Put the numbered experiments between `<!-- walkthrough -->` and `<!-- /walkthrough -->`. Give the initial settings, controls in order, where to look and the expected observation. Use second-level headings, paragraphs, bold control names and numbered lists. The same steps appear under the model title online and offline. Add a model to the [site catalog](website/catalog.cjs) when it is ready to publish. A guide slug also identifies the stable public model route.

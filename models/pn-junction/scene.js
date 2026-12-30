@@ -10,9 +10,9 @@ function meterReading(bias){
   const sourceY=4.47,sourceZ=0,caseRadius=1.59,reach=X+1.31;
   const read=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+' V';
   const population=pnPhysics.population(),lesson=pnPhysics.formation(population);
-  let forming=false,elapsed=0,film=null,circuitOn=true,sync;
+  let sweep,forming=false,elapsed=0,film=null,circuitOn=true,sync;
   createViewer({
-    title:'PN junction',technology:'Silicon  ·  300 K',subtitle:'Zero bias',
+    title:'PN junction',technology:'',subtitle:'Zero bias',
     device:'Symmetrically doped silicon junction',
     width:2*(reach+.12),depth,base:-Y,
     top:sourceY+caseRadius+.18,baseLayer:'body',cut:0,animation:true,orbitOnly:true,
@@ -30,13 +30,13 @@ function meterReading(bias){
     controls({panel,reduced,redraw,setSubtitle,setPlaying}){
       const get=id=>panel.querySelector('#'+id);
       const slider=get('bias'),voltage=get('voltage'),barrier=get('barrier');
-      // Use the empty end of the status line. The ratio spans ten decades
+      // The normalized diffusion current spans ten decades
       // without assuming a junction area or a value for saturation current.
       const current=document.createElement('span');
       current.id='current';
       current.title='Ideal diffusion current in units of Iₛ. Depletion-region generation is shown separately in the animation.';
       current.innerHTML='I/I<sub>S</sub> <b></b>';
-      get('subtitle').after(current);
+      get('bias-panel').append(current);
       const number=current.querySelector('b');
       function showCurrent(v){
         const j=pnPhysics.relativeCurrent(v),mag=Math.abs(j);
@@ -59,7 +59,56 @@ function meterReading(bias){
       reset.title='Reset view, layers and bias';reset.setAttribute('aria-label',reset.title);
       slider.min=-pnPhysics.limit;slider.max=pnPhysics.limit;
       const mode=v=>v>0?'Forward bias':v<0?'Reverse bias':'Zero bias';
+      const quantity=get('quantity'),canvas=get('iv'),ctx=canvas.getContext('2d');
+      const trace={lo:-pnPhysics.limit,hi:pnPhysics.limit,points:Array.from({length:241},(_,i)=>{
+        const v=(i-120)*pnPhysics.limit/120;
+        return [v,pnPhysics.relativeCurrent(v)];
+      })};
+      const scales=[false,true].map(log=>characteristicScale(trace.points.map(p=>p[1]),log));
+      let chartKey='';
+      function draw(v){
+        const iv=!forming&&quantity.value==='current';
+        get('profile-title').hidden=!forming;
+        quantity.hidden=forming;
+        get('diode-plot').hidden=!iv;
+        get('potential').style.display=iv?'none':'';
+        barrier.hidden=iv;
+        const {log}=sweep.select('bias',iv?trace:null,{allowLog:true,allowPin:false});
+        if(!iv)return;
+        const key=v+'/'+log;
+        if(chartKey===key)return;
+        chartKey=key;
+        const sy=scales[+log],x=u=>50+478*(u-trace.lo)/(trace.hi-trace.lo),y=i=>180-132*sy.normalized(i);
+        const line=(a,b,c,d)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();};
+        ctx.clearRect(0,0,560,226);ctx.font='500 27px -apple-system,Arial';ctx.textAlign='center';
+        ctx.fillStyle='#c0c4ce';ctx.strokeStyle='#62656e';ctx.lineWidth=2;
+        for(const u of [trace.lo,0,trace.hi])ctx.fillText(u===0?'Bias (V)':u.toFixed(2).replace('-','−'),x(u),215);
+        line(50,180,528,180);line(x(0),48,x(0),180);line(50,48,528,48);
+        ctx.textAlign='left';ctx.fillText(log?'|I/IS| · log':'I/IS',50,32);
+        ctx.textAlign='right';ctx.fillText(log?'10^'+sy.lo+' to 10^'+sy.hi:'−1 to '+sy.hi.toExponential(1),529,32);
+        ctx.lineWidth=5;ctx.strokeStyle='#91c6fc';
+        characteristicPath(ctx,trace.points,x,y,log);
+        const px=x(v),py=y(pnPhysics.relativeCurrent(v));
+        ctx.strokeStyle='#e6c68f';ctx.lineWidth=3;line(px,48,px,180);
+        if(Number.isFinite(py)){
+          ctx.beginPath();ctx.arc(px,py,9,0,2*Math.PI);ctx.fillStyle='#121316';ctx.fill();ctx.stroke();
+        }
+      }
+      sweep=characteristicControls({scale:get('log'),cycle:get('cycle'),read:()=>slider.valueAsNumber,
+        write:v=>{transition=null;const value=+v.toFixed(2);show(value);apply(value);},
+        changed:()=>{draw(slider.valueAsNumber);redraw();},setPlaying,defaultLog:['bias']});
+      const drag=e=>{const r=canvas.getBoundingClientRect();sweep.seek(((e.clientX-r.left)*560/r.width-50)/478);};
+      canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag(e);};
+      canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))drag(e);};
+      quantity.onchange=()=>{sweep.hold();draw(slider.valueAsNumber);redraw();};
+      const display=editableRange(slider,voltage,{unit:'V',hold:sweep.hold,commit:value=>{
+        if(forming)finish();
+        show(value);
+        transition={start:performance.now(),from:pnPhysics.bias,to:value};
+        redraw();
+      }});
       function show(v){
+        display(v);
         slider.setAttribute('aria-valuetext',read(v)+', '+mode(v));
         const pct=50+50*v/pnPhysics.limit;
         slider.style.setProperty('--lo',Math.min(pct,50)+'%');
@@ -88,7 +137,7 @@ function meterReading(bias){
       function apply(v){
         pnPhysics.setBias(v);
         const shown=Math.round(v*100)/100;
-        voltage.value=read(shown);
+        draw(shown);
         setSubtitle(mode(shown));showCurrent(shown);
         panel.classList.toggle('reverse',shown<0);
         plot(pnPhysics.edge,pnPhysics.drop);
@@ -114,32 +163,25 @@ function meterReading(bias){
         timeline.value=elapsed;timeline.style.setProperty('--progress','100%');
         timeline.setAttribute('aria-valuetext','Junction ready');
         get('step-name').textContent='Time';
-        current.hidden=false;get('profile-title').textContent='Junction barrier';
+        current.hidden=false;
         apply(slider.valueAsNumber);
       }
       function seek(time){
         // A junction is formed with open contacts. Bias is applied only to
         // the finished device, and moving that slider returns to it directly.
-        transition=null;elapsed=time;
+        sweep.hold();transition=null;elapsed=time;
         if(time<lesson.duration){
           if(!forming){
             slider.value=0;show(0);apply(0);
             forming=true;drawn=-1;current.hidden=true;
             panel.classList.add('forming');setSubtitle('No applied voltage');
-            get('profile-title').textContent='Built-in potential';
+            draw(0);
           }
         }else finish();
         sync();redraw();
       }
       timeline.oninput=()=>{setPlaying(false);seek(timeline.valueAsNumber);};
       get('restart').onclick=()=>{seek(0);setPlaying(true);};
-      slider.oninput=()=>{
-        const value=slider.valueAsNumber;
-        if(forming)finish();
-        show(value);
-        transition={start:performance.now(),from:pnPhysics.bias,to:value};
-        redraw();
-      };
       slider.value=0;show(0);finish();
       return {
         update(now){
@@ -151,7 +193,7 @@ function meterReading(bias){
           return !!transition;
         },
         reset(){
-          transition=null;slider.value=0;show(0);finish();sync();
+          sweep.reset();quantity.value='potential';transition=null;slider.value=0;show(0);finish();sync();
         }
       };
     },
@@ -297,7 +339,7 @@ function meterReading(bias){
         end();
       }
       return {
-        advance(dt){if(forming)elapsed+=dt;else population.advance(dt);},
+        advance(dt){if(forming)elapsed+=dt;else {sweep.advance(dt);population.advance(dt);}},
         present(camera,state,view,active){
           sync();
           groups.circuit.visible=circuitOn;

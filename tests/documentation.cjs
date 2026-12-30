@@ -48,13 +48,13 @@ included(panel,'color-scheme:dark');
 included(panel,'<meta name="theme-color" content="#0b0b0c">');
 included(panel,'<!--ICON-->');
 included(read('engine/viewer.js'),'device.add(grid)');
-assert.match(panel,/<h1 id="title"><\/h1><!--DOCUMENTATION--><div id="subtitle">/);
+assert.match(panel,/<header>.*id="title".*id="subtitle".*\s*<!--DOCUMENTATION-->\s*<button id="reset"/);
 const modelFolders=fs.readdirSync(path.join(root,'models'),{withFileTypes:true}).filter(d=>d.isDirectory());
 assert.deepEqual(modelFolders.map(d=>d.name).sort(),Object.keys(models).sort());
 for(const [id,model] of Object.entries(models)){
   const slug=model.guide,file='docs/'+slug+'.md',md=checkLinks(file);
   const {link,dialog,help}=guideMarkup(model,md);
-  included(link,'Documentation');included(link,file);included(help,file);
+  included(link,'aria-label="Documentation"');included(link,'<svg');included(link,file);included(help,file);
   assert((dialog.match(/<li>/g)||[]).length>=3,id+' needs steps');
   assert(!dialog.includes('**')&&!dialog.includes('<!--'));
   if(published.includes(id)){

@@ -33,20 +33,24 @@
   #layers .layer{height:29px}
 }
 
-header{position:relative}
-#current{position:absolute;right:0;bottom:0;color:var(--sub);font-size:11.5px;line-height:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#current{margin-top:5px;display:flex;justify-content:space-between;align-items:baseline;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #current sub{vertical-align:baseline;position:relative;bottom:-.2em;font-size:.77em}
-#current b{color:var(--mint);font-weight:550;margin-left:2px}
+#current b{color:var(--mint);font-weight:550;margin-left:auto}
+#panel #subtitle{display:block}
+#bias-panel .limits{display:none}
+#quantity{max-width:79%;border:0;font:inherit;color:var(--accent);background:transparent;cursor:pointer;padding:2px 1px}
+#diode-plot{grid-column:2;grid-row:2}
+#iv{width:100%;height:auto;cursor:ew-resize;touch-action:none}
+#diode-plot .curve-actions{margin-top:6px}
 @media(max-width:760px) and (orientation:portrait){
-  #current{right:42px;bottom:50%;transform:translateY(50%)}
+  #panel #bias-panel .reading{font-size:11.5px;gap:0}
+  #bias-panel .reading input{width:38px}
+  #bias-panel .row label span{display:none}
+  #bias-control .profile-label{font-size:11px}
+  #bias-control #quantity{max-width:calc(100% - 39px);padding-left:0}
+  #bias-control:has(#barrier[hidden]) #quantity{max-width:100%}
+  #bias-control #barrier{font-size:11px}
 }
-@media(orientation:landscape) and (max-height:490px){
-  #current{position:static;display:block;line-height:15px}
-}
-@media(max-width:309px) and (orientation:portrait){
-  #current{position:static;display:block;transform:none}
-}
-
 #bias-control{margin-top:11px}
 #panel [hidden]{display:none!important}
 #restart{display:grid;place-items:center;width:23px;height:23px;color:var(--accent);border-radius:6px}

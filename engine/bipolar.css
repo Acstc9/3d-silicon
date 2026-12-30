@@ -10,7 +10,7 @@ nav{margin:12px 0 10px}
 #npn small{font-weight:430;color:var(--sub);font-size:12px;margin-left:4px}
 #npn .fine{font-size:11.5px;font-weight:500;color:var(--sub)}
 #npn .fine span+span{color:var(--ink)}
-#npn .meter{margin-top:5px}
+#npn .adjust{margin-top:5px}
 #npn input[type=range]{margin:0;height:21px}
 #junctions{padding:5px 0 7px;border-bottom:1px solid var(--line)}
 #junctions .row{display:grid;grid-template-columns:33px 1fr auto;line-height:21px;font-weight:520;font-size:12px}
@@ -23,7 +23,7 @@ nav{margin:12px 0 10px}
 #values output{color:inherit;font-weight:600}
 #values .c{color:var(--blue)}
 #values .b{color:var(--red)}
-#plot-controls{gap:6px;margin:1px -3px 8px;font-size:11.5px}
+#plot-controls{gap:6px;margin:1px -2px 4px;font-size:11.5px}
 #quantity{background:transparent;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:3px 0;min-width:0;flex:1}
 #follow{width:100%;border-radius:8px;padding:7px 3px;background:var(--control);color:var(--ink);font-size:12px;font-weight:580}
 #follow:hover{background:var(--hover)}
@@ -46,8 +46,42 @@ nav{margin:12px 0 10px}
   #junctions .row{grid-template-columns:26px 1fr auto;font-size:11px}
   #junctions span:nth-child(2){font-size:10.5px}
   #junctions,#values{padding:3px 0}#source-pair small{display:none}
-  #npn .meter{margin-top:2px}#plot-controls{margin:0 0 5px}
+  #npn .adjust{margin-top:2px}#plot-controls{margin:0 0 5px}
   #follow{padding:5px 0}#playback:not([hidden]){margin:6px 0;padding-top:6px}#panel{padding-block:10px}
 }
 #npn-plot[hidden],#npn-tags[hidden]{display:none!important}
 #limit{font-size:11px;color:#ffbd79}
+
+#npn .adjust .row{height:22px}
+#npn .adjust label{cursor:default}
+#npn #slicing{margin-top:2px}
+#panel #subtitle{font-size:12px}
+#plot-controls #quantity{padding:4px;color:var(--accent);font-size:12.5px}
+#npn .curve-actions{margin:2px 0 8px}
+#panel #values span[title]{cursor:help}
+@media(max-width:760px) and (orientation:portrait){
+  #npn .reading{font-size:12px}
+  #npn .reading input{width:48px}
+  #source-pair .adjust .row{margin:0}
+  #npn #junctions{gap:3px 9px}
+  #panel #npn #junctions .row{font-size:10.5px;grid-template-columns:22px 1fr auto}
+  #npn #junctions span:nth-child(2){font-size:10px}
+  #npn .curve-actions{margin-bottom:5px}
+}
+@media(max-width:355px) and (orientation:portrait){
+  #npn #junctions{grid-template-columns:1fr}
+}
+
+@media(max-width:760px) and (orientation:portrait){
+  #npn #junctions .row{column-gap:4px}
+  #npn #plot-controls{display:flex;grid-column:span 2}
+  #npn #slicing{display:flex;align-items:center;gap:10px}
+  #npn #slicing .row{white-space:nowrap;gap:12px;font-size:12px}
+  #npn #slicing input[type=range]{flex:1;min-width:0}
+  #npn .curve-actions{margin:1px 0 4px}
+  #npn .curve-actions button{padding:3px}
+  #panel.has-views nav{margin-bottom:5px}
+  #npn{margin-top:4px}
+  #panel summary{padding:6px 0 0}
+  #panel #playback:not([hidden]){margin:4px 0;padding-top:3px}
+}

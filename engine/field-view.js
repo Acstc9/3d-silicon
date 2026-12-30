@@ -119,13 +119,8 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
   function drawCurrent(){
     const {trace,ref,legend,x,y:amps,axis,log}=probe.iv;
     const {lo,hi}=trace;
-    const toY=i=>log?Math.log10(Math.abs(i)):i;
-    const values=[...trace.points,...(ref?.points||[])].map(r=>toY(r[1])).filter(Number.isFinite);
-    const empty=!values.length;
-    let loY=log?Math.floor(Math.min(...values)):Math.min(0,...values);
-    let hiY=log?Math.ceil(Math.max(...values)):Math.max(0,...values);
-    if(empty){loY=0;hiY=1;}
-    if(loY===hiY)hiY=loY+1;
+    const {lo:loY,hi:hiY,empty,project:toY}=characteristicScale(
+      [...trace.points,...(ref?.points||[])].map(r=>r[1]),log);
     const xp=v=>cx-ivHalf+2*ivHalf*(v-lo)/(hi-lo);
     const yp=i=>bottom-(toY(i)-loY)/(hiY-loY)*(bottom-top);
     const gold='#ebc27e',first=xp(lo),last=xp(hi);
@@ -151,15 +146,7 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
     function path(data,color,dash){
       ctx.save();ctx.lineWidth=.041;ctx.strokeStyle=color;
       if(dash)ctx.setLineDash([.115,.082]);
-      ctx.beginPath();
-      let prior;
-      for(const [v,i] of data.points){
-        if(!Number.isFinite(yp(i))){prior=undefined;continue;}
-        if(prior===undefined||(log&&i*prior<0))ctx.moveTo(xp(v),yp(i));
-        else ctx.lineTo(xp(v),yp(i));
-        prior=i;
-      }
-      ctx.stroke();ctx.restore();
+      characteristicPath(ctx,data.points,xp,yp,log);ctx.restore();
     }
     if(ref)path(ref,gold,true);
     path(trace,blue,false);

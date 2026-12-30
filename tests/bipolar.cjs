@@ -114,3 +114,19 @@ test('Only a view button or Reset may change the camera preset',()=>{
   assert(!viewer.includes('showSection')&&!viewer.includes('motion.start'));
   for(const id of ['latch-up','guard-ring'])assert(!read('models/'+id+'/scene.js').includes('showSection'));
 });
+
+test('Both plot directions respect the forward limits without changing the fixed drive',()=>{
+  const {bjtDomain,bjtLimit}=Function(read('engine/bipolar.js')+';return {bjtDomain,bjtLimit}')();
+  for(const sign of [-1,1])for(const be of [-.8,0,.34,.75,.8])for(const ce of [-.8,-.4,0,.15,1,1.8]){
+    if(be-ce>.800000001)continue;
+    for(const output of [true,false]){
+      const {lo,hi}=bjtDomain({be:sign*be,ce:sign*ce},sign,output);
+      assert(lo<hi);
+      for(const k of [0,.1,.5,.8,1]){
+        const x=lo+(hi-lo)*k;
+        const b=Math.round(1000*(output?sign*be:x)),c=Math.round(1000*(output?x:sign*ce));
+        const [b1,c1]=bjtLimit(b,c,sign);assert(b===b1&&c===c1);
+      }
+    }
+  }
+});

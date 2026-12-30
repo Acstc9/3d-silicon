@@ -26,6 +26,13 @@ The junction opens at zero bias. Move **Bias (P − N)** to set the voltage. Dra
 1. Move **Bias (P − N)** from **0.00 V** to **+0.30 V**. Look for a **0.32 V** barrier and a narrower violet band.
 2. Watch carriers cross the junction and follow the external leads to the contacts. The source maintains the bias while the contacts replace or remove charge. Return to **0.00 V** and compare the current ratio.
 
+## Sweep the diode current
+
+1. Press **Reset**. Choose **I/IS vs Bias** in the **Junction barrier** menu. The curve shows ideal diffusion current divided by saturation current. The signed ratio is below **Bias**.
+2. Click the bias value and enter **−0.30 V**. The ratio is close to **−1**. At zero bias it is **0**. The **Log** view uses magnitudes and leaves zero blank.
+3. Turn off **Log** to see the signed current. Drag the plot or press **Sweep**. The forward current grows rapidly. At **+0.30 V**, it is about **110,000** times the saturation current. The particles illustrate generation and collection separately.
+4. Click **Sweep** again to stop. Switch to **Junction barrier** at the same bias. Compare the voltage that remains across the junction with the value at zero bias.
+
 ## Follow a single bond
 
 1. Set **Speed** to **0.25×**. Under **Layers**, keep **Crystal lattice**, **Bond electrons** and **Holes** visible. Watch a neighboring electron fill a red vacancy. The vacancy moves the other way.

@@ -54,8 +54,7 @@ function mosTrace(dc,axis,g,d,b,negative=d<0){
 function mosOutput(d,mos){
   let section=mos.section,dc=mosDC(deviceData,d.W,d.L);
   const p=!!section.hole;
-  let probe,sweeping=false,clock=0,sign=1,previous='',trace=null,log=false;
-  const pins=new Map();
+  let probe,chart,previous='',trace=null;
   const gate=()=>p?mos.vsg:mos.vgs,drain=()=>p?mos.vsd:mos.drain,bulk=()=>p?mos.vbs:mos.bulk;
   const active=()=>probe.curve==='gate'||probe.curve==='drain';
   const xValue=()=>probe.curve==='gate'?gate():drain();
@@ -66,14 +65,7 @@ function mosOutput(d,mos){
     if(probe.curve==='gate')mos.setManual(x);
     else mos.setBias(x,bulk());
   }
-  function advance(dt){
-    if(!sweeping||!dt)return;
-    clock+=dt*sign*(trace.hi-trace.lo)/6;
-    if(clock>=trace.hi||clock<=trace.lo){
-      sign*=-1;clock=Math.max(trace.lo,Math.min(trace.hi,clock));
-    }
-    change(clock);
-  }
+  function advance(dt){chart?.advance(dt);}
   function bind(device,model){
     d=device;mos=model;section=mos.section;dc=mosDC(deviceData,d.W,d.L);
     previous='';trace=null;
@@ -89,15 +81,16 @@ function mosOutput(d,mos){
       toggle.setAttribute('aria-expanded',!details.hidden);
     };
     let last='',version=0;
+    chart=characteristicControls({pin,scale,cycle,read:xValue,write:change,setPlaying,
+      changed(){last='';refresh();plot();redraw();}});
     function plot(){
       const g=gate(),v=drain(),b=bulk(),axis=probe.curve;
-      const id=[d.W,d.L,g,v,b,axis,log,pins.has(axis)].join('/');
+      const id=[d.W,d.L,g,v,b,axis].join('/');
       if(last===id)return;
       last=id;
       const currents=dc(g,v,b);
       for(const t in outputs)outputs[t].value=mosAmp(currents[t]);
-      cycle.hidden=pin.hidden=!active();scale.hidden=axis!=='gate';
-      if(!active()){probe.iv=null;return;}
+      if(!active()){chart.select(null,null);probe.iv=null;return;}
       const fixed=axis==='gate'?v:g;
       const negative=axis==='drain'&&(v<0||(v===0&&trace?.hi===0));
       const key=[axis,d.W,d.L,fixed,b,negative].join('/');
@@ -105,37 +98,19 @@ function mosOutput(d,mos){
         previous=key;
         trace={...mosTrace(dc,axis,g,v,b,negative),W:d.W,L:d.L,fixed,b};
       }
-      const pinned=pins.get(axis);
-      const ref=pinned?.lo===trace.lo?pinned:null,diff=[];
+      const {ref,log}=chart.select(axis+(negative?'−':''),trace,{allowLog:axis==='gate'}),diff=[];
       if(ref){
         if(trace.W!==ref.W)diff.push('W '+ref.W+' µm');
         if(trace.L!==ref.L)diff.push('L '+ref.L+' µm');
         if(fixed!==ref.fixed)diff.push((axis==='gate'?(p?'VSD':'VDS'):(p?'VSG':'VGS'))+' '+ref.fixed.toFixed(2)+' V');
         if(b!==ref.b)diff.push('VBS '+ref.b.toFixed(2)+' V');
       }
-      pin.setAttribute('aria-pressed',!!ref);pin.textContent=ref?'Unpin':'Pin';
-      pin.title=ref?'Remove reference curve':'Hold a reference curve';
-      scale.setAttribute('aria-pressed',log);
       probe.iv={trace,ref,legend:diff.join(' · '),x:xValue(),y:currents.d,axis:axisName(),version:++version,log:axis==='gate'&&log};
     }
-    function hold(){sweeping=false;cycle.setAttribute('aria-pressed',false);}
-    probe.seek=fraction=>{
-      hold();change(trace.lo+(trace.hi-trace.lo)*fraction);
-      refresh();redraw();
-    };
-    pin.onclick=()=>{
-      if(probe.iv.ref)pins.delete(probe.curve);
-      else pins.set(probe.curve,trace);
-      last='';plot();redraw();
-    };
-    scale.onclick=()=>{log=!log;plot();redraw();};
-    cycle.onclick=()=>{
-      if(sweeping){hold();return;}
-      clock=xValue();sign=clock>=trace.hi?-1:1;
-      sweeping=true;cycle.setAttribute('aria-pressed',true);setPlaying(true);redraw();
-    };
+    probe.seek=chart.seek;
+    const hold=chart.hold;
     function reset(){
-      hold();pins.clear();trace=null;previous='';log=false;last='';
+      chart.reset();trace=null;previous='';last='';
       mos.setManual(.60);mos.advance(2.25);
       details.hidden=true;toggle.setAttribute('aria-expanded',false);
     }

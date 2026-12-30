@@ -5,10 +5,10 @@
 <!-- walkthrough -->
 ## Follow an electron through the base
 
-1. Select **Front** with **Cutaway depth** at **50%**. Set **Base** to **0.750 V** and **Collector** to **1.000 V**. The emitter stays at **0 V**. Read **C, B, E, B, C** across **Metal 1**. Both B contacts show **0.750 V** and both C contacts follow **Collector**.
+1. Select **Front** with **Cutaway depth** at **50%**. Set **VBE** to **0.750 V** and **VCE** to **1.000 V**. The emitter stays at **0 V**. Read **C, B, E, B, C** across **Metal 1**. Both B contacts show **0.750 V** and both C contacts follow **VCE**.
 2. Click **Track an electron**. Follow the blue ring from the central N⁺ emitter into the pink P-well. Use **Pause** or the space bar to stop the motion.
 3. Look below the emitter. The electron diffuses through the neutral base and crosses the violet base–collector depletion region. It enters the deep N-well, moves sideways and rises to one of the two C contacts in the section.
-4. Compare **Collector** and **Emitter** under **DC operating point**. The emitter current equals the collector current plus the base current. The two C contacts connect to the same collector.
+4. Compare **IC** and **IE** in the current readout. The emitter current equals the collector current plus the base current. The two C contacts connect to the same collector.
 
 ## Find the base current
 
@@ -19,14 +19,14 @@
 
 ## Change the injection rate
 
-1. Select **Gummel plot**. Set **Collector** to **1.000 V**. Drag the curve from **0.600 V** to **0.750 V**.
+1. Select **Gummel plot**. Set **VCE** to **1.000 V**. Drag the curve from **0.600 V** to **0.750 V**.
 2. Read the blue collector and orange base current magnitudes on the logarithmic scale. The panel shows their signed values. At **0.750 V** the collector current is about **26.26 µA** and the base current is about **1.212 µA**.
-3. Lower **Base** to **0 V**. Let the last injected carriers leave. Thermal motion continues with the emitter junction at zero bias.
+3. Lower **VBE** to **0 V**. Let the last injected carriers leave. Thermal motion continues with the emitter junction at zero bias.
 
 ## Move into saturation
 
-1. Return **Base** to **0.750 V**. Choose **Output characteristic** and drag left to decrease **Collector**.
-2. At **0.750 V**, B–C reaches zero bias. Lower **Collector** to **0.100 V**. Both junctions are now forward biased. The collector current remains positive.
+1. Return **VBE** to **0.750 V**. Choose **Output characteristic** and drag left to decrease **VCE**.
+2. At **0.750 V**, B–C reaches zero bias. Lower **VCE** to **0.100 V**. Both junctions are now forward biased. The collector current remains positive.
 3. At **0.025 V**, check the sign of the collector current. Injection from the collector competes with injection from the emitter. Compare the two directions in the P-well.
 
 ## Match the section to the layout
@@ -37,13 +37,21 @@
 
 ## Reverse the collector voltage
 
-1. Set **Base** to **−0.050 V** and **Collector** to **−0.800 V**. Read B–E and B–C. Only B–C is forward biased. Look for electrons crossing from the collector toward the emitter.
-2. Return **Collector** to **−0.400 V**. Set **Base** to **0.340 V**. The collector junction now has **0.740 V** forward bias. Watch the sign of **Collector** current and the direction of electron injection.
+1. Set **VBE** to **−0.050 V** and **VCE** to **−0.800 V**. Read B–E and B–C. Only B–C is forward biased. Look for electrons crossing from the collector toward the emitter.
+2. Return **VCE** to **−0.400 V**. Set **VBE** to **0.340 V**. The collector junction now has **0.740 V** forward bias. Watch the sign of **VCE** current and the direction of electron injection.
 3. Each forward junction stops at **0.800 V**. Dragging C beyond the current B–C limit also moves B. The output plot spans the measured interval at fixed B.
 
 ## What the measurements cover
 
 The top view shows the device footprint. The terminal currents are tabulated at 25 °C. Junction depths, depletion widths and individual carrier paths illustrate the vertical structure. The particle count compresses the current range.
+
+## Compare two output curves
+
+1. Press **Reset**. Select **Output characteristic**. Click the **VBE** number, enter **0.700 V** and press Enter. At **VCE 1.000 V**, read **IC 3.96 µA**.
+2. Choose **Pin** and change **VBE** to **0.750 V**. The gold dashed line keeps the original curve. The blue curve now reaches **26.26 µA** at the same VCE.
+3. Click **Sweep** or drag the curve to change only VCE. The sweep stops at the junction limit and reverses direction. Touch either voltage slider to stop it. Select **Unpin** to clear the comparison.
+4. Switch to **Gummel plot**. Dragging now changes VBE. **Log** displays current magnitudes. Turn it off to see signs and zero crossings. The panel always reports signed currents.
+
 <!-- /walkthrough -->
 
 ## Measurement and sign convention

@@ -43,11 +43,13 @@ function directory(template, section) {
 
 function guideIndex(){
   const lines=['# '+title+' '+subtitle,'',
-    '> Each guide starts with named controls, settings and observations, followed by the physical model and implementation.',
+    '> For a guided lesson, pick one question from the guide. Name the settings to hold fixed, change one control, then compare two readings with units. Explain the causal step that connects them. If a result surprises the reader, stay with that example and check the missing step before moving on.',
     '', '[Model library]('+site+') · [Source code]('+project+')'];
-  for(const {title,entries} of sections){
+  for(const {route,title,entries} of sections){
     if(!entries.length)continue;
     lines.push('','## '+title,'');
+    if(route==='devices')
+      lines.push('- [Reading a MOS channel]('+site+'docs/mos-physics.md) — Forces, carrier density, pinch-off, threshold comparisons, temperature and noise.');
     for(const [id,summary] of entries){
       const model=models[id],slug=model.guide;
       lines.push('- ['+model.title+']('+site+'docs/'+slug+'.md) · [Interactive model]('+site+slug+'/) — '+summary);

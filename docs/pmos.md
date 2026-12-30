@@ -2,44 +2,64 @@
 
 [Open the four-terminal model](https://3d-silicon.linearili.com/pmos/) · [Controls](../models/pmos-switch/controls.html)
 
+[MOS physics, temperature and noise](mos-physics.md) · [Experiments checked against the model](../tests/mos-size.cjs)
+
 <!-- walkthrough -->
 ## Set the operating point
+
+Start each comparison at the stated bias. Use the probe for a point in silicon and **ID** for current through the whole terminal. For temperature and noise, follow **MOS physics** in the full guide.
 
 1. Press **Reset**. Start with **W 3.00 µm**, **L 1.20 µm**, **VSG 0.60 V**, **VSD 0.10 V** and **VBS 0.00 V**. The source stays at **1.80 V**. Read the four terminal voltages on **Metal 1**. Raising VSG lowers the gate voltage.
 2. Drag a slider or click the number and press Enter. Select **Hole concentration**. Drag the hollow ring along the profile to move **X**. Use **Y** to move below the surface. Click **ID** to see the other terminal currents.
 3. Choose **ID vs VSD** or **ID vs VSG** in the same menu. Dragging this curve changes just its horizontal voltage. **Sweep** runs that voltage back and forth. Touch a slider to stop the sweep. Use a negative VSD to see the negative drain range.
 
+## Read the force at one point
+
+1. Press **Reset**. Select **Front**, **Cutaway depth 50%** and **Electrostatic potential**. Set **VSD 0.80 V**. Keep **VSG 0.60 V**, **VBS 0.00 V** and **Y Surface**.
+2. Compare **X +440 nm** with **+460 nm**. The potential falls from **1.685 V** to **1.656 V** toward D. A hole feels a force toward lower potential.
+3. Return to **+450 nm**. Choose **Force on hole** above the arrow. **Horizontal** points right. The vertical component comes from the change with depth. To check it, compare the surface with a point just below it at the same X.
+
 ## Watch pinch-off and current saturation
 
-1. Press **Reset**. Choose **Front** and **Cutaway depth 50%**. Select **Hole concentration**, set **X** to **+450 nm** and keep **Y** at **Surface**. At **VSD 0.10 V**, follow the cyan edge across the channel. Read **ID** near **−1.63 µA**.
-2. Raise **VSD** to **0.20 V**. The gold segment marks where the surface hole density dips below the well donor density. Holes still cross it. Choose **Net hole velocity** at the ring and check the horizontal direction.
-3. Select **Electrostatic potential**. Alternate **VSD** between **0.20 V** and **0.80 V**. At **X 0 nm** the potential changes by about 2 mV. At **+580 nm** it changes by about 435 mV. Most of the additional voltage falls near the drain, where fewer mobile carriers carry the current.
-4. Select **ID vs VSD**. Over that same interval **ID** changes from **−2.00 µA** to **−2.10 µA**. The gold boundary moves toward S, shortening the strongly inverted part of the channel. This contributes to the remaining slope in saturation. Current leaves D, so ID is negative.
+1. Press **Reset**. Choose **Front**, **Cutaway depth 50%**, **Hole concentration**, **X +450 nm** and **Y Surface**. At **VSD 0.10 V**, the cyan contour reaches past the probe. The surface density here is about **9.2 × 10¹⁶ cm⁻³**.
+2. Raise only **VSD** to **0.20 V**. The surface density falls to about **1.5 × 10¹⁶ cm⁻³**. Gold marks the part below the **3 × 10¹⁶ cm⁻³** well donor density at this length. **Net hole velocity** still points right.
+3. The drain end now has less gate drive available to hold holes at the surface. Set **VSD 0.80 V**, keep it fixed and raise **VSG** from **0.60** to **0.80 V**. The probe returns to strong inversion. Watch the gold segment shrink.
+
+## Locate the extra drain voltage
+
+1. Press **Reset**. Choose **Front** and **Electrostatic potential**. Keep **VSG 0.60 V**, **VBS 0.00 V** and **Y Surface**. At **X 0 nm**, change **VSD** from **0.20** to **0.80 V**. The potential falls by only **2 mV**.
+2. Repeat the same voltage change at **X +580 nm**. The potential falls from **1.614 V** to **1.179 V**. Most of the extra 0.60 V appears near the drain. The sparsely populated region needs a steeper potential slope to carry the current.
+3. Choose **ID vs VSD**. At **0.10**, **0.20** and **0.80 V**, read about **−1.63**, **−2.00** and **−2.10 µA**. The curve flattens. The start of the gold segment shifts toward S, shortening the strongly inverted channel. This is channel-length modulation. Current leaves D, so ID is negative.
+
+## Compare gate control at two depths
+
+1. Press **Reset**. Choose **Front** and **Electrostatic potential**. Set **VSD 0.05 V** and keep **X 0 nm**, **VBS 0.00 V**. Raise **VSG** from **0.20** to **0.28 V**. At **Y Surface** the potential falls by about **62 mV**.
+2. Repeat at **Y 100 nm** and **300 nm**. The change shrinks to **22 mV**, then to less than **1 mV**. Charge in the silicon screens the gate. Return to **Y Surface**.
+3. Choose **ID vs VSG** and turn on **Log**. Compare those same two gate settings. ID goes from **−331 pA** to **−3.40 nA**. An 80 mV gate change gives roughly a tenfold change in current magnitude here. The gate change per factor of ten is the subthreshold swing.
 
 ## Compare W and L
 
 1. Press **Reset** and choose **Top**. Increase **W** from **3.00** to **4.00 µm**. Count the contacts on one diffusion. The count goes from six to eight. Return to **W 3.00 µm**.
-2. Choose **Front** and **ID vs VSD**. Set **X +300 nm**. Press **Pin** and change **L** from **1.20** to **0.18 µm**. The dashed gold curve holds the first result. The live current at **0.10 V** changes from **−1.63** to **−8.61 µA**. The probe moves to **+45 nm**, halfway from the center to the gate edge.
+2. Choose **Front**. Set **X +300 nm** and choose **ID vs VSD**. Press **Pin** and change **L** from **1.20** to **0.18 µm**. The dashed gold curve holds the first result. The live current at **0.10 V** changes from **−1.63** to **−8.61 µA**. The probe moves to **+45 nm**, halfway from the center to the gate edge.
 3. Press **Unpin**. Look at the gate contact in **Top**. On the short device, the polysilicon widens just beyond the active region to accommodate a contact.
 
 ## Measure drain-induced barrier lowering
 
 1. Press **Reset**, choose **Front** and set **L 0.18 µm**, **VSG 0.40 V** and **VSD 0.05 V**. Leave **VBS** at zero. Select **Electrostatic potential** at **X 0 nm**, **Y Surface**.
 2. Raise **VSD** to **1.80 V**. The center moves from about **1.958 V** to **1.884 V**. Lower potential reduces the energy barrier for holes. Repeat at **L 1.20 µm**. The center changes by less than 1 mV.
-3. Return to **L 0.18 µm** and **VSD 0.05 V**. Select **ID vs VSG**, enable **Log**, then press **Pin**. Raise **VSD** to **1.80 V**. At the same current magnitude the blue curve reaches the target at a lower gate drive. This horizontal shift measures DIBL.
+3. Return to **L 0.18 µm** and **VSD 0.05 V**. Select **ID vs VSG**, enable **Log**, then press **Pin**. Raise **VSD** to **1.80 V**. The blue curve reaches the same current magnitude at a lower gate drive. Divide this horizontal shift by the 1.75 V drain step to estimate DIBL.
 4. At **1.67 µA** in magnitude, the short device needs about **0.507 V** and **0.459 V**. Press **Unpin** and repeat at **L 1.20 µm**, using **0.25 µA**. The gate readings are about **0.473 V** and **0.453 V**. These crossings use interpolation between the slider steps.
+5. Now compare just the **0.05 V** readings. Shortening L raises the required gate drive from **0.473 V** to **0.507 V** in this device. DIBL compares two drain voltages at one length.
 
 ## Check the drift speed
 
 1. Press **Reset**. Choose **Front**, **L 0.18 µm**, **VSG 0.60 V**, **VSD 0.80 V** and **VBS 0 V**. Set **X +80 nm** and **Y Surface**.
 2. Select **Electric field** above the arrow. Raise **VSD** from **0.80** to **1.80 V**. The magnitude increases from about **17** to **43 V/µm**.
-3. Repeat with **Hole drift velocity**. Its magnitude rises from **76.5** to **79.4 km/s**, approaching the model limit of **80 km/s**. The **Net hole velocity** also includes diffusion. Use the numeric readout to compare speeds.
-
-Press **Reset** before continuing with the original geometry. To check one effect, hold the other controls steady and compare the reading at the same probe position.
+3. Repeat with **Hole drift velocity**. Its magnitude rises from **76.5** to **79.4 km/s**, approaching the model limit of **80 km/s**. The **Net hole velocity** also includes diffusion. The arrow measures motion at this point. Check the slope of the output curve separately for current saturation.
 
 ## Move the cut
 
-1. Select **3D** and press **Pause**. Move **Cutaway depth** to **0%** to see the whole device. Slide to **50%** to expose the channel and its probe.
+1. Press **Reset**. Select **3D** and press **Pause**. Move **Cutaway depth** to **0%** to see the whole device. Slide to **50%** to expose the channel and its probe.
 2. Choose **Top** to see all the contacts. Return to **Front**. The cut stays at **50%**. Move past the far end of the channel to see the isolation, then return to **50%** and press **Play**.
 
 ## Start with zero drain bias
@@ -57,7 +77,7 @@ Press **Reset** before continuing with the original geometry. To check one effec
 
 ## Compare drift and diffusion
 
-1. In **Front**, set **VSG** to **1.80 V**, **VSD** to **0.10 V** and **VBS** to **0.00 V**. Select **Hole concentration** and **Surface**. Move **X** from **+590 nm** to **+610 nm** using the arrow keys for fine steps. The concentration falls to the right.
+1. In **Front**, set **VSG** to **1.80 V**, **VSD** to **0.10 V** and **VBS** to **0.00 V**. Select **Hole concentration** and **Surface**. Move **X** from **+590 nm** to **+610 nm** using the arrow keys for fine steps. The concentration falls to the right. Compare neighboring samples at the same depth, even inside the P⁺ region.
 2. At **+610 nm**, compare **Horizontal** in the arrow menu. **Hole drift velocity** points left at about 4,210 m/s. **Hole diffusion velocity** points right at about 4,345 m/s. **Net hole velocity** points right at about 135 m/s.
 3. Compare **Electric field** with **Force on hole** at that point. They point the same way. **Electrostatic potential** reads 1.80 V at the source contact. **Hole potential energy** uses that contact as its zero. A 0.1 V drop lowers the energy by 0.1 eV.
 4. Drag **Y** downward. The profile follows the chosen depth. Positive vertical arrows point up.
@@ -105,7 +125,7 @@ Across 7,020 independent validation points, the relative interpolation error sta
 
 ## Extract a threshold consistently
 
-Use |ID| = 100 nA × W/L with W and L in the same units. At W = 3 µm the target is 1.67 µA for L = 0.18 µm and 0.25 µA for L = 1.20 µm. Divide the drop in gate drive at that current by the drain step of 1.75 V. The apparent DIBL is about 27 mV/V for the short device and 12 mV/V for the long one. The low-bias threshold rises as L decreases in this sweep. Compare drain voltages at fixed L to distinguish DIBL from the threshold trend with length. Reading only the saturation slope mixes several effects.
+Use |ID| = 100 nA × W/L with W and L in the same units. At W = 3 µm the target is 1.67 µA for L = 0.18 µm and 0.25 µA for L = 1.20 µm. Divide the drop in gate drive at that current by the drain step of 1.75 V. The apparent DIBL is about 27 mV/V for the short device and 12 mV/V for the long one. At low drain bias these data show a reverse short-channel trend. A simple uniformly doped device can show the opposite trend. The current curves alone do not identify the implant profile.
 
 ## What the probe measures
 

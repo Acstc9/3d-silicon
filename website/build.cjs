@@ -43,6 +43,7 @@ if (!home.includes('href="'+project+'"')) throw Error('Missing repository link')
 copy('index.html',home);
 copy('silicon.svg',read('website/silicon.svg'));
 copy('llms.txt',guideIndex());
+copy('docs/mos-physics.md',webGuide(read('docs/mos-physics.md')));
 for (const section of sections) {
   if (!home.includes('href="./'+section.route+'/"')) throw Error('Missing section '+section.route);
   const list = directory(template,section);

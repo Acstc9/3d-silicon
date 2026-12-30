@@ -2,46 +2,64 @@
 
 [Open the four-terminal model](https://3d-silicon.linearili.com/nmos/) · [Device physics](../models/nmos-switch/motion.js) · [Controls](../models/nmos-switch/controls.html) · [Transport test](../tests/transport.cjs)
 
-**How can the electric force point left while electrons flow right?** The force controls the drift component. A local concentration gradient contributes diffusion. Near the drain the two components can point in opposite directions. The sign of their sum tells you which way the electron population moves on average.
+[MOS physics, temperature and noise](mos-physics.md) · [Experiments checked against the model](../tests/mos-size.cjs)
 
 <!-- walkthrough -->
 ## Set the operating point
 
-1. Press **Reset**. Start with **W 3.00 µm**, **L 1.20 µm**, **VGS 0.60 V**, **VDS 0.10 V** and **VBS 0.00 V**. The source stays at **0.00 V**. Read the four terminal voltages on **Metal 1**. The gate voltage equals VGS with S grounded.
+Start each comparison at the stated bias. Use the probe for a point in silicon and **ID** for current through the whole terminal. For temperature and noise, follow **MOS physics** in the full guide.
+
+1. Press **Reset**. Start with **W 3.00 µm**, **L 1.20 µm**, **VGS 0.60 V**, **VDS 0.10 V** and **VBS 0.00 V**. The source stays at **0.00 V**. Read the four terminal voltages on **Metal 1**. With S grounded, the gate voltage equals VGS.
 2. Drag a slider or click the number and press Enter. Select **Electron concentration**. Drag the hollow ring along the profile to move **X**. Use **Y** to move below the surface. Click **ID** to see the other terminal currents.
 3. Choose **ID vs VDS** or **ID vs VGS** in the same menu. Dragging this curve changes just its horizontal voltage. **Sweep** runs that voltage back and forth. Touch a slider to stop the sweep. Use a negative VDS to see the negative drain range.
 
+## Read the force at one point
+
+1. Press **Reset**. Select **Front**, **Cutaway depth 50%** and **Electrostatic potential**. Set **VDS 0.80 V**. Keep **VGS 0.60 V**, **VBS 0.00 V** and **Y Surface**.
+2. Compare **X +440 nm** with **+460 nm**. The potential rises from **0.115 V** to **0.144 V** toward D. An electron feels a force toward higher potential.
+3. Return to **+450 nm**. Choose **Force on electron** above the arrow. **Horizontal** points right. The vertical component comes from the change with depth. To check it, compare the surface with a point just below it at the same X.
+
 ## Watch pinch-off and current saturation
 
-1. Press **Reset**. Choose **Front** and **Cutaway depth 50%**. Select **Electron concentration**, set **X** to **+450 nm** and keep **Y** at **Surface**. At **VDS 0.10 V**, follow the cyan edge across the channel. Read **ID** near **8.02 µA**.
-2. Raise **VDS** to **0.20 V**. The gold segment marks where the surface electron density dips below the body acceptor density. Electrons still cross it. Choose **Net electron velocity** at the ring and check the horizontal direction.
-3. Select **Electrostatic potential**. Alternate **VDS** between **0.20 V** and **0.80 V**. At **X 0 nm** the potential changes by about 2 mV. At **+580 nm** it changes by about 435 mV. Most of the additional voltage falls near the drain, where fewer mobile carriers carry the current.
-4. Select **ID vs VDS**. Over that same interval **ID** changes from **10.15 µA** to **10.76 µA**. The gold boundary moves toward S, shortening the strongly inverted part of the channel. This contributes to the remaining slope in saturation. Positive ID enters D while electrons travel toward D.
+1. Press **Reset**. Choose **Front**, **Cutaway depth 50%**, **Electron concentration**, **X +450 nm** and **Y Surface**. At **VDS 0.10 V**, the cyan contour reaches past the probe. The surface density here is about **9.2 × 10¹⁶ cm⁻³**.
+2. Raise only **VDS** to **0.20 V**. The surface density falls to about **1.5 × 10¹⁶ cm⁻³**. Gold marks the part below the **3 × 10¹⁶ cm⁻³** body acceptor density at this length. **Net electron velocity** still points right.
+3. The drain end now has less gate drive available to hold electrons at the surface. Set **VDS 0.80 V**, keep it fixed and raise **VGS** from **0.60** to **0.80 V**. The probe returns to strong inversion. Watch the gold segment shrink.
+
+## Locate the extra drain voltage
+
+1. Press **Reset**. Choose **Front** and **Electrostatic potential**. Keep **VGS 0.60 V**, **VBS 0.00 V** and **Y Surface**. At **X 0 nm**, change **VDS** from **0.20** to **0.80 V**. The potential rises by only **2 mV**.
+2. Repeat the same voltage change at **X +580 nm**. The potential rises from **0.186 V** to **0.621 V**. Most of the extra 0.60 V appears near the drain. The sparsely populated region needs a steeper potential slope to carry the current.
+3. Choose **ID vs VDS**. At **0.10**, **0.20** and **0.80 V**, read about **8.02**, **10.15** and **10.76 µA**. The curve flattens. The start of the gold segment shifts toward S, shortening the strongly inverted channel. This is channel-length modulation. Electrons flow toward D, so conventional current enters D.
+
+## Compare gate control at two depths
+
+1. Press **Reset**. Choose **Front** and **Electrostatic potential**. Set **VDS 0.05 V** and keep **X 0 nm**, **VBS 0.00 V**. Raise **VGS** from **0.20** to **0.28 V**. At **Y Surface** the potential rises by about **62 mV**.
+2. Repeat at **Y 100 nm** and **300 nm**. The change shrinks to **22 mV**, then to less than **1 mV**. Charge in the silicon screens the gate. Return to **Y Surface**.
+3. Choose **ID vs VGS** and turn on **Log**. Compare those same two gate settings. ID goes from **1.75 nA** to **16.9 nA**. An 80 mV gate change gives roughly a tenfold change in current magnitude here. The gate change per factor of ten is the subthreshold swing.
 
 ## Compare W and L
 
 1. Press **Reset** and choose **Top**. Increase **W** from **3.00** to **4.00 µm**. Count the contacts on one diffusion. The count goes from six to eight. Return to **W 3.00 µm**.
-2. Choose **Front** and **ID vs VDS**. Set **X +300 nm**. Press **Pin** and change **L** from **1.20** to **0.18 µm**. The dashed gold curve holds the first result. The live current at **0.10 V** changes from **8.02** to **37.75 µA**. The probe moves to **+45 nm**, halfway from the center to the gate edge.
+2. Choose **Front**. Set **X +300 nm** and choose **ID vs VDS**. Press **Pin** and change **L** from **1.20** to **0.18 µm**. The dashed gold curve holds the first result. The live current at **0.10 V** changes from **8.02** to **37.75 µA**. The probe moves to **+45 nm**, halfway from the center to the gate edge.
 3. Press **Unpin**. Look at the gate contact in **Top**. On the short device, the polysilicon widens just beyond the active region to accommodate a contact.
 
 ## Measure drain-induced barrier lowering
 
 1. Press **Reset**, choose **Front** and set **L 0.18 µm**, **VGS 0.40 V** and **VDS 0.05 V**. Leave **VBS** at zero. Select **Electrostatic potential** at **X 0 nm**, **Y Surface**.
 2. Raise **VDS** to **1.80 V**. The center moves from about **−0.137 V** to **−0.084 V**. Higher potential reduces the energy barrier for electrons. Repeat at **L 1.20 µm**. The center changes by less than 1 mV.
-3. Return to **L 0.18 µm** and **VDS 0.05 V**. Select **ID vs VGS**, enable **Log**, then press **Pin**. Raise **VDS** to **1.80 V**. At the same current magnitude the blue curve reaches the target at a lower gate drive. This horizontal shift measures DIBL.
+3. Return to **L 0.18 µm** and **VDS 0.05 V**. Select **ID vs VGS**, enable **Log**, then press **Pin**. Raise **VDS** to **1.80 V**. The blue curve reaches the same current magnitude at a lower gate drive. Divide this horizontal shift by the 1.75 V drain step to estimate DIBL.
 4. At **1.67 µA** in magnitude, the short device needs about **0.429 V** and **0.379 V**. Press **Unpin** and repeat at **L 1.20 µm**, using **0.25 µA**. The gate readings are about **0.393 V** and **0.378 V**. These crossings use interpolation between the slider steps.
+5. Now compare just the **0.05 V** readings. Shortening L raises the required gate drive from **0.393 V** to **0.429 V** in this device. DIBL compares two drain voltages at one length.
 
 ## Check the drift speed
 
 1. Press **Reset**. Choose **Front**, **L 0.18 µm**, **VGS 0.60 V**, **VDS 0.80 V** and **VBS 0 V**. Set **X +80 nm** and **Y Surface**.
 2. Select **Electric field** above the arrow. Raise **VDS** from **0.80** to **1.80 V**. The magnitude increases from about **17** to **43 V/µm**.
-3. Repeat with **Electron drift velocity**. Its magnitude rises from **98.2** to **99.7 km/s**, approaching the model limit of **100 km/s**. The **Net electron velocity** also includes diffusion. Use the numeric readout to compare speeds.
-
-Press **Reset** before continuing with the original geometry. To check one effect, hold the other controls steady and compare the reading at the same probe position.
+3. Repeat with **Electron drift velocity**. Its magnitude rises from **98.2** to **99.7 km/s**, approaching the model limit of **100 km/s**. The **Net electron velocity** also includes diffusion. The arrow measures motion at this point. Check the slope of the output curve separately for current saturation.
 
 ## Move the cut
 
-1. Select **3D** and press **Pause**. Move **Cutaway depth** to **0%** to see the whole device. Slide to **50%** to expose the channel and its probe.
+1. Press **Reset**. Select **3D** and press **Pause**. Move **Cutaway depth** to **0%** to see the whole device. Slide to **50%** to expose the channel and its probe.
 2. Choose **Top** to see all the contacts. Return to **Front**. The cut stays at **50%**. Move past the far end of the channel to see the isolation, then return to **50%** and press **Play**.
 
 ## Form a channel before applying drain bias
@@ -53,7 +71,7 @@ Press **Reset** before continuing with the original geometry. To check one effec
 ## Reproduce the drain-edge peak
 
 1. Choose **Front**, set **VGS** to **1.80 V**, **VDS** to **0.10 V** and **VBS** to **0.00 V**. Press **Pause**. The probe still responds.
-2. Set **Y** to **Surface**. Select **Electron concentration** and move **X** from **+590 nm** to **+610 nm**. The gate edge lies at +600 nm. Use the arrow keys on the slider for fine steps. The local electron density falls to the right.
+2. Set **Y** to **Surface**. Select **Electron concentration** and move **X** from **+590 nm** to **+610 nm**. The gate edge lies at +600 nm. Use the arrow keys on the slider for fine steps. The electron density falls to the right. Compare neighboring samples at the same depth, even inside the N⁺ region.
 3. Leave X at **+610 nm**. Use the menu above the arrow. Compare **Horizontal** for **Electron drift velocity** (left), **Electron diffusion velocity** (right) and **Net electron velocity** (right). Diffusion slightly exceeds drift here.
 4. Change **VDS** to **0.00 V**. The two contributions cancel. Press **Play** to see that thermal motion continues.
 
@@ -105,7 +123,7 @@ Across 7,020 independent validation points, the relative interpolation error sta
 
 ## Extract a threshold consistently
 
-Use |ID| = 100 nA × W/L with W and L in the same units. At W = 3 µm the target is 1.67 µA for L = 0.18 µm and 0.25 µA for L = 1.20 µm. Divide the drop in gate drive at that current by the drain step of 1.75 V. The apparent DIBL is about 28 mV/V for the short device and 8 mV/V for the long one. The low-bias threshold rises as L decreases in this sweep. Compare drain voltages at fixed L to distinguish DIBL from the threshold trend with length. Reading only the saturation slope mixes several effects.
+Use |ID| = 100 nA × W/L with W and L in the same units. At W = 3 µm the target is 1.67 µA for L = 0.18 µm and 0.25 µA for L = 1.20 µm. Divide the drop in gate drive at that current by the drain step of 1.75 V. The apparent DIBL is about 28 mV/V for the short device and 8 mV/V for the long one. At low drain bias these data show a reverse short-channel trend. A simple uniformly doped device can show the opposite trend. The current curves alone do not identify the implant profile.
 
 ## What the probe measures
 

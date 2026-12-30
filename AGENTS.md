@@ -10,6 +10,12 @@ Use Node.js 24. Register the model in engine/models.json, add its scene, optiona
 
 Give each device one continuously adjustable operating point. Terminal voltages drive the geometry, carriers, probe and measurements together. Selectors may change the measured quantity or the sweep axis. Put named effects, example settings and observations in Documentation. Use a single symbol per bias, W and L for MOS geometry, and one plot with a quantity selector. Reuse the shared controls for signed inputs, reference curves, logarithmic magnitudes and sweeps. Spatial plots move X. Current plots change the corresponding voltage. Keep the probe and camera steady during sweeps. Show the spatial inversion contour in place of a panel-wide surface label. Preserve the dedicated scenarios and comparisons in Layout Techniques. Label any physical cut slider **Cutaway depth**. A full crystal such as the PN junction needs no cut slider.
 
+## Teach from the operating point
+
+Check the published controls and data before reusing an old reading. Pick one question. State what stays fixed, change one quantity and compare readings at named points with units. Explain the missing physical step before introducing a formula. For a discrepancy, check sign, reference, depth and bias first. Separate the direction of force, the population at a point and the rate of charge flow through a section. Distinguish a local probe, a terminal measurement and an example calculation. Keep material beyond the controls in the full guide.
+
+When a learner already understands a step, continue from there. Keep a request to skip a derivation specific to that question. At a teaching checkpoint, keep reusable explanations and verified comparisons, update the relevant walkthrough and numerical checks, and link shared notes from the guide index. Test [the MOS examples](docs/mos-physics.md) against both polarities.
+
 ## Review reuse before finishing
 
 1. Read engine/studio.lock.json and the model's modules.json before writing a new helper. Put the component names in load order in modules.json, including an empty array if needed.

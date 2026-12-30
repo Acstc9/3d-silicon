@@ -43,6 +43,16 @@ for(const section of sections){
   assert.equal((page.match(/class="entry model"/g)||[]).length,section.entries.length);
   for(const [id] of section.entries)included(page,'href="../'+models[id].guide+'/"');
 }
+const article='docs/mos-physics.md';
+included(index,site+article);
+included(files,article);
+const notes=webGuide(checkLinks(article));
+for(const polarity of ['n','p']){
+  const guide='docs/'+polarity+'mos.md';
+  included(webGuide(read(guide)),site+article);
+  included(notes,site+guide);
+}
+assert(!/\]\((?!https:\/\/)/.test(notes),'Relative URL in MOS notes');
 const panel=read('engine/page.html');
 included(panel,'color-scheme:dark');
 included(panel,'<meta name="theme-color" content="#0b0b0c">');

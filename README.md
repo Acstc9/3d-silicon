@@ -9,6 +9,7 @@ Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) fo
 | Start with a question | Model and guide | Source |
 | --- | --- | --- |
 | If a reverse-biased junction blocks majority carriers, where does its current come from? | [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [Formation, bias and carrier collection](docs/pn-junction.md) | [Junction physics](models/pn-junction/motion.js) |
+| Where does the extra drain voltage fall? | [Reading a MOS channel](docs/mos-physics.md) · [Temperature and noise](docs/mos-physics.md#temperature-and-noise) | [Probe and threshold checks](tests/mos-size.cjs) |
 | Near the drain, how can electrons move right while the electric force points left? | [NMOS](https://3d-silicon.linearili.com/nmos/) · [Gate control, drift and diffusion](docs/nmos.md) | [Device model](models/nmos-switch/motion.js) · [Transport test](tests/transport.cjs) |
 | How does length change the influence of the drain on the source barrier? | [NMOS](docs/nmos.md#measure-drain-induced-barrier-lowering) · [PMOS](docs/pmos.md#measure-drain-induced-barrier-lowering) | [DC curves](engine/mos-dc.js) · [Checks](tests/mos-size.cjs) |
 | Why does current keep flowing past pinch-off? | [NMOS](https://3d-silicon.linearili.com/nmos/) · [Pinch-off and saturation](docs/nmos.md#watch-pinch-off-and-current-saturation) | [Inversion contour and current](engine/mos-output.js) · [Output test](tests/mos-output.cjs) |

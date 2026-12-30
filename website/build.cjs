@@ -35,6 +35,9 @@ for (const id of Object.keys(models)) {
   execFileSync(process.execPath,args,{stdio:'inherit'});
 }
 const template = read('website/index.html');
+const redirect=path.join(out,'_redirects');
+if(!check){fs.mkdirSync(out,{recursive:true});fs.writeFileSync(redirect,read('website/_redirects'));}
+if(fs.readFileSync(redirect,'utf8')!==read('website/_redirects'))throw Error('Stale redirects');
 const home = directory(template);
 if (!home.includes('href="'+project+'"')) throw Error('Missing repository link');
 copy('index.html',home);

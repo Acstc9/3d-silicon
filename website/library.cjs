@@ -10,7 +10,6 @@ const symbols = {
   references:'<path d="M20 3v8m0 18v8M8 20a12 12 0 1 0 24 0 12 12 0 1 0-24 0"/><path class="accent" d="M17 16h6m-3-3v6m-3 5h6"/>',
   serdes:'<path d="M2 20h4m8 0h4m8 0h4M6 12l8 8-8 8zM30 12l8 8-8 8z"/><rect class="accent" x="18" y="13" width="8" height="14" rx="1.5"/>',
   layout:'<rect x="4" y="5" width="32" height="30" rx="2"/><rect class="accent" x="9" y="10" width="22" height="20" rx="1"/><path d="M15 15v10m5-10v10m5-10v10"/>',
-  gds:'<path d="M3 12 20 4l17 8-17 8zM3 28l17 8 17-8"/><path class="accent" d="m3 20 17 8 17-8m-27-5 17-8m-7 2 9 4"/>'
 };
 const arrow='<i aria-hidden="true">→</i>';
 const number=i=>String(i+1).padStart(2,'0');

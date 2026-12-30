@@ -19,11 +19,13 @@ function checkLinks(file){
 checkLinks('README.md');
 const template=read('website/index.html'),home=directory(template),index=guideIndex();
 assert.deepEqual(sections.map(s=>s.route),[
-  'devices','characterization','layout','gds','feedback-and-stability',
+  'devices','characterization','layout','feedback-and-stability',
   'rf-effects','data-converters','clock-circuits','references','serdes'
 ]);
 assert.match(home,/<h1>Visualizing Semiconductors and Circuits<\/h1>\s*<p class="tagline">with interactive 3D models<\/p>/);
 assert(!home.includes('undefined'));
+assert(!home.includes('href="./gds/'));
+included(read('website/_redirects'),'/gds/ https://studio.linearili.com/gds/ 301');
 included(home,'<meta name="theme-color" content="#0b0b0c">');
 included(home,'href="./silicon.svg?v=pn1" type="image/svg+xml"');
 included(files,'silicon.svg');

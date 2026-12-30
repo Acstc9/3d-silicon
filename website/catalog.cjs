@@ -23,8 +23,6 @@ const sections = [
       ['guard-ring','Compare guard rings and triple wells. Track an injected electron and measure the local substrate voltage change.'],
       ['latch-up','Drive OUT below GND or above VDD and compare how tap spacing affects latch-up.']
     ]},
-  {route:'gds', title:'GDSII to 3D',
-    summary:'Explore chip layouts reconstructed from GDSII files.', entries:[]},
   {route:'feedback-and-stability', title:'Feedback and Stability',
     summary:'Explore loop gain, phase margin and transient response.', entries:[]},
   {route:'rf-effects', title:'RF Effects',

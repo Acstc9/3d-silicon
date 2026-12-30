@@ -73,6 +73,7 @@ async function publish() {
   await api('/pages/assets/upsert-hashes',{hashes},jwt);
   const form = new FormData();
   form.set('manifest', JSON.stringify(manifest));
+  form.append('_redirects',new File([fs.readFileSync(path.join(__dirname,'public/_redirects'))],'_redirects'));
   form.set('branch','main');
   form.set('commit_hash',sha);
   form.set('commit_message','Silicon 3D ' + sha.slice(0,12));

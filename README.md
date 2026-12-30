@@ -1,10 +1,10 @@
-# Silicon 3D
+# 3D Silicon
 
 [Open the interactive models](https://3d-silicon.linearili.com/) · [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [NMOS](https://3d-silicon.linearili.com/nmos/) · [PMOS](https://3d-silicon.linearili.com/pmos/) · [NPN](https://3d-silicon.linearili.com/npn/) · [Guard Rings](https://3d-silicon.linearili.com/guard-ring/) · [PNP](https://3d-silicon.linearili.com/pnp/) · [CMOS Latch-Up](https://3d-silicon.linearili.com/latch-up/)
 
 Explore semiconductor devices and electronic circuit concepts with interactive 3D models. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
 
-Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) for junctions and transistors or [Layout Techniques](https://3d-silicon.linearili.com/layout/) for guard rings and CMOS latch-up. The [model library](https://3d-silicon.linearili.com/) lists all ten sections.
+Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) for junctions and transistors or [Layout Techniques](https://3d-silicon.linearili.com/layout/) for guard rings and CMOS latch-up. The [model library](https://3d-silicon.linearili.com/) has nine sections. Use [Electronics 3D Studio](https://studio.linearili.com/) to [create a lesson](https://studio.linearili.com/docs/) or [open a GDSII layout](https://studio.linearili.com/gds/).
 
 | Start with a question | Model and guide | Source |
 | --- | --- | --- |
@@ -46,6 +46,8 @@ Open any file in `Exports/` directly. Each file includes its own walkthrough. Th
 ## Change a model
 
 Register each model in [the model list](engine/models.json) and write its English Markdown guide in `docs/`. Put the numbered experiments between `<!-- walkthrough -->` and `<!-- /walkthrough -->`. Give the initial settings, controls in order, where to look and the expected observation. Use second-level headings, paragraphs, bold control names and numbered lists. The same steps appear under the model title online and offline. Add a model to the [site catalog](website/catalog.cjs) when it is ready to publish. A guide slug also identifies the stable public model route.
+
+Follow the [component review](AGENTS.md) when editing a lesson. The [runtime lock](engine/studio.lock.json) pins the files maintained in [Studio](https://github.com/Acstc9/electronics-3d-studio). Each lesson records shared additions and local behavior in `reuse.json`.
 
 Each model's `modules.json` lists its shared modules in load order. Edit `motion.js` for carrier motion or `scene.js` for the presentation. The MOS models share a [section solver](engine/mos-section.js) and [interactive view](engine/mos-view.js). [The viewer](engine/viewer.js) handles the camera and layers. [The build script](engine/build.cjs) embeds the dependencies, controls and model in a single HTML file.
 

@@ -1,0 +1,17 @@
+# 3D Silicon
+
+This repository owns lessons and the nine-section course directory. [Electronics 3D Studio](https://github.com/Acstc9/electronics-3d-studio) owns the reusable renderer, authoring tools and GDSII viewer. A pinned engine snapshot makes standalone builds work offline. The lesson-specific models, semiconductor section solvers and device data stay here.
+
+## Build a lesson
+
+Use Node.js 24. Register the model in engine/models.json, add its scene, optional motion, controls and numbered Markdown guide, then add an entry in website/catalog.cjs only for an intended public lesson. Put Documentation directly below the title. Verify the actual starting controls, a comparison and the predicted reading. Keep the dark grid, one compact panel, fixed finish, slow playback and manual camera. Give each terminal a single centered name and live voltage where applicable.
+
+## Review reuse before finishing
+
+1. Read engine/studio.lock.json and the model's modules.json before writing a new helper. Put the component names in load order in modules.json, including an empty array if needed.
+2. When an addition belongs in other lessons, implement and test it in the Studio source. Materials, particles, reusable probes, physical solvers and interaction controls are likely examples. Leave operating points and experiment-specific geometry or narration with the lesson.
+3. From the matching Studio checkout, run `node scripts/sync.cjs /path/to/3d-silicon`. Review the snapshot diff. Avoid hand-editing files listed in the lock.
+4. Complete models/<id>/reuse.json. List new shared module names under promoted, or [] if none. In local describe the lesson-specific work. Revisit this decision after a significant change. Record a specific follow-up if the Studio checkout is unavailable.
+5. Run `node --test tests/*.cjs`, `node website/build.cjs` and `node website/build.cjs --check`. A missing component, incomplete review or drift from the runtime lock fails the build. Inspect the actual lesson on desktop and mobile. Keep private layouts and raw input data out of public files.
+
+On main the existing production workflow publishes the selected pages after validation. The old /gds route redirects to Studio.

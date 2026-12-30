@@ -73,7 +73,7 @@ function meterReading(bias){
         const half=200*edge/width,xp=100-half,xn=100+half;
         const dy=18*drop/(builtIn+limit),yp=23+dy,yn=23-dy;
         edges.style.opacity=drop>0?'.67':'0';
-        line.style.stroke=drop>0?'':'#7385a8';
+        line.style.stroke=drop>0?'':'#bac3df';
         barrier.textContent=drop.toFixed(2)+' V';
         band.setAttribute('x',xp);band.setAttribute('width',2*half);
         edges.setAttribute('d',`M${xp} 0v46M${xn} 0v46`);
@@ -168,7 +168,7 @@ function meterReading(bias){
       };
     },
     build(api){
-      const {T,add,groups,texture,paint}=api;
+      const {T,add,groups,texture,paint,captionColors}=api;
       const circuit=externalCircuit(api);
       const edge=pnPhysics.edge,showBand={value:1};
       // Both halves share the same mirrored concentration profile. Sampling
@@ -202,7 +202,7 @@ function meterReading(bias){
       function label(layer,text,ink,x,w,h){
         const map=texture(Math.round(176*w/h),176,(ctx,u,v)=>{
           ctx.font='600 116px "Helvetica Neue",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-          ctx.lineWidth=14;ctx.strokeStyle='rgba(250,252,255,.94)';ctx.lineJoin='round';
+          ctx.lineWidth=14;ctx.strokeStyle=captionColors.outline;ctx.lineJoin='round';
           ctx.strokeText(text,u/2,v*.54,u*.95);ctx.fillStyle=ink;ctx.fillText(text,u/2,v*.54,u*.95);
         });
         const sprite=add(layer,new T.Sprite(new T.SpriteMaterial({
@@ -211,16 +211,16 @@ function meterReading(bias){
         sprite.renderOrder=8;sprite.userData.passThrough=true;sprite.scale.set(w,h,1);
         labels.push(sprite);
       }
-      label('body','P-type','#aa4035',-(X+edge)/2,1.32,.395);
-      label('depletion','Depletion region','#615084',0,2.37,.326);
-      label('body','N-type','#1659ae',(X+edge)/2,1.32,.395);
+      label('body','P-type',captionColors.p,-(X+edge)/2,1.32,.395);
+      label('depletion','Depletion region',captionColors.junction,0,2.37,.326);
+      label('body','N-type',captionColors.n,(X+edge)/2,1.32,.395);
 
-      label('body','Intrinsic silicon','#475f82',0,2.25,.37);
-      label('depletion','Electric field','#615084',0,1.83,.326);
+      label('body','Intrinsic silicon',captionColors.text,0,2.25,.37);
+      label('depletion','Electric field',captionColors.junction,0,1.83,.326);
       const fieldLabel=labels[4];
       // The electric field points toward P. The electron force is opposite.
       const fieldArrow=add('depletion',new T.Group(),0,Y+.59,0);
-      const ink=new T.MeshBasicMaterial({color:0x7056b9,toneMapped:false,transparent:true,depthWrite:false});
+      const ink=new T.MeshBasicMaterial({color:0xb9a2ff,toneMapped:false,transparent:true,depthWrite:false});
       for(const [shape,x] of [[new T.CylinderGeometry(.022,.022,1.56,16),.09],[new T.ConeGeometry(.105,.24,24),-.795]]){
         const part=new T.Mesh(shape,ink);part.position.x=x;part.rotation.z=Math.PI/2;
         part.userData.passThrough=true;fieldArrow.add(part);

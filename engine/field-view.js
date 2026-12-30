@@ -12,10 +12,10 @@ function electronForce({ex,ey}){
 // The three velocity readings share a second scale in m/s.
 const probeArrowPath='M12 52H245V10L372 72 245 134V92H12Z';
 const probeVectors={
-  force:{color:'#0b4379',unit:'pN'},field:{color:'#7543bc',unit:'V/µm'},
-  drift:{color:'#0959a7',name:'Drift velocity'},
-  diffusion:{color:'#9b4a0a',name:'Diffusion velocity'},
-  net:{color:'#006857',name:'Net velocity'}
+  force:{color:'#89caff',unit:'pN'},field:{color:'#ceb1ff',unit:'V/µm'},
+  drift:{color:'#77baff',name:'Drift velocity'},
+  diffusion:{color:'#ffb477',name:'Diffusion velocity'},
+  net:{color:'#67e7c8',name:'Net velocity'}
 };
 // Mean electron motion, not conventional current. For nondegenerate silicon,
 // n=ni exp((psi-Vn)/VT). Thus -D grad(log n)=mu (grad Vn + E).
@@ -92,7 +92,7 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
   const ctx=tex.image.getContext('2d'),u=tex.image.width/W;
   ctx.scale(u,u);ctx.lineCap='round';ctx.lineJoin='round';ctx.textBaseline='middle';
   const cx=W/2,x0=cx-half,x1=cx+half,top=.64,bottom=2.45;
-  const blue='#116fce',ink='#174b84',soft='#5b7287';
+  const blue='#6bbaff',ink='#e9f1ff',soft='#bcc7d6';
   function textAt(t,x,y,size,color,align='center',weight=560){
     ctx.font=weight+' '+size+'px "Helvetica Neue", Arial, sans-serif';
     ctx.fillStyle=color;ctx.textAlign=align;
@@ -133,7 +133,7 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
     textAt(density?carrier+' concentration':energy?carrier+' potential energy':'Electrostatic potential',x0,.268,.251,ink,'left',620);
     textAt(density?densityLabel(v,reference):label(energy?local.u:v),x1,.268,density ? .241:.278,blue,'right',650);
     const ref=density?reference:source;
-    stroke(x0,y(ref),x1,y(ref),'#aec6d9',.012);
+    stroke(x0,y(ref),x1,y(ref),'#687485',.012);
     textAt(density?'1× D':energy?'0 eV':holes?'1.8 V':'0 V',x0-.12,y(ref),.19,soft,'right',510);
     const trace=data=>{
       ctx.beginPath();
@@ -170,7 +170,7 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
   const glyphs={};
   for(const [mode,{color}] of Object.entries(probeVectors)){
     glyphs[mode]=api.texture(384,144,c=>{
-      c.lineJoin='round';c.lineWidth=15;c.strokeStyle='#f6feff';c.stroke(outline);
+      c.lineJoin='round';c.lineWidth=15;c.strokeStyle='#152236';c.stroke(outline);
       c.fillStyle=color;c.fill(outline);
     });
   }

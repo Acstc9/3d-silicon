@@ -27,7 +27,7 @@ function mosView(d,mos){
   }
   const carriers=[
     ['field','Probe arrow',probeVectors.force.color,'Drag the ring in silicon to sample the selected vector. Arrow length uses a compressed scale.'],
-    ['energy','Probe profile','#136fd6','The curve follows the probe depth. Drag along it to change X.'],
+    ['energy','Probe profile','#6bbaff','The curve follows the probe depth. Drag along it to change X.'],
     ['electrons','Free electrons','#0876f4',pChannel?'Conduction electrons in the N-well and N⁺ tap':'Mobile electrons in the diffusions and channel'],
     ['holes','Holes','#ed392e','Vacancies moving as neighboring valence electrons fill them'],
     ['transfer','Bond transfers','#0876f4','Valence electrons filling an adjacent vacancy through the shared atom'],
@@ -352,12 +352,12 @@ function mosView(d,mos){
       document.getElementById('panel').classList.toggle('outside-channel',!across);
       for(const id of ['field-key','bulk'])document.getElementById(id).inert=!across;
       if(across)for(const side of [-1,1]){
-        if(pChannel)mark('sd','P⁺','#983843',side*(outer-.26),-.72,front+.012,.50,.29,'front');
+        if(pChannel)mark('sd','P⁺','#fff6f3',side*(outer-.26),-.72,front+.012,.50,.29,'front');
         else mark('sd','N⁺','#fbfdff',side*3.55,-.87,front+.012,.50,.29,'front');
       }
       // Draw each tag on the cut face of its own trench, not on silicon.
       for(const [left,right] of across?[[bodyTap.left,bodyTap.x-bodyTap.half],[bodyTap.x+bodyTap.half,-outer],[outer,dieX]]:[[bodyTap.left,dieX]])
-        mark('sti','STI','#476077',(left+right)/2,-.87,front+.025,.60,.29,'front');
+        mark('sti','STI','#2c4050',(left+right)/2,-.87,front+.025,.60,.29,'front');
       mark('body',pChannel?'N-well':'P-type','#fffcf6',0,base+.29,front+.013,1.10,.31,'front');
       // Keep the metallurgical junction separate from the continuous
       // majority carrier deficit, which comes from the live potential solution.

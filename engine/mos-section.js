@@ -30,7 +30,7 @@ function addBodyTerminal(device,api,front,tapLabel='P⁺'){
   if(front>za+.025)mark('metal','B','#fff',x,(metalTop+bottom)/2,Math.min(front,zb)+.006,.455,.46,'end');
   mark('metal','B','#fff',x,metalTop+.012,0,.74,.78,'plan');
   if(Math.abs(front)>=a)return;
-  if(tapLabel==='N⁺')mark('sd',tapLabel,'#255d93',x+.52,-.72,front+.012,.50,.29,'front');
+  if(tapLabel==='N⁺')mark('sd',tapLabel,'#f2faff',x+.52,-.72,front+.012,.50,.29,'front');
   else mark('sd',tapLabel,'#fff',x,-.87,front+.012,.50,.29,'front');
 }
 

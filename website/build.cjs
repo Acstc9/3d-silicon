@@ -15,7 +15,7 @@ function copy(relative, text) {
   if (!pending.delete(relative)) throw Error('Unexpected site file: '+relative);
   if (relative.endsWith('.html')) {
     const icon = relative==='index.html' ? './silicon.svg' : '../silicon.svg';
-    if(!text.includes('<link rel="icon" href="'+icon+'" type="image/svg+xml">')) throw Error('Missing tab icon on '+relative);
+    if(!text.includes('<link rel="icon" href="'+icon+'?v=pn1" type="image/svg+xml">')) throw Error('Missing tab icon on '+relative);
   }
   const file = path.join(out, relative);
   if (!check) {
@@ -58,7 +58,7 @@ for (const id of published) {
     throw Error('Missing guide in '+id);
   const online = html
     .replaceAll('https://raw.githubusercontent.com/Acstc9/3d-silicon/main/'+file,site+file)
-    .replace('</title>', '</title>\n<link rel="icon" href="../silicon.svg" type="image/svg+xml">');
+    .replace(/href="data:image\/svg\+xml;base64,[^"]+"/, 'href="../silicon.svg?v=pn1"');
   if (!online.includes('rel="help" type="text/markdown" href="'+site+file+'"')) throw Error('Missing Markdown in '+id);
   copy(guide+'/index.html',online);
   copy(file,webGuide(read(file)));

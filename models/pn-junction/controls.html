@@ -28,17 +28,17 @@
     <title id="bias-description">Electrostatic potential from P to N. Violet marks the depletion region.</title>
     <defs>
       <linearGradient id="potential-ink" gradientUnits="userSpaceOnUse" x1="0" x2="200">
-        <stop offset="0" stop-color="#be5040"/><stop offset=".31" stop-color="#be5040"/>
-        <stop offset=".50" stop-color="#7663ac"/>
-        <stop offset=".69" stop-color="#2466be"/><stop offset="1" stop-color="#2466be"/>
+        <stop offset="0" stop-color="var(--red)"/><stop offset=".31" stop-color="var(--red)"/>
+        <stop offset=".50" stop-color="var(--violet)"/>
+        <stop offset=".69" stop-color="var(--blue)"/><stop offset="1" stop-color="var(--blue)"/>
       </linearGradient>
     </defs>
-    <rect x="0" y="0" width="100" height="46" fill="#fff2ef"/>
-    <rect x="100" y="0" width="100" height="46" fill="#ebf5ff"/>
-    <rect id="potential-band" height="46" fill="#e9e5f7"/>
-    <path id="potential-edges" stroke="#9385b8" stroke-dasharray="2 2" stroke-width=".85" opacity=".67"/>
+    <rect x="0" y="0" width="100" height="46" fill="#352221"/>
+    <rect x="100" y="0" width="100" height="46" fill="#1c293b"/>
+    <rect id="potential-band" height="46" fill="#382c4f"/>
+    <path id="potential-edges" stroke="#c2a2f8" stroke-dasharray="2 2" stroke-width=".85" opacity=".67"/>
     <path id="potential-line" stroke="url(#potential-ink)" stroke-width="2.3" stroke-linecap="round"/>
-    <text x="8" y="15" fill="#ab4435">P</text><text x="192" y="39" fill="#255c9d" text-anchor="end">N</text>
+    <text x="8" y="15" fill="var(--red)">P</text><text x="192" y="39" fill="var(--blue)" text-anchor="end">N</text>
   </svg>
   <div class="row" id="origins" hidden>
     <label for="origin">Origin</label>

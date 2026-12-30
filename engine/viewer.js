@@ -195,8 +195,8 @@ function createViewer(spec) {
         c.fillStyle=ink;c.font='600 174px "Helvetica Neue", Arial, sans-serif';
         c.textAlign='center';c.textBaseline='middle';
         // An etched edge keeps lettering legible on specular highlights.
-        c.lineJoin='round';c.lineWidth=where==='top'?11:7;
-        c.strokeStyle=where==='top'?'rgba(11,40,98,.64)':'rgba(17,39,53,.38)';
+        c.lineJoin='round';c.lineWidth=where==='top'?11:where==='front'?13:7;
+        c.strokeStyle=where==='top'?'rgba(11,40,98,.64)':where==='front'?'rgba(17,32,53,.68)':'rgba(17,39,53,.38)';
         c.shadowColor='rgba(13,35,68,.32)';c.shadowBlur=7;c.shadowOffsetY=4;
         c.strokeText(text,u/2,v*.55,u*.97);c.shadowColor='transparent';
         c.fillText(text,u/2,v*.55,u*.97);
@@ -235,8 +235,8 @@ function createViewer(spec) {
       'void main(){',
       '  vec2 q=pos/spacing;',
       '  float fade=1.-smoothstep(.48,1.72,length(pos)/extent);',
-      '  float alpha=(.145*lines(q,1.0)+.085*lines(q/4.,1.23))*fade*strength;',
-      '  gl_FragColor=vec4(.35,.49,.60,alpha);',
+      '  float alpha=(.19*lines(q,1.05)+.129*lines(q/4.,1.23))*fade*strength;',
+      '  gl_FragColor=vec4(.67,.70,.76,alpha);',
       '}'
     ].join('\n')
   }));
@@ -352,7 +352,9 @@ function createViewer(spec) {
     }
     return retained.get(id);
   }
-  const api={T,box,paint,profile,pad,mark,materials,footprint,texture,add,groups,retain,
+  // Screen-facing labels can cross the backdrop, grid and translucent silicon.
+  const captionColors={text:'#f0f3f8',p:'#ffc2b2',n:'#b4dbff',junction:'#d3bcff',outline:'rgba(9,14,23,.83)'};
+  const api={T,box,paint,profile,pad,mark,materials,footprint,texture,add,groups,retain,captionColors,
     get plane(){return spec.fullPlan?front:Infinity;}};
   const slicing=el('slicing');
   slicing.hidden=!spec.fullPlan;

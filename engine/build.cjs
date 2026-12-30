@@ -50,7 +50,10 @@ for (const [placeholder, js] of Object.entries(slots)) {
 }
 const title = model?.title || 'Semiconductor 3D';
 const {help,link,dialog} = require('./guide.cjs').guideMarkup(model,model && read(root,'docs/'+model.guide+'.md'));
+// Offline exports carry the same PN crystal without a network request.
+const icon = Buffer.from(read(root,'website/silicon.svg')).toString('base64');
 const html = page
+  .replace('<!--ICON-->', '<link rel="icon" href="data:image/svg+xml;base64,'+icon+'" type="image/svg+xml">')
   .replace('<title>Semiconductor 3D</title>', '<title>' + title + ' · Silicon 3D</title>')
   .replace('<!--GUIDE-->', () => help)
   .replace('<!--DOCUMENTATION-->', () => link)

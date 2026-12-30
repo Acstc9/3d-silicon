@@ -10,16 +10,17 @@ nav{margin:11px 0 7px}
 #read-heading{font-size:13px;font-weight:610;margin:0 0 4px}
 #readings .row span{font-weight:450}
 .choice{display:flex;gap:4px;margin:3px 0 8px}
-.choice button{border-radius:7px;padding:6px 0;flex:1;color:#244b7a;background:#edf3fb;font-size:12px;font-weight:550}
-.choice button:enabled:hover,.choice button[aria-pressed=true]{background:#224c79;color:#fff}
+.choice button{border-radius:7px;padding:6px 0;flex:1;color:var(--ink);background:var(--control);font-size:12px;font-weight:550}
+.choice button:enabled:not([aria-pressed=true]):hover{background:var(--hover)}
+.choice button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 #experiment button:disabled,#panel #play:disabled,#timeline:disabled{opacity:.55;cursor:default}
 #pair{display:flex;gap:7px;margin:5px 0}
-#pair div{flex:1;background:#f1f6fe;position:relative;padding:6px 8px;border-radius:8px;overflow:hidden;color:#245794;font-size:11px}
-#pair div+div{background:#fff2ee;color:#a04332}
+#pair div{flex:1;background:#1c293b;position:relative;padding:6px 8px;border-radius:8px;overflow:hidden;color:var(--blue);font-size:11px}
+#pair div+div{background:#352221;color:var(--red)}
 #pair i{position:absolute;left:0;bottom:0;height:3px;background:currentColor;width:var(--drive,0%)}
 #pair output{display:block;font-weight:600;color:inherit}
-#phase{color:#244e78;font-weight:600}
-#phase[data-held=true]{color:#b33e1d}
+#phase{color:#adcffd;font-weight:600}
+#phase[data-held=true]{color:#ffac8a}
 #phase[data-recovered=true]{color:var(--accent)}
 #timeline{margin:0;height:18px}
 #playhead{padding:6px 0;border-top:1px solid var(--line)}

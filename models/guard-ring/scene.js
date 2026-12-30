@@ -136,7 +136,7 @@ createViewer({
   },
   build(api,front){
     const cut=front<Z-.0001,limit=front,central=Math.abs(front)<1.46;
-    const {T,groups,materials:m,paint,mark,box,pad,footprint,add,texture}=api;
+    const {T,groups,materials:m,paint,mark,box,pad,footprint,add,texture,captionColors:ink}=api;
     const cuts=[],masks=[],rearBars=[];
     function batch(min,max,side,draw){
       const counts=Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.children.length]));
@@ -325,29 +325,29 @@ createViewer({
     }
     let substrateLabel,pocketLabels;
     batch(3,3,'cut',()=>{
-      caption('labels','Deep N-well   ·   +1.8 V',3.76,-3.02,.05,4.95,.45,'#103f72');
-      pocketLabels=pTag(v=>caption('labels','Isolated P-well   ·   '+v,cx,-1.80,.054,4.86,.43,'#853f46'));
+      caption('labels','Deep N-well   ·   +1.8 V',3.76,-3.02,.05,4.95,.45,ink.n);
+      pocketLabels=pTag(v=>caption('labels','Isolated P-well   ·   '+v,cx,-1.80,.054,4.86,.43,ink.p));
     });
     batch(0,3,'cut',()=>{
       for(const {x} of rails){
-        markFace(x===8.4?'P⁺':'N⁺',x,-.28,.58,.32,x===8.4?'#8c3440':'#124f8d');
+        markFace(x===8.4?'P⁺':'N⁺',x,-.28,.58,.32,ink.text);
       }
-      markFace('STI',-4.27,-.39,.83,.32,'#476378');
-      substrateLabel=caption('labels','P-type substrate',cx,-5.24,.028,3.94,.405,'#754157');
+      markFace('STI',-4.27,-.39,.83,.32,ink.text);
+      substrateLabel=caption('labels','P-type substrate',cx,-5.24,.028,3.94,.405,ink.p);
     });
     for(const [level,band] of [[1,g.p],[2,g.n]])batch(level,3,'cut',()=>{
       ringSpan=band[1]-.4;
       for(const [a,b] of guardBands(band)){
         const x=(a+b)/2;
-        markFace(level===1?'P⁺':'N⁺',x,-.28,.55,.32,level===1?'#862534':'#124f8d');
-        if(level===2)markFace('N-well',x,-1.87,1.54,.34,'#1a497a');
+        markFace(level===1?'P⁺':'N⁺',x,-.28,.55,.32,ink.text);
+        if(level===2)markFace('N-well',x,-1.87,1.54,.34,ink.text);
       }
     });
     function caption(layer,text,x,y,z,w,h,color){
       const map=texture(Math.round(140*w/h),140,(c,width,height)=>{
         c.font='600 91px "Helvetica Neue", Arial, sans-serif';c.textAlign='center';
-        c.textBaseline='middle';c.lineWidth=18;c.lineJoin='round';
-        c.strokeStyle='rgba(255,255,255,.93)';c.strokeText(text,width/2,height*.53,width*.95);
+        c.textBaseline='middle';c.lineWidth=13;c.lineJoin='round';
+        c.strokeStyle=layer==='potential'?'rgba(255,255,255,.93)':ink.outline;c.strokeText(text,width/2,height*.53,width*.95);
         c.fillStyle=color;c.fillText(text,width/2,height*.53,width*.95);
       });
       const sprite=new T.Sprite(new T.SpriteMaterial({map,depthTest:false,depthWrite:false,toneMapped:false}));
@@ -362,15 +362,15 @@ createViewer({
       return line;
     }
     const indicators=[];
-    batch(0,2,'any',()=>caption('labels','Body tap',8.4,2.57,-.68,2.5,.50,'#214663'));
-    batch(3,3,'any',()=>caption('labels','Substrate tap',8.4,2.57,-.68,3.35,.46,'#214663'));
+    batch(0,2,'any',()=>caption('labels','Body tap',8.4,2.57,-.68,2.5,.50,ink.text));
+    batch(3,3,'any',()=>caption('labels','Substrate tap',8.4,2.57,-.68,3.35,.46,ink.text));
     batch(0,3,'any',()=>{
       for(const [x,txt,w] of [[-6.6,'Noisy N⁺ injector',4.65],[cx,'Sensitive NMOS',4.6]]){
         const z=x===cx?-1.72:-.68;
-        stem('labels',x,1.34,2.28,z,0x6790aa);
-        caption('labels',txt,x,2.57,z,w,.5,'#214663');
+        stem('labels',x,1.34,2.28,z,0xabc7dc);
+        caption('labels',txt,x,2.57,z,w,.5,ink.text);
       }
-      stem('labels',8.4,1.34,2.28,-.68,0x6790aa);
+      stem('labels',8.4,1.34,2.28,-.68,0xabc7dc);
     });
 
     batch(0,3,'cut',()=>{
@@ -380,8 +380,8 @@ createViewer({
           new T.MeshBasicMaterial({color:tone,depthTest:false,depthWrite:false,transparent:true,toneMapped:false})),x,y,.04);
         dot.userData.passThrough=true;dot.renderOrder=r2>.18?7:8;
       }
-      probeExtras.push(stem('probe',x,y-.18,y-.78,.043,0x375e9b));
-      const display=caption('probe','Body',x,y-1.06,.044,3.26,.41,'#214677');
+      probeExtras.push(stem('probe',x,y-.18,y-.78,.043,0xb4dbff));
+      const display=caption('probe','Body',x,y-1.06,.044,3.26,.41,ink.n);
       probeExtras.push(display);
       const map=display.material.map;
       indicators.push(()=>{

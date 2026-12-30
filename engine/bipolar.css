@@ -9,26 +9,26 @@ nav{margin:12px 0 10px}
 #npn sub{line-height:0;font-size:.74em}
 #npn small{font-weight:430;color:var(--sub);font-size:12px;margin-left:4px}
 #npn .fine{font-size:11.5px;font-weight:500;color:var(--sub)}
-#npn .fine span+span{color:#3a5764}
+#npn .fine span+span{color:var(--ink)}
 #npn .meter{margin-top:5px}
 #npn input[type=range]{margin:0;height:21px}
 #junctions{padding:5px 0 7px;border-bottom:1px solid var(--line)}
 #junctions .row{display:grid;grid-template-columns:33px 1fr auto;line-height:21px;font-weight:520;font-size:12px}
-#junctions span:nth-child(2){font-size:11.5px;color:#657684}
-#junctions span[data-polarity="1"]{color:#167066}
-#junctions span[data-polarity="-1"]{color:#6759ae}
+#junctions span:nth-child(2){font-size:11.5px;color:var(--sub)}
+#junctions span[data-polarity="1"]{color:var(--mint)}
+#junctions span[data-polarity="-1"]{color:var(--violet)}
 #values{padding:7px 0 5px}
 #values .fine{margin-bottom:3px}
 #values .row:not(.fine){line-height:22px;font-weight:500;font-size:12.5px}
 #values output{color:inherit;font-weight:600}
-#values .c{color:#2159b2}
-#values .b{color:#ae4a31}
+#values .c{color:var(--blue)}
+#values .b{color:var(--red)}
 #plot-controls{gap:6px;margin:1px -3px 8px;font-size:11.5px}
-#quantity{background:transparent;border:0;color:#224b78;cursor:pointer;font:inherit;padding:3px 0;min-width:0;flex:1}
-#follow{width:100%;border-radius:8px;padding:7px 3px;background:#e8f0fb;color:#224974;font-size:12px;font-weight:580}
-#follow:hover{background:#dbe9fc}
+#quantity{background:transparent;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:3px 0;min-width:0;flex:1}
+#follow{width:100%;border-radius:8px;padding:7px 3px;background:var(--control);color:var(--ink);font-size:12px;font-weight:580}
+#follow:hover{background:var(--hover)}
 #follow:disabled{opacity:.55;cursor:default}
-#phase{color:#225393;font-size:12px;margin-top:4px;text-align:center}
+#phase{color:var(--blue);font-size:12px;margin-top:4px;text-align:center}
 #playback{border-top:1px solid var(--line);margin-top:10px;padding-top:9px}
 #playback .tempo{margin-top:4px}
 #playback input{margin:0 0 5px}
@@ -50,4 +50,4 @@ nav{margin:12px 0 10px}
   #follow{padding:5px 0}#playback:not([hidden]){margin:6px 0;padding-top:6px}#panel{padding-block:10px}
 }
 #npn-plot[hidden],#npn-tags[hidden]{display:none!important}
-#limit{font-size:11px;color:#96571c}
+#limit{font-size:11px;color:#ffbd79}

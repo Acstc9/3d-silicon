@@ -25,7 +25,7 @@ function npnPlot(transport,sign){
   }
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);slide(e);};
   canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))slide(e);};
-  const blue='#255fb6',orange='#b84a2e',dark='#203f66',gray='#526779';
+  const blue='#87bfff',orange='#ff9980',ink='#f3f3f3',gray='#babdc5';
   function draw(left,top,width,height,show){
     const d=transport.bias,output=npnEl('quantity').value==='output';
     canvas.hidden=!show||height<88||width<236;
@@ -70,22 +70,22 @@ function npnPlot(transport,sign){
       drawn.push(yy);
       const label=output?npnCurrent(+value.toPrecision(2)):npnCurrent(value);
       text(label,a-7,yy,gray,'right',fs-1);
-      stroke(a,yy,b,yy,value===0?'#a5b5c4':'#dbe3ec');
+      stroke(a,yy,b,yy,value===0?'#7a7e86':'#414349');
     }
     for(let i=0;i<=4;i++){
       const val=min+i*range/4;
       text(+val.toFixed(2)+'',x(val),h+12,gray,'center',fs-1);
     }
     const title=output?'Collector current':small?'Magnitude':'Current magnitude';
-    text(title,a,10,dark,'left',fs+1,650);
-    text(output?'VCE (V)':'VBE (V)',b,10,dark,'right',fs,600);
+    text(title,a,10,ink,'left',fs+1,650);
+    text(output?'VCE (V)':'VBE (V)',b,10,ink,'right',fs,600);
     if(!output){
       text('|IC|',a+w*.53,10,blue,'center',fs+1,650);
       text('|IB|',a+w*.67,10,orange,'center',fs+1,650);
     }
-    if(min<0&&min+range>0)stroke(x(0),y0,x(0),h,"#c1ccd7");
+    if(min<0&&min+range>0)stroke(x(0),y0,x(0),h,"#5e6269");
     const operating=x(output?d.ce:d.be);
-    stroke(operating,y0,operating,h,'#aabccd',1);
+    stroke(operating,y0,operating,h,'#9599a2',1);
     for(const field of output?['ic']:['ic','ib']){
       const tone=field==='ic'?blue:orange;
       ctx.beginPath();let pen=false;
@@ -99,7 +99,7 @@ function npnPlot(transport,sign){
       ctx.lineJoin='round';ctx.strokeStyle=tone;ctx.lineWidth=2.2;ctx.stroke();
       if(output||abs(d[field])>=1e-15){
         ctx.beginPath();ctx.arc(operating,y(d[field]),small?3.4:4.3,0,2*Math.PI);
-        ctx.fillStyle='white';ctx.fill();ctx.lineWidth=2.3;ctx.stroke();
+        ctx.fillStyle='#17181b';ctx.fill();ctx.lineWidth=2.3;ctx.stroke();
       }
     }
   }

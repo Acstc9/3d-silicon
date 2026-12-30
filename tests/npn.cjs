@@ -17,7 +17,7 @@ test('NPN is available under Basic Semiconductor Devices and links both guides',
   const guide=require('../engine/guide.cjs').guideMarkup(models.npn,read('docs/npn.md'));
   assert(guide.dialog.includes(project+'/blob/main/docs/npn.md'));
   assert(guide.dialog.includes('https://raw.githubusercontent.com/Acstc9/3d-silicon/main/docs/npn.md'));
-  for(const name of ['Track an electron','Cutaway','Front','Top','Output characteristic','Gummel plot'])assert(guide.dialog.includes(name));
+  for(const name of ['Track an electron','Cutaway depth','Front','Top','Output characteristic','Gummel plot'])assert(guide.dialog.includes(name));
   assert(read('docs/npn.md').includes(site+'npn/'));
 });
 

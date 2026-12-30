@@ -10,8 +10,8 @@ const sections = [
     summary:'Explore junctions, channels and the motion of charge carriers.',
     entries:[
       ['pn-junction','Watch the junction form and follow carriers under forward and reverse bias.'],
-      ['nmos-switch','Form a channel, compare drift and diffusion, then sweep the drain through pinch-off.'],
-      ['pmos-switch','Lower the gate voltage and follow holes through the channel.'],
+      ['nmos-switch','Adjust the terminal voltages and follow electron flow through a four-terminal NMOS.'],
+      ['pmos-switch','Adjust the terminal voltages and follow hole motion through a four-terminal PMOS.'],
       ['npn','Follow an electron through the base and see how bias changes the collector current.'],
       ['pnp','Follow holes from a P⁺ emitter through the N-well into the substrate collector.']
     ]},

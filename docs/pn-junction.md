@@ -5,25 +5,25 @@
 **Why can a reverse-biased diode collect an electron?** The barrier opposes an electron trying to cross from N to P. An electron already on the P side approaches the same barrier from the other direction. If it reaches the depletion region, the electric field sweeps it into N.
 
 <!-- walkthrough -->
-Start with **Formation** to see how the barrier forms. Use **Bias** to change it with the external voltage source. P is on the left and N is on the right. The **+** beside the meter marks the higher voltage. The signs swap when you reverse the bias and disappear at zero.
+The junction opens at zero bias. Move **Bias (P − N)** to set the voltage. Drag **Time** toward **Intrinsic silicon** to inspect how the junction formed.
 
 ## Watch the junction form
 
-1. Choose **Formation**. Drag the **Formation timeline** to the left. Moving the slider pauses the animation. At **Intrinsic silicon**, follow the bonds across the whole crystal.
+1. Drag **Time** all the way to the left. This pauses the animation. At **Intrinsic silicon**, follow the bonds across the whole crystal.
 2. Advance to **Doping**. Look for gold B⁻ on the left and green P⁺ on the right. A phosphorus donor releases an electron. A boron acceptor takes a bond electron and leaves a hole. The charged dopants stay on their lattice sites.
 3. Move slowly through **Diffusion** and **Built-in field**. Electrons spread from N to P and holes from P to N. Watch the violet band widen as the exposed ions create a field pointing from N to P.
-4. Stop at **Equilibrium** and press **Play** if paused. Mobile charges still move. Drift and diffusion balance for each species. Use **Replay formation** to start again.
+4. Move to **Equilibrium** and press **Play** if paused. Mobile charges still move. Drift and diffusion balance for each species. Press **Replay formation** beside the slider to start again. Moving **Bias (P − N)** returns to the finished junction.
 
 ## Find the source of reverse current
 
-1. Choose **Bias**. Set **Bias (P − N)** to **0.00 V** and read **Junction barrier**. It is about **0.62 V**. Set **−0.30 V**. The barrier rises to **0.92 V**, the violet region widens and the **Origin** menu appears.
-2. Choose **P-side electron** and let the animation play. Follow the next marked blue sphere on the left. Once it reaches the violet region, the field sweeps it to the right into N.
-3. Switch to **N-side hole**. Follow the marked red vacancy from the right toward P. Then select **Depletion pair** and look inside the violet region. The electron and hole start together and separate in opposite directions.
-4. Return to **All origins**. Watch several events. Each choice highlights a path that can contribute to reverse current.
+1. Set **Bias (P − N)** to **0.00 V**. Read **0.62 V** at **Junction barrier**. Set the bias to **−0.30 V**. The barrier rises to **0.92 V** and the violet region widens.
+2. Press **Play** if paused. When the caption reads **Thermal pair in P**, follow the marked blue electron from the P side toward N.
+3. At **Thermal pair in N**, follow the marked red vacancy from the right toward P.
+4. At **Depletion pair**, watch the field separate the two carriers. Keep the same voltage and compare several events.
 
 ## Compare forward bias
 
-1. Move **Bias (P − N)** from **0.00 V** to **+0.30 V**. Look for a **0.32 V** barrier and a narrower violet band. The reverse-only menu disappears.
+1. Move **Bias (P − N)** from **0.00 V** to **+0.30 V**. Look for a **0.32 V** barrier and a narrower violet band.
 2. Watch carriers cross the junction and follow the external leads to the contacts. The source maintains the bias while the contacts replace or remove charge. Return to **0.00 V** and compare the current ratio.
 
 ## Follow a single bond
@@ -79,7 +79,7 @@ $$
 \frac{I}{I_S}=\exp(V/V_T)-1.
 $$
 
-At zero bias the ratio is zero. At −0.30 V it is close to −1. The three **Origin** examples illustrate paths for minority carriers. Thermal generation inside the depletion region is a separate mechanism and contributes no additional term to this displayed ratio.
+At zero bias the ratio is zero. At −0.30 V it is close to −1. P-side electrons and N-side holes supply the diffusion current. Thermal generation inside the depletion region contributes a separate current, omitted from this displayed ratio.
 
 The animation compresses the current range using an inverse hyperbolic sine. Particle counts, timing and wire motion show selected events. Use the numeric readout for current ratios. The formation timeline orders events for inspection.
 

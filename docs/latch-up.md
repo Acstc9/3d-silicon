@@ -5,7 +5,7 @@
 <!-- walkthrough -->
 ## Drive OUT below ground
 
-1. Choose **Front**, **Cutaway 50%**, **Below GND** and **Far**. Press **Replay**, then drag the progress slider all the way left to pause at **Normal**. The percentages below give approximate positions along that slider.
+1. Choose **Front**, **Cutaway depth 50%**, **Below GND** and **Far**. Press **Replay**, then drag the progress slider all the way left to pause at **Normal**. The percentages below give approximate positions along that slider.
 2. **Start** with the two inner drains under OUT. The outer N⁺ source connects to GND and the outer P⁺ source to VDD. Read **0.00 V** on OUT and **1.80 V** on IN. Both source junctions have zero forward bias.
 3. **20% · Triggering**. Read **−0.70 V** on OUT. The P-substrate is still at **0.00 V**. This forward bias sends blue electrons from the inner N⁺ drain toward the N-well. Look for the first blue sphere under OUT. Current through the well resistance pulls the N-well reading down to **1.38 V**.
 4. **30%**. The N-well has fallen to **1.12 V** while VDD stays at **1.80 V**. The difference gives **PNP VEB = 0.68 V**. Follow the red holes from the outer P⁺ source, down through the well and into the substrate. The P-substrate reading starts to rise.

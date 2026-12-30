@@ -1,1 +1,1 @@
-["nmos2v", "silicon", "crystal", "terminals", "carriers", "poisson", "continuity", "field-view", "mos-section", "body-diodes", "mos-view"]
+["nmos2v", "silicon", "crystal", "terminals", "carriers", "poisson", "continuity", "field-view", "mos-section", "body-diodes", "mos-view", "mos-output", "charge-paths", "mos-body-path"]

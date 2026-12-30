@@ -123,21 +123,22 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
     }
     const low=density?0:Math.min(holes?source-.315:-.68,Math.min(...samples)-.055);
     const high=density?1.09*Math.max(reference,...samples):holes?Math.max(source+.68,Math.max(...samples)+.055):.315;
-    const logarithmic=probe.output&&density&&h===0;
+    const logarithmic=density&&h===0;
     const gold='#ffc469';
+    const floor=logarithmic?Math.min(13,Math.floor(Math.log10(Math.max(1e-40,Math.min(...samples))))):0;
     const y=v=>{
-      if(logarithmic)return bottom-(bottom-top)*clamp((Math.log10(v)-13)/6,0,1);
+      if(logarithmic)return bottom-(bottom-top)*clamp((Math.log10(v)-floor)/(19-floor),0,1);
       const f=(v-low)/(high-low);
       return top+(energy&&!holes?f:1-f)*(bottom-top);
     };
     const px=cx+scale*x;
     const v=density?concentration(local):local.v,py=y(v);
     ctx.clearRect(0,0,W,H);
-    textAt(logarithmic?'Surface electron concentration · log':density?carrier+' concentration':energy?carrier+' potential energy':'Electrostatic potential',x0,.268,.251,ink,'left',620);
+    textAt(logarithmic?'Surface '+carrier.toLowerCase()+' concentration · log':density?carrier+' concentration':energy?carrier+' potential energy':'Electrostatic potential',x0,.268,.251,ink,'left',620);
     textAt(density?densityLabel(v,logarithmic?Infinity:reference):label(energy?local.u:v),x1,.268,density ? .241:.278,blue,'right',650);
     if(logarithmic){
-      for(const [n,label] of [[1e18,'10¹⁸'],[section.na,'Nₐ'],[1e14,'10¹⁴']]){
-        const ref=n===section.na;
+      for(const [n,label] of [[1e18,'10¹⁸'],[holes?section.nd:section.na,holes?'Nᴅ':'Nₐ'],[1e14,'10¹⁴']]){
+        const ref=n===(holes?section.nd:section.na);
         stroke(x0,y(n),x1,y(n),ref?'#c9a265':'#545a63',ref?.014:.008);
         textAt(label,x0-.12,y(n),.19,ref?gold:soft,'right',510);
       }
@@ -166,7 +167,7 @@ function sectionDisplay(api,section,{scale,ceiling,front,probe,warp}){
       ctx.save();
       ctx.beginPath();ctx.rect(cx+scale*left,top,scale*(right-left),bottom-top);ctx.clip();
       trace(samples);ctx.strokeStyle=gold;ctx.stroke();ctx.restore();
-      textAt('Pinch-off',cx+scale*(left+right)/2,bottom+.19,.202,gold);
+      textAt(holes?'p < Nᴅ':'n < Nₐ',cx+scale*(left+right)/2,bottom+.19,.202,gold);
     }
     ctx.save();
     ctx.globalCompositeOperation='destination-out';

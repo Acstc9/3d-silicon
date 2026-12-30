@@ -14,8 +14,8 @@ function meterReading(bias){
   createViewer({
     title:'PN junction',technology:'Silicon  ·  300 K',subtitle:'Zero bias',
     device:'Symmetrically doped silicon junction',
-    get width(){return forming?width:2*(reach+.12);},depth,base:-Y,
-    get top(){return forming?Y+.96:sourceY+caseRadius+.18;},baseLayer:'body',cut:0,animation:true,orbitOnly:true,
+    width:2*(reach+.12),depth,base:-Y,
+    top:sourceY+caseRadius+.18,baseLayer:'body',cut:0,animation:true,orbitOnly:true,
     home:{az:.205,el:.195,zoom:1.085,lens:.56},
     layers:[
       ['electrons','Free electrons','#0876f4','Mobile electrons · Negative charge'],
@@ -79,11 +79,9 @@ function meterReading(bias){
         edges.setAttribute('d',`M${xp} 0v46M${xn} 0v46`);
         line.setAttribute('d',`M5 ${yp}H${xp} Q${100-half/2} ${yp} 100 23 Q${100+half/2} ${yn} ${xn} ${yn}H195`);
       }
-      const tabs=[get('bias-tab'),get('formation-tab')];
-      const timeline=get('timeline'),play=get('play'),origin=get('origin');
+      const timeline=get('timeline');
+      get('playback').before(get('history'));
       const timing=panel.querySelector('.timing > span');
-      const playing=()=>!play.classList.contains('still');
-      const paused=[!playing(),reduced.matches];
       const circuitRow=layers.querySelector('.circuit');
       const setText=(element,label)=>{if(element.textContent!==label)element.textContent=label;};
       let transition=null,drawn=-1;
@@ -92,20 +90,17 @@ function meterReading(bias){
         const shown=Math.round(v*100)/100;
         voltage.value=read(shown);
         setSubtitle(mode(shown));showCurrent(shown);
-        get('origins').hidden=shown>=0;
         panel.classList.toggle('reverse',shown<0);
         plot(pnPhysics.edge,pnPhysics.drop);
       }
       sync=()=>{
+        if(forming&&elapsed>=lesson.duration)finish();
         circuitOn=!forming&&circuitRow.getAttribute('aria-pressed')==='true';
         if(!forming){setText(timing,population.event());return;}
         if(drawn===elapsed)return;
-        const previous=drawn;drawn=elapsed;film=lesson.sample(elapsed);
-        // The clock continues in equilibrium, with the time slider parked.
-        // Always repaint the plot on entry, even at a saved equilibrium frame.
-        if(previous>=lesson.duration&&elapsed>=lesson.duration)return;
+        drawn=elapsed;film=lesson.sample(elapsed);
         const {title,description,stage,doping,half,drop}=film;
-        setText(get('step-name'),(stage+1)+' · '+title);setText(timing,description);
+        setText(get('step-name'),title);setText(timing,description);
         timeline.value=Math.min(elapsed,lesson.duration);
         timeline.style.setProperty('--progress',100*timeline.valueAsNumber/lesson.duration+'%');
         timeline.setAttribute('aria-valuetext',title+', stage '+(stage+1)+' of '+lesson.stages.length);
@@ -113,45 +108,39 @@ function meterReading(bias){
         plot(half,drop);
       };
       timeline.max=lesson.duration;
-      timeline.oninput=()=>{setPlaying(false);elapsed=timeline.valueAsNumber;sync();redraw();};
-      get('restart').onclick=()=>{elapsed=0;sync();setPlaying(true);redraw();};
-      origin.onchange=()=>population.selectOrigin(origin.value);
-      function select(i){
-        if(forming===(i===1))return;
-        paused[Number(forming)]=!playing();
-        forming=i===1;
-        for(const [j,tab] of tabs.entries()){
-          tab.setAttribute('aria-selected',i===j);tab.tabIndex=i===j?0:-1;
-          get(tab.getAttribute('aria-controls')).hidden=i!==j;
-        }
-        panel.classList.toggle('forming',forming);
-        current.hidden=forming;
-        get('profile-title').textContent=forming?'Built-in potential':'Junction barrier';
-        reset.title=forming?'Reset view, layers and formation':'Reset view, layers and bias';
-        reset.setAttribute('aria-label',reset.title);
-        if(forming){
-          transition=null;
-          pnPhysics.setBias(slider.valueAsNumber);
-          get('origins').hidden=true;setSubtitle('No applied voltage');drawn=-1;
-        }else apply(slider.valueAsNumber);
-        sync();setPlaying(!paused[i]);redraw();
+      function finish(){
+        forming=false;drawn=-1;elapsed=lesson.duration;
+        panel.classList.remove('forming');
+        timeline.value=elapsed;timeline.style.setProperty('--progress','100%');
+        timeline.setAttribute('aria-valuetext','Junction ready');
+        get('step-name').textContent='Time';
+        current.hidden=false;get('profile-title').textContent='Junction barrier';
+        apply(slider.valueAsNumber);
       }
-      tabs.forEach((tab,i)=>{
-        tab.onclick=()=>select(i);
-        tab.onkeydown=event=>{
-          if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-          event.preventDefault();
-          const j=event.key==='Home'?0:event.key==='End'?1:1-i;
-          select(j);tabs[j].focus();
-        };
-      });
+      function seek(time){
+        // A junction is formed with open contacts. Bias is applied only to
+        // the finished device, and moving that slider returns to it directly.
+        transition=null;elapsed=time;
+        if(time<lesson.duration){
+          if(!forming){
+            slider.value=0;show(0);apply(0);
+            forming=true;drawn=-1;current.hidden=true;
+            panel.classList.add('forming');setSubtitle('No applied voltage');
+            get('profile-title').textContent='Built-in potential';
+          }
+        }else finish();
+        sync();redraw();
+      }
+      timeline.oninput=()=>{setPlaying(false);seek(timeline.valueAsNumber);};
+      get('restart').onclick=()=>{seek(0);setPlaying(true);};
       slider.oninput=()=>{
         const value=slider.valueAsNumber;
+        if(forming)finish();
         show(value);
         transition={start:performance.now(),from:pnPhysics.bias,to:value};
         redraw();
       };
-      slider.value=0;show(0);apply(0);
+      slider.value=0;show(0);finish();
       return {
         update(now){
           if(!transition)return false;
@@ -162,8 +151,7 @@ function meterReading(bias){
           return !!transition;
         },
         reset(){
-          if(forming){elapsed=0;sync();}
-          else{slider.value=0;slider.oninput();origin.value='auto';origin.onchange();}
+          transition=null;slider.value=0;show(0);finish();sync();
         }
       };
     },

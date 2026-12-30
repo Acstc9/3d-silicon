@@ -153,3 +153,36 @@ summary{padding-top:9px}
 #diodes button:disabled i{border:0;height:1px;width:9px;margin-right:5px;background:var(--line)}
 #diodes button[aria-pressed=true] i{background:currentColor;box-shadow:inset 0 0 0 2px var(--well)}
 @media(max-height:490px) and (orientation:landscape){#diodes{font-size:10.5px}}
+
+#panel.plan #output-plot{display:none}
+#panel #output-plot{padding-top:4px;margin:7px 0 3px;border-top:1px solid var(--line);font-size:12px}
+#output-plot .row{margin:0}
+#axis{background:transparent;border:none;color:var(--ink);cursor:pointer;font-weight:550;font-size:12.2px;font-family:inherit;margin-left:-3px;padding:2px 0}
+#id-value{color:var(--accent);font-weight:600;font-size:12.5px}
+#iv{display:block;max-height:103px;width:100%;height:auto;margin:3px auto;touch-action:none;cursor:ew-resize;overflow:visible;fill:none;stroke:none}
+#iv:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+#iv text{fill:var(--sub);font-size:11px;font-variant-numeric:tabular-nums}
+#more{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:3px 0;width:100%;color:var(--sub)}
+#more svg{width:14px;height:14px}
+#more[aria-expanded=true] svg{transform:rotate(180deg)}
+#currents{display:grid;grid-template-columns:1fr auto;gap:3px;padding:3px 0}
+#currents output{font-size:12px;font-weight:550;color:var(--ink);text-align:right}
+#terminal-more #bulk{border:0;padding:0;margin:0 0 4px}
+#panel #slicing{margin:6px 0 5px}
+#panel nav{margin:8px 0}
+#panel .meter{margin-top:3px}
+#panel #field-key{margin:6px 0}
+#panel #playback h2{display:none}
+@media(max-height:790px),(max-width:760px) and (orientation:portrait){
+  #panel #iv{max-height:85px}
+  #panel #condition{margin-top:4px}
+  #panel #slicing{margin:4px 0}
+  #panel #output-plot{margin:4px 0;padding-top:3px}
+  #panel .meter input{height:18px}
+  #panel #playback .tempo{margin-top:6px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  #panel nav{margin:0}
+  #panel #condition{font-size:10px}
+  #panel #slicing .row{margin:3px 0 0}
+}

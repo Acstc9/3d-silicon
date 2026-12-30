@@ -10,7 +10,7 @@ Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) fo
 | --- | --- | --- |
 | If a reverse-biased junction blocks majority carriers, where does its current come from? | [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [Formation, bias and carrier collection](docs/pn-junction.md) | [Junction physics](models/pn-junction/motion.js) |
 | Near the drain, how can electrons move right while the electric force points left? | [NMOS](https://3d-silicon.linearili.com/nmos/) · [Gate control, drift and diffusion](docs/nmos.md) | [Device model](models/nmos-switch/motion.js) · [Transport test](tests/transport.cjs) |
-| Why does current keep flowing past pinch-off? | [NMOS drain sweep](https://3d-silicon.linearili.com/nmos/#pinch-off) · [Pinch-off and saturation](docs/nmos.md#watch-pinch-off-and-current-saturation) | [Inversion contour and current](engine/nmos-output.js) · [Output test](tests/nmos-output.cjs) |
+| Why does current keep flowing past pinch-off? | [NMOS](https://3d-silicon.linearili.com/nmos/) · [Pinch-off and saturation](docs/nmos.md#watch-pinch-off-and-current-saturation) | [Inversion contour and current](engine/mos-output.js) · [Output test](tests/mos-output.cjs) |
 | How does lowering the gate voltage form a channel of holes? | [PMOS](https://3d-silicon.linearili.com/pmos/) · [Hole transport and well bias](docs/pmos.md) | [Device model](models/pmos-switch/motion.js) · [Switching test](tests/pmos-switch.cjs) |
 | How do electrons reach the collector through a thin base? | [NPN](https://3d-silicon.linearili.com/npn/) · [Injection, diffusion and collection](docs/npn.md) | [Device model](models/npn/motion.js) · [Geometry and current tests](tests/npn.cjs) |
 | How do holes reach the substrate collector? | [Vertical PNP](https://3d-silicon.linearili.com/pnp/) · [Walkthrough](docs/pnp.md) | [Transport](models/pnp/motion.js) |
@@ -37,7 +37,7 @@ Open any file in `Exports/` directly. Each file includes its own walkthrough. Th
 | --- | --- | --- |
 | [`/pn-junction/`](https://3d-silicon.linearili.com/pn-junction/) | `Exports/pn-junction.html` | [Junction formation and bias](models/pn-junction/) |
 | [`/nmos/`](https://3d-silicon.linearili.com/nmos/) | `Exports/nmos-switch.html` | [Four-terminal NMOS](models/nmos-switch/) |
-| [`/pmos/`](https://3d-silicon.linearili.com/pmos/) | `Exports/pmos-switch.html` | [PMOS switching](models/pmos-switch/) · [Hole transport guide](docs/pmos.md) |
+| [`/pmos/`](https://3d-silicon.linearili.com/pmos/) | `Exports/pmos-switch.html` | [Four-terminal PMOS](models/pmos-switch/) · [Hole transport guide](docs/pmos.md) |
 | [`/npn/`](https://3d-silicon.linearili.com/npn/) | `Exports/npn.html` | [Vertical NPN](models/npn/) · [Bias and carrier transport](docs/npn.md) |
 | [`/guard-ring/`](https://3d-silicon.linearili.com/guard-ring/) | `Exports/guard-ring.html` | [Guard rings and triple wells](models/guard-ring/) |
 | [/pnp/](https://3d-silicon.linearili.com/pnp/) | Exports/pnp.html | [Vertical PNP](models/pnp/) |

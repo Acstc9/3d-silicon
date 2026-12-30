@@ -1,4 +1,4 @@
 {
   "promoted": [],
-  "local": "NMOS bias limits, contact transport, drain sweep, output characteristic and inversion contour. The curve uses this device’s section solver, width and source reference."
+  "local": "NMOS electron motion and body polarity. The two MOS devices share bias controls, a live characteristic, inversion contours and body transport in the course. Studio provides the depth-resolved continuity flux."
 }

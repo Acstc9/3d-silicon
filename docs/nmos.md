@@ -1,25 +1,27 @@
-# NMOS switching and pinch-off
+# Four-terminal NMOS
 
-[Open the four-terminal model](https://3d-silicon.linearili.com/nmos/) · [Open Pinch-off](https://3d-silicon.linearili.com/nmos/#pinch-off) · [Device physics](../models/nmos-switch/motion.js) · [Controls](../models/nmos-switch/controls.html) · [Transport test](../tests/transport.cjs)
+[Open the four-terminal model](https://3d-silicon.linearili.com/nmos/) · [Device physics](../models/nmos-switch/motion.js) · [Controls](../models/nmos-switch/controls.html) · [Transport test](../tests/transport.cjs)
 
 **How can the electric force point left while electrons flow right?** The force controls the drift component. A local concentration gradient contributes diffusion. Near the drain the two components can point in opposite directions. The sign of their sum tells you which way the electron population moves on average.
 
 <!-- walkthrough -->
+## Set the operating point
+
+1. Set the three terminal voltages. Read B, S, G and D on **Metal 1**. **Surface condition at probe X** describes the surface directly above the probe.
+2. Choose **ID vs VDS** or **ID vs VGS** to set the horizontal axis. Drag the gold circle or press **Sweep**. The other two voltages stay fixed. Move the drain slider below zero to inspect the negative drain range.
+3. Drag any voltage slider to stop the sweep. Carriers keep moving until you press **Pause**. Expand **Terminal currents** to read the other currents.
+
 ## Watch pinch-off and current saturation
 
-1. Choose **Pinch-off**, **Front** and **Cutaway 50%**. Leave **Gate VGS** at **0.60 V**. S and B are grounded. The drain sweeps from 0 to 0.80 V and back. Press **Play** if paused.
+1. Choose **Front** and set **Cutaway depth** to **50%**. Choose **ID vs VDS**. Set **Gate VGS** to **0.60 V** and **Bulk VBS** to **0.00 V**. Set **X · Position** to **+450 nm** and **Y · Depth** to **Surface**.
 2. Drag **Drain VDS** to **0.10 V**. This holds the voltage while electrons keep moving. Follow the cyan edge under the gate. The surface stays in strong inversion across the channel. **Drain current** is about **195 nA**.
 3. Move to **0.20 V**. The gold segment near D marks the part of the surface where electron density falls below Nₐ. At **X · Position +450 nm**, **Y · Depth Surface**, look for **Weak inversion** and a rightward **Net electron velocity** of about **7.8 km/s**. Follow the blue electrons across the gold segment into the drain.
 4. Drag the gold circle on the current plot to **0.80 V**. The gold segment grows toward S. Current rises from **215 nA** at 0.20 V to **235 nA** at 0.80 V. The curve is much flatter here. Press **Sweep** to replay at the selected gate voltage.
 5. To see where the extra voltage goes, choose **Electrostatic potential** and move X to **Gate center**. Compare **0.20 V** and **0.80 V** at the drain. The center changes by only about **2 mV**. Move X to **+580 nm** and repeat. Here the change is about **435 mV**.
 
-## Switch the gate
-
-Select **Switching** for the following experiments. Use **Front** to see the silicon cross section. Moving **Gate** takes manual control. **Cycle** restarts the gate sweep. Read B, S, G and D on **Metal 1**. S stays at 0 V. Move **Gate VGS** while paused and watch the voltage on G change.
-
 ## Move the cut
 
-1. Select **3D** and press **Pause**. Move **Cutaway** to **0%** to see the whole device. Slide to **50%** to expose the channel and its probe.
+1. Select **3D** and press **Pause**. Move **Cutaway depth** to **0%** to see the whole device. Slide to **50%** to expose the channel and its probe.
 2. Choose **Top** to see all the contacts. Return to **Front**. The cut stays at **50%**. Move past the far end of the channel to see the isolation, then return to **50%** and press **Play**.
 
 ## Form a channel before applying drain bias
@@ -48,7 +50,7 @@ Select **Switching** for the following experiments. Use **Front** to see the sil
 
 ## Trace a thermal pair and locate the body tap
 
-1. Choose **Front**. Under **Source of Bulk Leak Current**, press **Track a thermally generated pair**. The gate holds its voltage. Follow the two marks from the cyan pulse to collection or recombination. A gold pulse marks recombination.
+1. Choose **Front**. Expand **Terminal currents** and press **Track a thermally generated pair**. The gate holds its voltage. Follow the two marks from the cyan pulse to collection or recombination. A gold pulse marks recombination.
 2. Choose **Top** to find B beside the source. In **3D**, rotate the device to connect this P⁺ tap to the P-type body. Return to **Front** for the probe.
 
 ## Reverse the drain bias
@@ -57,15 +59,27 @@ Select **Switching** for the following experiments. Use **Front** to see the sil
 2. Move **Drain VDS** through zero to **−0.10 V**. Check the direction at the same point. The physical terminal names stay fixed.
 3. Set **Drain VDS** to **0 V** and **Bulk VBS** to **+0.10 V**. Move **Gate VGS** down to **−0.60 V**. Inspect **Surface condition** and the terminal voltages.
 
-The gate sweep covers −0.60 to +1.80 V and the drain sweep covers −0.20 to +0.20 V. The body control spans −0.60 to +0.15 V.
+The gate sweep covers −0.60 to +1.80 V and the drain sweep covers −0.20 to +1.80 V. The body control spans −0.60 to +0.15 V.
 
 ## Follow a forward-biased body diode
 
-1. Choose **Front** and set **Cutaway** to **50%**. Set **Gate VGS** and **Bulk VBS** to **0.00 V**. Move **Drain VDS** to **−0.20 V**. The drain is now at **−0.20 V**. Under **Body diodes**, **B–S** reads zero and **B–D** reads **+0.20 V**.
+1. Choose **Front** and set **Cutaway depth** to **50%**. Set **Gate VGS** and **Bulk VBS** to **0.00 V**. Move **Drain VDS** to **−0.20 V**. The drain is now at **−0.20 V**. Expand **Terminal currents**. Under **Body diodes**, **B–S** reads zero and **B–D** reads **+0.20 V**.
 2. Set **Bulk VBS** to **+0.15 V**. The drain junction now has **+0.35 V** across it and carries about **10.9 pA**. The source junction sees only **+0.15 V**.
 3. Press **Play** if paused. Select **B–D** under **Track**. The blue electron comes from the N⁺ drain. The red vacancy travels from the body tap through the P-type substrate. Watch the two markers meet near the right junction before the gold pulse appears.
 4. Move **Drain VDS** to **+0.20 V**. The drain junction is now reverse biased at **−0.05 V**. New forward injections there stop. Select **B–S** to follow the source junction instead.
+
+## Follow injection through the body
+
+1. In **Front**, set **Cutaway depth** to **50%**, **Gate VGS** to **−0.60 V**, **Drain VDS** to **0.40 V** and **Bulk VBS** to **+0.15 V**. Press **Play** if paused.
+2. Expand **Terminal currents**. Select **B–S** under **Track**. Watch for electrons moving from the N⁺ source through the P body to the reverse-biased drain junction. These three regions form a lateral NPN.
+3. Return **Bulk VBS** to **0.00 V**. Let any carrier already crossing finish. The forward injection from the source stops.
 <!-- /walkthrough -->
+
+## Terminal currents and transport through the body
+
+The [current plot](../engine/mos-output.js) takes the marked point from the live section and samples the curve with a second copy of the same steady-state solver. Positive terminal current enters the device. Each terminal reading includes its share of the junction currents below. Gate DC current is zero and the four signed currents sum to zero.
+
+The [body path](../engine/mos-body-path.js) samples the depth of a crossing from the computed carrier flux below the shallow extensions at mid-channel. The animation shows representative paths. The integrated flux already includes this transport. There is no separate fitted NPN gain.
 
 ## Why current continues after pinch-off
 
@@ -93,7 +107,7 @@ The probe reports channel transport separately. The branch estimate uses termina
 | Electron diffusion velocity | Right, toward D | 8,686 m/s |
 | Net electron velocity | Right, toward D | 168 m/s |
 
-The [output test](../tests/nmos-output.cjs) checks the table, current, carrier crossings, density contour and restored biases. The [transport test](../tests/transport.cjs) computes the three readings before rounding. At +610 nm the density is about $1.05\times10^{18}$ cm⁻³, or 1.05 times the density under the drain contact. Immediately to the left, the gate has drawn even more electrons to the surface. The local density therefore falls to the right. Comparing the average channel density with the bulk drain density would miss that slope.
+The [output test](../tests/mos-output.cjs) checks terminal currents, curve samples, the inversion contour and transport through the body. The [transport test](../tests/transport.cjs) computes the three readings before rounding. At +610 nm the density is about $1.05\times10^{18}$ cm⁻³, or 1.05 times the density under the drain contact. Immediately to the left, the gate has drawn even more electrons to the surface. The local density therefore falls to the right. Comparing the average channel density with the bulk drain density would miss that slope.
 
 This peak depends on the modeled gate edge, junction profile and carrier statistics. Moving the probe a few nanometers into silicon changes the curve. The location and height are predictions of this example.
 
@@ -116,7 +130,7 @@ X increases toward the drain. Y measures depth **down** from the silicon surface
 
 - **Electrostatic potential** is in volts, referenced to the silicon under the source contact. An electron feels an electric force toward increasing potential.
 - **Electron potential energy** is $-qV$ in joules for $q>0$. Its numerical value in eV equals the negative of the displayed voltage.
-- **Electron concentration** is in cm⁻³. **Pinch-off** uses a logarithmic scale at the surface to show the low-density segment. Other slices use a linear scale with D as the density under the drain contact.
+- **Electron concentration** is in cm⁻³. The surface profile uses a logarithmic scale to show the low-density segment. Other slices use a linear scale with D as the density under the drain contact.
 - **Probe profile** plots a horizontal slice at the selected depth. Its slope gives the horizontal contribution only. **Probe arrow** includes the vertical contribution too. Arrow lengths use a compressed scale. The numeric values retain physical units.
 
 Switch between **Electric field** and **Force on electron** at a fixed point. The arrows reverse because $\mathbf E=-\nabla\psi$ and $\mathbf F_e=-q\mathbf E$. A field of 1 V/µm produces a force magnitude of about 0.1602 pN on one electron.
@@ -132,8 +146,7 @@ Switch between **Electric field** and **Force on electron** at a fixed point. Th
 | $n_i$, $N_A$, $N_D$ | $10^{10}$, $3\times10^{16}$, $10^{18}$ cm⁻³ |
 | Low-field electron mobility and saturation speed | 300 cm²/(V·s) and $10^5$ m/s |
 | Zero-body-bias threshold parameter and body coefficient | 0.49 V and 0.42 V½ |
-| Switching · $V_{GS}$, $V_{DS}$, $V_{BS}$ | −0.60 to +1.80 V, −0.20 to +0.20 V, −0.60 to +0.15 V |
-| Pinch-off · $V_{GS}$, $V_{DS}$, $V_{BS}$ | 0.55 to 1.00 V, 0 to 0.80 V, 0 V |
+| $V_{GS}$, $V_{DS}$, $V_{BS}$ | −0.60 to +1.80 V, −0.20 to +1.80 V, −0.60 to +0.15 V |
 
 The unknowns are electrostatic potential $\psi$ and electron quasi-Fermi potential $V_n$. Holes stay in equilibrium with the body at $V_B$. With Boltzmann statistics, the charge and electrostatic potential satisfy
 
@@ -163,21 +176,19 @@ The last expression follows by adding the first two and substituting the express
 For the grounded source and body, positive electron flow from S toward D gives a positive conventional current entering D. With $q>0$ and device width $W$, the channel contribution is
 
 $$
-I_D=qW\int n(x,h)v_{\mathrm{net},x}(x,h)\,dh.
+I_{D,\mathrm{transport}}=qW\int n(x,h)v_{\mathrm{net},x}(x,h)\,dh.
 $$
 
-The [output plot](../engine/nmos-output.js) converts the solver's normalized integrated flux to amperes by multiplying by $q W N_D \mu_0$ with W in cm. The selected point comes from the live section. The full curve uses the [same solver at 3,726 settings](../models/nmos-switch/drain-sweep.cjs) spaced by 0.01 V. Regenerate it with `node models/nmos-switch/drain-sweep.cjs` after changes to the solver, geometry or transport parameters.
-
-The sweep links steady operating points. The blue tracers sample the motion with an enlarged population at low charge and a speed limit for visibility. Use the probe for velocities and the plot for current. Body diode and thermal events are separate from this channel current.
+The [output plot](../engine/mos-output.js) converts normalized flux to amperes by multiplying by $q W N_D \mu_0$ with W in cm. Blue tracers use an enlarged population at low charge and a speed limit for visibility. Read velocities from the probe.
 
 ## Geometry and thermal events
 
 **Top** shows the one-finger [nmos2v layout reference](../engine/nmos2v.js) from a TSMC 180 nm layout in Cadence Virtuoso. It has six contacts on each diffusion and two on the gate extension. The four-terminal illustration adds a separate P⁺ body tap. **3D** and **Front** enlarge shallow regions. The junction contours, doping and transport parameters are teaching inputs. The layout dimensions alone do not determine them.
 
-Under **Source of Bulk Leak Current**, select **Track a thermally generated pair**. The gate holds its current voltage. Follow the electron and hole from the cyan pulse to collection or recombination. A gold pulse marks recombination. The animation samples these events separately from the steady electron continuity equation. It does not calculate a leakage current in amperes.
+Expand **Terminal currents** and select **Track a thermally generated pair**. The gate holds its current voltage. Follow the electron and hole from the cyan pulse to collection or recombination. A gold pulse marks recombination. The animation samples these events separately from the steady electron continuity equation. It does not calculate a leakage current in amperes.
 
 ## Verify the implementation
 
-Run `node --test tests/nmos-layout.cjs tests/nmos-switch.cjs tests/nmos-output.cjs tests/transport.cjs`. The [layout test](../tests/nmos-layout.cjs) checks the original contacts and conductor footprints. The [switching test](../tests/nmos-switch.cjs) checks gate sweeps, charge exchange and thermal events. The [transport test](../tests/transport.cjs) exercises an exact two-path example and 165 bias changes, checks integrated flux conservation and prints the +610 nm experiment.
+Run `node --test tests/nmos-layout.cjs tests/nmos-switch.cjs tests/mos-output.cjs tests/transport.cjs`. The [layout test](../tests/nmos-layout.cjs) checks the original contacts and conductor footprints. The [switching test](../tests/nmos-switch.cjs) checks gate sweeps, charge exchange and thermal events. The [transport test](../tests/transport.cjs) exercises an exact two-path example and 165 bias changes, checks integrated flux conservation and prints the +610 nm experiment.
 
 For the carrier symbols and the origin of the junction field, see the [PN junction guide](pn-junction.md).

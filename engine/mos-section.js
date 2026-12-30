@@ -63,6 +63,12 @@ const surfaceScale=(()=>{
 // In the PMOS transform the potential and the signed biases are negated,
 // and normalized electrons are the physical holes. The same discrete flux
 // equations then apply, with the hole mobility and saturation velocity.
+// Same junction geometry for the live cut and the independent curve solver.
+function mosJunction(device,gate,x){
+  const {stack,scale}=device;
+  const t=Math.max(0,Math.min(1,(Math.abs(x)-gate+.016*scale)/(.171*scale)));
+  return scale*(stack.extension+(stack.junction-stack.extension)*t*t*(3-2*t));
+}
 function mosSection(device,m,{mobility=300,saturation=1e5}={}){
   const {scale,stack,layout}=device,half=m.outer/scale,gate=m.gate/scale;
   const vt=.02585,ni=1e10,na=3e16,nd=1e18,gamma=.42;

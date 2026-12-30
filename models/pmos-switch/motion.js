@@ -29,7 +29,7 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
   const depth=stack.junction*scale,sti=stack.field*scale,radius=.063,dt=1/120;
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
   const smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
-  const junction=x=>stack.extension*scale+(depth-stack.extension*scale)*smooth((Math.abs(x)-gate+.016*scale)/(.171*scale));
+  const junction=x=>mosJunction(device,gate,x);
   const section=pmosSection(device,{gate,outer,contact,junction});
   const inDiffusion=p=>Math.abs(p.x)>=gate-.016*scale&&Math.abs(p.x)<=outer&&Math.abs(p.z)<=extent&&p.y>=-junction(p.x);
   const inTap=p=>Math.abs(p.x-bodyTap.x)<bodyTap.half&&Math.abs(p.z)<=extent&&p.y>=-depth;
@@ -148,7 +148,8 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
         last=next;
       }
     }
-    target=Math.round(lanes.length*4.8*charge/(.008+charge));
+    // Show sparse inversion at low overdrive without altering the computed charge.
+    target=Math.round(lanes.length*4.8*charge/(.0015+charge));
     direction=vsd?Math.tanh(section.stats.flux.total*section.mobility/(2.2*Math.max(charge,1e-20))):0;
     // Spread successive arrivals over the visible section.
     lanes.forEach((lane,i)=>{lane.goal=Math.floor((target+lanes.length-1-(i*5)%lanes.length)/lanes.length);});
@@ -159,7 +160,7 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
   }
   function setBias(d,b){
     if(!Number.isFinite(d+b))throw Error('Expected finite VSD and VBS');
-    vsd=clamp(d,-.20,.20);vbs=clamp(b,-.15,.60);update();
+    vsd=clamp(d,-.20,1.80);vbs=clamp(b,-.15,.60);update();
   }
   update();
   for(const e of electrons)if(e.surface)e.y-=e.edge;
@@ -236,7 +237,11 @@ function pmosTransport(device=switchingDevice,{automaticPairs=false}={}){
       removeHole(h);return;
     }
     if(!free(dest)){h.wait=between(.018,.059);return;}
-    startHop(h,h.b.nb.find(k=>k.to===dest),h.exit?between(.105,.152):between(.126,.204));
+    // Fewer holes cross a given bond at once near the depleted end. Compress
+    // the travel time there while still resolving each valence exchange.
+    const n=section.sample(h.b.x/scale,0).p;
+    const pace=.57+.43*n/(n+section.nd);
+    startHop(h,h.b.nb.find(k=>k.to===dest),h.exit?between(.105,.152):between(.126,.204)*pace);
   }
   function balance(lane){
     const row=holes.filter(h=>h.mode==='channel'&&h.b.lane===lane);

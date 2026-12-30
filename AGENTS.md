@@ -6,6 +6,10 @@ This repository owns lessons and the nine-section course directory. [Electronics
 
 Use Node.js 24. Register the model in engine/models.json, add its scene, optional motion, controls and numbered Markdown guide, then add an entry in website/catalog.cjs only for an intended public lesson. Put Documentation directly below the title. Verify the actual starting controls, a comparison and the predicted reading. Keep the dark grid, one compact panel, fixed finish, slow playback and manual camera. Give each terminal a single centered name and live voltage where applicable.
 
+## Basic semiconductor devices
+
+Give each device one continuously adjustable operating point. Terminal voltages drive the geometry, carriers, probe and measurements together. Selectors may change the measured quantity or the sweep axis. Put named effects, example settings and observations in Documentation. Preserve the dedicated scenarios and comparisons in Layout Techniques. Label any physical cut slider **Cutaway depth**. A full crystal such as the PN junction needs no cut slider.
+
 ## Review reuse before finishing
 
 1. Read engine/studio.lock.json and the model's modules.json before writing a new helper. Put the component names in load order in modules.json, including an empty array if needed.

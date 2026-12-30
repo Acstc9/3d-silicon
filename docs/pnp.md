@@ -5,7 +5,7 @@
 <!-- walkthrough -->
 ## Follow a hole into the substrate
 
-1. Choose **Front** and set **Cutaway** to **50%**. Set **Base** to **−0.750 V** and **Collector** to **−1.000 V**. The emitter is at **0 V**. Read **C, B, E, B, C** across **Metal 1**. Both B contacts show **−0.750 V** and both C contacts follow **Collector**.
+1. Choose **Front** and set **Cutaway depth** to **50%**. Set **Base** to **−0.750 V** and **Collector** to **−1.000 V**. The emitter is at **0 V**. Read **C, B, E, B, C** across **Metal 1**. Both B contacts show **−0.750 V** and both C contacts follow **Collector**.
 2. Click **Track a hole**. Follow the red ring from the central P⁺ emitter down through the blue N-well. Pause in the well and look for a blue bond electron moving opposite the vacancy.
 3. Continue through the violet base–collector boundary into the P substrate. The hole travels toward a P⁺ collector tap. The two outer contacts in the section share one collector.
 4. To see recombination, watch the shorter paths below the emitter. An electron arrives from the base contact, overlaps a hole and fills it. A gold ring follows the overlap. A cyan ring at the well floor marks a thermally generated pair.
@@ -26,7 +26,7 @@
 
 1. Select **Top**. Turn **METAL2** and **VIA12** off under **Layers**. Locate the emitter rectangle and the two separate collector rails.
 2. Restore both layers. The second metal bridges the collector rails and crosses the emitter lead. Only a via connects the two metal levels.
-3. Return to **3D** and drag **Cutaway** from **0%** to **50%**. The N-well forms the base. The surrounding P substrate serves as collector.
+3. Return to **3D** and drag **Cutaway depth** from **0%** to **50%**. The N-well forms the base. The surrounding P substrate serves as collector.
 <!-- /walkthrough -->
 
 ## Geometry and measured currents

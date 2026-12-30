@@ -1,27 +1,6 @@
-<div id="experiments" role="group" aria-label="NMOS experiment">
-  <button type="button" id="switching-tab" aria-pressed="true">Switching</button>
-  <button type="button" id="pinch-tab" aria-pressed="false">Pinch-off</button>
-</div>
-<section id="output-plot" aria-label="Output characteristic">
-  <div class="row"><span>Drain current</span><output id="id-value" for="vgs vds"></output></div>
-  <svg id="iv" viewBox="0 0 210 110" tabindex="0" role="slider" aria-label="Drain voltage on the output curve" aria-valuemin="0" aria-valuemax="0.8" aria-valuenow="0">
-    <defs><linearGradient id="iv-fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#66bcff" stop-opacity=".22"/><stop offset="1" stop-color="#66bcff" stop-opacity=".01"/></linearGradient></defs>
-    <g aria-hidden="true">
-      <path d="M31 12H202M31 46H202M116.5 12V80M202 12V80" stroke="#ffffff24" stroke-dasharray="2 3"/>
-      <path d="M31 9V80H204" stroke="#ffffff63"/>
-      <path id="iv-area" fill="url(#iv-fill)"/>
-      <path id="iv-line" stroke="#70c3ff" stroke-width="2.3" stroke-linejoin="round"/>
-      <g text-anchor="end"><text id="iv-max" x="25" y="16"></text><text id="iv-mid" x="25" y="50"></text><text x="25" y="84">0</text></g>
-      <g text-anchor="middle"><text x="31" y="95">0</text><text x="116.5" y="95">0.4</text><text x="200" y="95">0.8</text><text x="116.5" y="108">V<tspan dy="2" font-size="9">DS</tspan><tspan dy="-2"> (V)</tspan></text></g>
-      <path id="iv-guide" stroke="#edcb8b" stroke-width="1.3"/>
-      <circle id="iv-dot" r="4.3" fill="#151923" stroke="#ffda91" stroke-width="2.5"/>
-    </g>
-  </svg>
-  <div id="inversion-key"><span>Strong inversion</span><span>Pinch-off</span></div>
-</section>
 <section id="drive" aria-label="Terminal voltages">
   <div id="reference">Terminal voltages <b>S &nbsp; 0.00 V</b></div>
-  <div class="meter" title="Set VGS manually. Cycle sweeps only the gate.">
+  <div class="meter" title="Set VGS manually. Drag a slider to hold all terminal voltages.">
     <svg viewBox="0 0 48 34" aria-hidden="true">
       <path class="arc" d="M4 27a20 20 0 0 1 40 0"/>
       <path class="ticks" d="M4 27h3m-.32-10 2.6 1.5M14 9.68l1.5 2.6M24 7v3m10-.32-1.5 2.6M41.32 17l-2.6 1.5M44 27h-3"/>
@@ -30,9 +9,9 @@
     <div>
       <div class="row">
         <label for="vgs">Gate <span>V<sub>GS</sub></span></label>
-        <output for="vgs" id="gate-value">0.00 V</output>
+        <output for="vgs" id="gate-value">0.60 V</output>
       </div>
-      <input id="vgs" type="range" min="-0.60" max="1.80" step=".01" value="0.00" aria-label="Gate voltage VGS">
+      <input id="vgs" type="range" min="-0.60" max="1.80" step=".01" value="0.60" aria-label="Gate voltage VGS">
     </div>
   </div>
   <div class="meter" title="At zero drain bias, both ends can charge the channel. Steady net electron flow is zero.">
@@ -46,7 +25,7 @@
         <label for="vds">Drain <span>V<sub>DS</sub></span></label>
         <output for="vds" id="drain-value">0.10 V</output>
       </div>
-      <input id="vds" type="range" min="-0.20" max="0.20" step=".01" value="0.10" aria-label="Drain voltage VDS">
+      <input id="vds" type="range" min="-0.20" max="1.80" step=".01" value="0.10" aria-label="Drain voltage VDS">
     </div>
   </div>
   <div class="meter" title="VBS = VB − VS. A more negative bulk raises the threshold.">
@@ -65,6 +44,36 @@
   </div>
 </section>
 <div data-cutaway></div>
+<section id="output-plot" aria-label="Drain current">
+  <div class="row">
+    <select id="axis" aria-label="Drain current versus">
+      <option value="drain">ID vs VDS</option>
+      <option value="gate">ID vs VGS</option>
+    </select>
+    <output id="id-value" for="vgs vds vbs" aria-label="Drain current"></output>
+  </div>
+  <svg id="iv" viewBox="0 0 210 96" tabindex="0" role="slider" aria-label="Drain bias on the current curve">
+    <defs><linearGradient id="iv-fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#66bcff" stop-opacity=".23"/><stop offset="1" stop-color="#66bcff" stop-opacity=".02"/></linearGradient></defs>
+    <g aria-hidden="true">
+      <path d="M36 15H202M36 45.5H202M119 15V76M202 15V76" stroke="#ffffff24" stroke-dasharray="2 3"/>
+      <path d="M36 12V76H204" stroke="#ffffff60"/>
+      <path id="iv-zero" stroke="#ffffff44"/>
+      <path id="iv-area" fill="url(#iv-fill)"/>
+      <path id="iv-line" stroke="#70c3ff" stroke-width="2.2" stroke-linejoin="round"/>
+      <g text-anchor="end"><text id="iv-unit" x="30" y="8"></text><text id="iv-max" x="30" y="21"></text><text id="iv-min" x="30" y="79"></text></g>
+      <g text-anchor="middle"><text id="iv-first" x="36" y="92"></text><text id="iv-label" x="119" y="92"></text><text id="iv-last" x="200" y="92"></text></g>
+      <path id="iv-guide" stroke="#edcb8b" stroke-width="1.2"/>
+      <circle id="iv-dot" r="4.1" fill="#151923" stroke="#ffda91" stroke-width="2.4"/>
+    </g>
+  </svg>
+  <button type="button" id="more" aria-expanded="false" aria-controls="terminal-more">Terminal currents<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
+  <div id="terminal-more" hidden>
+    <div id="currents">
+      <span>Gate</span><output id="ig-value"></output><span>Source</span><output id="is-value"></output><span>Bulk</span><output id="ib-value"></output>
+    </div>
+  </div>
+</section>
+
 <section id="field-key" aria-label="Silicon probe">
   <div id="curve-key" class="probe-row">
     <label class="picker">
@@ -106,15 +115,14 @@
   <div class="component"><span>Horizontal</span><output id="horizontal" for="vector position slice vgs vds vbs" aria-label="Horizontal" aria-live="off"></output></div>
   <div class="component"><span>Vertical</span><output id="vertical" for="vector position slice vgs vds vbs" aria-label="Vertical" aria-live="off"></output></div>
 </div>
-<section id="bulk" aria-labelledby="bulk-label">
-  <h2 id="bulk-label">Source of Bulk Leak Current</h2>
+<section id="bulk" aria-label="Carrier tracking">
   <button id="thermal" type="button" title="Hold the gate voltage and follow a thermally generated electron and hole">
     <svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="6" cy="10" r="4" fill="#1573e8" stroke="#1573e8"/><circle cx="18" cy="10" r="4" stroke="#eb5148" stroke-width="2.5"/></svg>
     <span>Track a thermally generated pair</span>
   </button>
 </section>
 <div id="plan-note">B · Added P⁺ body tap</div>
-<button id="cycle" aria-pressed="true" title="Repeat the gate sweep. Drag VGS for manual control.">
+<button id="cycle" type="button" aria-pressed="false" title="Sweep the horizontal axis of the current plot">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 10A8 8 0 0 0 6 6.7L4 9m0-5v5h5M4.2 14A8 8 0 0 0 18 17.3l2-2.3m0 5v-5h-5"/></svg>
-  Cycle
+  Sweep
 </button>

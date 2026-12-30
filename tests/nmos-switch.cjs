@@ -122,8 +122,12 @@ m.setManual(.31);run(2);
 // At this bias the full-width sampler resolves one weak-inversion electron.
 assert(m.band>0&&m.target===1&&surface()<initialSurface);
 assert(m.section.sample(0,0).p<initialP/100);
-m.setManual(1.8);run(6);
-assert(m.sheet>10&&surface()<3&&m.tally.through>0);
+m.setManual(1.8);run(4);
+// The display sample has changed. Average over many thermal exchanges
+// rather than setting a bound on a single stochastic frame.
+let surfaceMean=0;
+for(let i=0;i<24;i++){run(1/12);surfaceMean+=surface()/24;}
+assert(m.sheet>10&&surfaceMean<3&&m.tally.through>0);
 const frozen=snapshot();m.advance(0);assert.equal(snapshot(),frozen);
 m.setManual(0);
 const inactive=m.section.carriers(0,0);
@@ -170,7 +174,7 @@ run(3);
 m.setManual(.60);m.setBias(0,0);const zeroBulk=m.target;m.setBias(0,-.6);assert(m.target<zeroBulk);
 assert.throws(()=>m.setBias(NaN,.1));
 m.setBias(-1,1);assert.equal(m.drain,-.2);assert.equal(m.bulk,.15);
-m.setBias(1,-1);assert.equal(m.drain,.20);assert.equal(m.bulk,-.60);
+m.setBias(2,-1);assert.equal(m.drain,1.80);assert.equal(m.bulk,-.60);
 console.log('Verified sustained electron transport to D and the body effect.');
 for(let i=0;i<105;i++){
   m.setManual(.9+.9*Math.cos(i*2.33));m.setBias(.1+.1*Math.sin(i),-.30+.30*Math.sin(2*i));

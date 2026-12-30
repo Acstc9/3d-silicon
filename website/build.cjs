@@ -13,6 +13,10 @@ const pending = new Set(files);
 const read = file => fs.readFileSync(path.join(root,file),'utf8');
 function copy(relative, text) {
   if (!pending.delete(relative)) throw Error('Unexpected site file: '+relative);
+  if (relative.endsWith('.html')) {
+    const icon = relative==='index.html' ? './silicon.svg' : '../silicon.svg';
+    if(!text.includes('<link rel="icon" href="'+icon+'" type="image/svg+xml">')) throw Error('Missing tab icon on '+relative);
+  }
   const file = path.join(out, relative);
   if (!check) {
     fs.mkdirSync(path.dirname(file), {recursive: true});
@@ -34,6 +38,7 @@ const template = read('website/index.html');
 const home = directory(template);
 if (!home.includes('href="'+project+'"')) throw Error('Missing repository link');
 copy('index.html',home);
+copy('silicon.svg',read('website/silicon.svg'));
 copy('llms.txt',guideIndex());
 for (const section of sections) {
   if (!home.includes('href="./'+section.route+'/"')) throw Error('Missing section '+section.route);
@@ -51,7 +56,9 @@ for (const id of published) {
   }
   if (!html.includes('href="'+project+'/blob/main/'+file+'"') || !html.includes('id="study"'))
     throw Error('Missing guide in '+id);
-  const online = html.replaceAll('https://raw.githubusercontent.com/Acstc9/3d-silicon/main/'+file,site+file);
+  const online = html
+    .replaceAll('https://raw.githubusercontent.com/Acstc9/3d-silicon/main/'+file,site+file)
+    .replace('</title>', '</title>\n<link rel="icon" href="../silicon.svg" type="image/svg+xml">');
   if (!online.includes('rel="help" type="text/markdown" href="'+site+file+'"')) throw Error('Missing Markdown in '+id);
   copy(guide+'/index.html',online);
   copy(file,webGuide(read(file)));

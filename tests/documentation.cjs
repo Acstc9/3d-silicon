@@ -24,6 +24,10 @@ assert.deepEqual(sections.map(s=>s.route),[
 ]);
 assert.match(home,/<h1>Visualizing Semiconductors and Circuits<\/h1>\s*<p class="tagline">with interactive 3D models<\/p>/);
 assert(!home.includes('undefined'));
+included(home,'<meta name="theme-color" content="#0b0b0c">');
+included(home,'href="./silicon.svg" type="image/svg+xml"');
+included(files,'silicon.svg');
+assert(read('website/silicon.svg').startsWith('<svg '));
 assert.equal((home.match(/class="entry"/g)||[]).length,sections.length);
 assert(!published.includes('nmos'),'Static layout is offline');
 for(const section of sections){
@@ -32,6 +36,7 @@ for(const section of sections){
   included(page,'Visualizing Semiconductors and Circuits');
   included(home,'href="./'+section.route+'/"');
   included(page,'href="../"');
+  included(page,'href="../silicon.svg" type="image/svg+xml"');
   assert(!page.includes('{{'));
   assert.equal((page.match(/class="entry model"/g)||[]).length,section.entries.length);
   for(const [id] of section.entries)included(page,'href="../'+models[id].guide+'/"');

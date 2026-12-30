@@ -39,7 +39,7 @@ const sections = [
     summary:'Follow data through serialization, transmission and clock recovery.', entries:[]}
 ];
 const published = sections.flatMap(s=>s.entries.map(([id])=>id));
-const files = ['index.html', 'llms.txt',
+const files = ['index.html', 'llms.txt', 'silicon.svg',
   ...sections.map(s=>s.route+'/index.html'),
   ...published.flatMap(id=>[models[id].guide+'/index.html','docs/'+models[id].guide+'.md'])];
 if (new Set(files).size !== files.length) throw Error('Duplicate entry in the public catalog');

@@ -2,7 +2,7 @@
 const {models, site, project, sections} = require('./catalog.cjs');
 const symbols = {
   devices:'<path d="M3 13 20 5l17 8v15l-17 8-17-8zM3 13l17 8 17-8m-17 8v15"/><path class="accent" d="m11.5 9 17 8v15M11 24h4m-2-2v4m12-1 3-1"/>',
-  characterization:'<path d="M6 5v29h30M6 13h3m-3 10h3m7 8v3m10-3v3"/><path class="accent" d="M10 29c11 0 7-19 24-19"/><circle cx="21" cy="19" r="2.5" fill="#f6f9fc"/>',
+  characterization:'<path d="M6 5v29h30M6 13h3m-3 10h3m7 8v3m10-3v3"/><path class="accent" d="M10 29c11 0 7-19 24-19"/><circle cx="21" cy="19" r="2.5" class="point"/>',
   'feedback-and-stability':'<path d="M9 5v30l23-15zM3 13h6m-6 14h6m23-7h5"/><path class="accent" d="M13 14h5m-5 12h5m-2.5-2.5v5"/>',
   'data-converters':'<path d="M4 32h8v-7h8v-8h8V9h8"/><path class="accent" d="M4 26c5 0 9-5 13-12s8-10 14-10"/>',
   'rf-effects':'<path d="M3 23h4c2 0 3-12 6-12s4 19 7 19 4-24 7-24 4 17 6 17h4"/><path class="accent" d="M4 33h32M8 29v4m24-4v4"/>',

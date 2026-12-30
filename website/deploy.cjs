@@ -7,7 +7,7 @@ const { setTimeout: wait } = require('node:timers/promises');
 const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token, GITHUB_SHA: sha } = process.env;
 const project = '/accounts/' + account + '/pages/projects/silicon-3d';
 const {files,site} = require('./catalog.cjs');
-const mime = {html:'text/html',md:'text/markdown',txt:'text/plain'};
+const mime = {html:'text/html',md:'text/markdown',txt:'text/plain',svg:'image/svg+xml'};
 function assets() {
   return files.map(file => {
     const data = fs.readFileSync(path.join(__dirname, 'public', file));

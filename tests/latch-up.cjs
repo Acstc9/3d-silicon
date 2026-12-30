@@ -60,6 +60,33 @@ test('The two OUT excursions initiate opposite paths and both preserve charge ba
     assert.equal(restored.rail,1.8);assert.equal(restored.trigger,t);assert.equal(restored.near,near);
   }
 });
+test('Guide checkpoints follow the two triggers and the same-instant tap comparison',()=>{
+  const c=latchCircuit(),guide=read('docs/latch-up.md');
+  function valueAt(percent){
+    c.seek(c.span*percent/100);return c.frame();
+  }
+  for(const [trigger,at20,at30,at40] of [
+    ['below',[0,1.38],[.29,1.12],[.70,1.08]],
+    ['above',[.44,1.80],[.68,1.43],[.72,1.10]]
+  ]){
+    c.select(trigger,false);
+    for(const [percent,expected] of [[20,at20],[30,at30],[40,at40]]){
+      const f=valueAt(percent);
+      assert(guide.includes(percent+'%'));
+      assert.deepEqual([f.u,f.well].map(n=>Number(n.toFixed(2))),expected);
+      assert.equal(f.phase,percent===40?'Positive feedback':'Triggering');
+    }
+    assert.equal(valueAt(100).current.toFixed(2),'2.36');
+  }
+  for(const near of [false,true]){
+    c.select('below',near);
+    const a=valueAt(40),end=valueAt(100);
+    const data=[near?'Near':'Far',a.rw.toFixed(2)+' kΩ',...[a.well,a.w,a.u].map(v=>v.toFixed(2)+' V'),end.current.toFixed(2)+' mA'];
+    assert(guide.includes('| '+data.join(' | ')+' |'));
+    assert.equal(a.vout,-.70);
+    assert.equal(end.phase,near?'Recovered':'Latched');
+  }
+});
 test('Only OUT injects first. After return, only the two rail paths can persist',()=>{
   const m=latchTransport(),c=m.circuit;
   for(const t of both)for(const near of [true,false]){

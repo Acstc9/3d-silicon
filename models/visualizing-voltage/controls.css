@@ -1,0 +1,73 @@
+#panel{width:clamp(262px,20vw,282px);padding:10px 15px 9px}
+#panel h1{font-size:20px;letter-spacing:-.65px}
+#panel #subtitle,#panel details{display:none}
+#panel .row{margin:0;font-size:12.5px}
+#panel input[type=range]{margin:0;height:21px}
+#experiment button{font-size:12px;font-weight:540;min-height:26px;border-radius:7px}
+#views,#levels,#targets,#thermal{display:flex;align-items:center;justify-content:space-between}
+#views,#targets{gap:4px}
+#views{background:var(--well);padding:3px;margin:5px 0 14px;border-radius:9px}
+#views button,#targets button{flex:1;color:var(--sub)}
+#views [aria-pressed=true]{background:var(--selected);color:var(--selection-ink)}
+#levels button{min-height:21px;min-width:40px;color:var(--sub);font-size:11px}
+#levels button:first-child{text-align:left}
+#levels button:last-child{text-align:right}
+#levels button:hover,#targets button:hover,#views button:hover{color:var(--accent);background:var(--hover)}
+#measurements{margin:8px 0 11px}
+#measurements .row{color:#d2d2d5;font-weight:450;min-height:23px}
+#measurements output{font-size:12.5px}
+#charge.positive{color:#ff9e88}
+#charge.negative{color:#80c3ff}
+#probeGroup,#playback{border-top:1px solid var(--line);padding-top:11px}
+#metric{border:1px solid var(--line);border-radius:7px;padding:4px;max-width:77%;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+#axes>div{margin-top:9px}
+#targets{margin-top:4px}
+#targets button{background:var(--control);font-size:11.5px}
+#targets button[aria-pressed=true]{color:var(--accent);background:#403529}
+#thermal{gap:8px;justify-content:start;padding:13px 0 11px;color:#e4e4e6;cursor:pointer;font-size:12.5px}
+#random{accent-color:var(--accent);margin:0;width:14px;height:14px}
+#playback .tempo{margin-top:7px}
+#scope,#graphHit,#sectionHit{position:absolute;top:0;left:0;touch-action:none}
+#scope{pointer-events:none}
+#graphHit{cursor:ew-resize}
+#sectionHit{cursor:crosshair}
+#stage.section canvas{opacity:.22}
+@media(max-height:570px) and (orientation:landscape){
+ #panel{padding:6px 12px;width:235px}
+ #panel h1{font-size:18px}#panel header{min-height:32px}
+ #panel header #guide{right:30px}#panel header #reset{top:0}
+ #views,#measurements{margin:3px 0 6px}
+ #probeGroup,#playback{padding-top:5px}
+ #axes>div{margin-top:4px}
+ #thermal{padding:6px 0}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #panel{width:auto;left:10px;right:10px;padding:7px 13px;max-height:48vh}
+ #panel header{min-height:30px}
+ #panel header #guide{right:33px}#panel header #reset{top:-1px}
+ #panel h1{font-size:19px}
+ #panel .row,#panel .reading,#measurements output{font-size:11.5px}
+ #views{padding:2px;margin:4px 0 7px}
+ #experiment{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+ #views,#probeGroup,#thermal{grid-column:1/-1}
+ #sourceControls .reading input,#axes .reading input{width:33px;padding:0}
+ #measurements{margin:2px 0 5px}
+ #measurements .row{min-height:23px;font-size:11px;gap:2px}
+ #measurements output{white-space:nowrap}
+ #probeGroup{padding-top:6px}
+ #axes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ #axes>div{margin-top:5px}
+ #targets{margin:0}#targets button,#views button{min-height:23px}
+ #thermal{padding:7px 0;font-size:12px}
+ #metric{padding:2px 4px}
+ #playback:not([hidden]){margin:0;padding-top:5px}
+ #playback .tempo{margin:0}
+ #levels button{min-width:28px}
+}
+@media(max-width:390px) and (orientation:portrait){
+ #experiment{gap:0 10px}#panel{padding-inline:10px}
+ #panel .row,#panel .reading{font-size:11px}
+ #sourceControls .reading input{width:31px}
+ #measurements .row{display:grid;grid-template-columns:1fr;line-height:1.14}
+ #measurements output{font-size:11.5px}
+}

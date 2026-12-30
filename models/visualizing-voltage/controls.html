@@ -1,0 +1,31 @@
+<section id="experiment" aria-label="Wire">
+  <div id="views" role="group" aria-label="View">
+    <button type="button" id="view3d" aria-pressed="true">3D</button>
+    <button type="button" id="sectionView" aria-pressed="false">Cross section</button>
+  </div>
+  <div id="sourceControls">
+    <div class="row"><label for="bias">Source voltage</label><span class="reading"><input id="biasText" aria-label="Source voltage in V" type="text" inputmode="decimal" autocomplete="off"><span>V</span></span></div>
+    <input id="bias" type="range" min="-5" max="5" step="0.05" value="0">
+    <div id="levels"><button data-v="-5">−5 V</button><button data-v="0">0 V</button><button data-v="5">+5 V</button></div>
+  </div>
+  <div id="measurements">
+    <div class="row"><span>Wire charge</span><output id="charge">0 pC</output></div>
+    <div class="row"><span id="transfer">Electron balance</span><output id="change">0</output></div>
+  </div>
+  <div id="probeGroup">
+    <div class="row" id="metricLine"><label for="metric">Probe</label><select id="metric">
+      <option value="potential">Electrostatic potential</option>
+      <option value="field">Electric field</option>
+      <option value="force">Force on electron</option>
+      <option value="charge">Net charge density</option>
+    </select></div>
+    <div id="axes">
+      <div><div class="row"><label for="slice" title="Distance from the source">Section x</label><span class="reading"><input id="sliceText" aria-label="Section position in mm" type="text" inputmode="decimal" autocomplete="off"><span>mm</span></span></div>
+      <input id="slice" type="range" min="0" max="12" step="0.05" value="6"></div>
+      <div><div class="row"><label for="radius" title="Distance from the wire axis">Radius r</label><span class="reading"><input id="radiusText" aria-label="Probe radius in mm" type="text" inputmode="decimal" autocomplete="off"><span>mm</span></span></div>
+      <input id="radius" type="range" min="0" max="1.8" step="0.01" value="0.60"></div>
+    </div>
+    <div id="targets"><button id="axis">Center</button><button id="wall">Surface</button><button id="ground">Ground</button></div>
+  </div>
+  <label id="thermal"><input type="checkbox" id="random">Random motion</label>
+</section>

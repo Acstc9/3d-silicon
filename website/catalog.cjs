@@ -26,7 +26,10 @@ const sections = [
   {route:'feedback-and-stability', title:'Feedback and Stability',
     summary:'Explore loop gain, phase margin and transient response.', entries:[]},
   {route:'rf-effects', title:'RF Effects',
-    summary:'See how parasitics and coupling affect high-frequency signals.', entries:[]},
+    summary:'See how parasitics and coupling affect high-frequency signals.',
+    entries:[
+      ['visualizing-voltage','Develop a visual intuition for voltage.']
+    ]},
   {route:'data-converters', title:'Data Converters',
     summary:'Follow sampling, quantization and signal reconstruction.', entries:[]},
   {route:'clock-circuits', title:'Clock Circuits',

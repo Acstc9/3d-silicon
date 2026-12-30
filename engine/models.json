@@ -1,4 +1,5 @@
 {
+  "visualizing-voltage": {"title":"Visualizing Voltage","guide":"visualizing-voltage"},
   "pn-junction": {"title":"PN Junction","guide":"pn-junction"},
   "nmos-switch": {"title":"NMOS","guide":"nmos","deviceData":true},
   "pmos-switch": {"title":"PMOS","guide":"pmos","deviceData":true},

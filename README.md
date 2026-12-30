@@ -1,6 +1,6 @@
 # 3D Silicon
 
-[Open the interactive models](https://3d-silicon.linearili.com/) · [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [NMOS](https://3d-silicon.linearili.com/nmos/) · [PMOS](https://3d-silicon.linearili.com/pmos/) · [NPN](https://3d-silicon.linearili.com/npn/) · [Guard Rings](https://3d-silicon.linearili.com/guard-ring/) · [PNP](https://3d-silicon.linearili.com/pnp/) · [CMOS Latch-Up](https://3d-silicon.linearili.com/latch-up/)
+[Open the interactive models](https://3d-silicon.linearili.com/) · [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [NMOS](https://3d-silicon.linearili.com/nmos/) · [PMOS](https://3d-silicon.linearili.com/pmos/) · [NPN](https://3d-silicon.linearili.com/npn/) · [Guard Rings](https://3d-silicon.linearili.com/guard-ring/) · [PNP](https://3d-silicon.linearili.com/pnp/) · [CMOS Latch-Up](https://3d-silicon.linearili.com/latch-up/) · [Visualizing Voltage](https://3d-silicon.linearili.com/visualizing-voltage/)
 
 Explore semiconductor devices and electronic circuit concepts with interactive 3D models. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
 
@@ -8,6 +8,7 @@ Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) fo
 
 | Start with a question | Model and guide | Source |
 | --- | --- | --- |
+| Where does the voltage drop between a wire and ground? | [Visualizing Voltage](https://3d-silicon.linearili.com/visualizing-voltage/) · [Guide](docs/visualizing-voltage.md) | [Wire above ground](engine/cylinder-plane.js) |
 | If a reverse-biased junction blocks majority carriers, where does its current come from? | [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [Formation, bias and carrier collection](docs/pn-junction.md) | [Junction physics](models/pn-junction/motion.js) |
 | Where does the extra drain voltage fall? | [Reading a MOS channel](docs/mos-physics.md) · [Temperature and noise](docs/mos-physics.md#temperature-and-noise) | [Probe and threshold checks](tests/mos-size.cjs) |
 | Near the drain, how can electrons move right while the electric force points left? | [NMOS](https://3d-silicon.linearili.com/nmos/) · [Gate control, drift and diffusion](docs/nmos.md) | [Device model](models/nmos-switch/motion.js) · [Transport test](tests/transport.cjs) |
@@ -44,6 +45,7 @@ Open any file in `Exports/` directly. Each file includes its own walkthrough. Th
 | [`/guard-ring/`](https://3d-silicon.linearili.com/guard-ring/) | `Exports/guard-ring.html` | [Guard rings and triple wells](models/guard-ring/) |
 | [/pnp/](https://3d-silicon.linearili.com/pnp/) | Exports/pnp.html | [Vertical PNP](models/pnp/) |
 | [/latch-up/](https://3d-silicon.linearili.com/latch-up/) | Exports/latch-up.html | [CMOS Latch-Up](models/latch-up/) |
+| [`/visualizing-voltage/`](https://3d-silicon.linearili.com/visualizing-voltage/) | `Exports/visualizing-voltage.html` | [Voltage and surface charge](models/visualizing-voltage/) · [Guide](docs/visualizing-voltage.md) |
 | Offline layout reference | `Exports/nmos.html` | [Static NMOS geometry](models/nmos/) · [Layout guide](docs/nmos-layout.md) |
 
 ## Compare operating points

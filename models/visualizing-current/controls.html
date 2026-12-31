@@ -1,0 +1,17 @@
+<section data-lab aria-label="Current in a round wire">
+<div class="choices" role="group" aria-label="Current"><button data-pick="mode" data-value="dc">DC</button><button data-pick="mode" data-value="ac">AC</button></div>
+<div id="dcBlock"><div class="row"><label for="bias">DC current</label><span class="read"><input type="text" inputmode="decimal" id="biasText" autocomplete="off" aria-label="DC current in A"><span>A</span></span></div>
+<input type="range" min="-2" max="2" step="0.05" data-digits="2" data-unit="A" id="bias"><div class="choices" role="group" aria-label="DC presets"><button data-pick="bias" data-value="-1">−1 A</button><button data-pick="bias" data-value="0">0 A</button><button data-pick="bias" data-value="1">+1 A</button></div></div>
+<div id="acBlock" hidden><div class="row"><label for="amp">Peak current</label><span class="read"><input type="text" inputmode="decimal" id="ampText" autocomplete="off" aria-label="Peak current in A"><span>A</span></span></div>
+<input type="range" min="0" max="2" step="0.05" data-digits="2" data-unit="A" id="amp"><div class="row"><label for="khz">Frequency</label><span class="read"><input type="text" inputmode="decimal" id="khzText" autocomplete="off" aria-label="Frequency in kHz"><span>kHz</span></span></div>
+<input type="range" min="1" max="1000" step="1" data-digits="0" data-unit="kHz" id="khz"><div class="choices" role="group" aria-label="Frequencies"><button data-pick="khz" data-value="1">1 kHz</button><button data-pick="khz" data-value="100">100 kHz</button><button data-pick="khz" data-value="1000">1 MHz</button></div><div class="row"><label for="phase">Phase</label><span class="read"><input type="text" inputmode="decimal" id="phaseText" autocomplete="off" aria-label="Phase in °"><span>°</span></span></div>
+<input type="range" min="0" max="360" step="1" data-digits="0" data-unit="°" id="phase" data-scrub></div>
+<div class="divider"><div class="row"><span class="gold">Current now</span><output class="gold" id="instant"></output></div>
+<div id="atDC"><div class="row"><span class="">Voltage drop</span><output class="" id="drop"></output></div></div><div id="atAC" hidden><div class="row"><span class="">Skin depth</span><output class="" id="delta"></output></div></div></div>
+<div class="divider"><div class="row"><label for="radial">Probe radius</label><span class="read"><input type="text" inputmode="decimal" id="radialText" autocomplete="off" aria-label="Probe radius in mm"><span>mm</span></span></div>
+<input type="range" min="0" max="0.6" step="0.01" data-digits="2" data-unit="mm" id="radial">
+<div class="choices" role="group" aria-label="Probe presets"><button data-pick="radial" data-value="0">Center</button><button data-pick="radial" data-value="0.3">Midway</button><button data-pick="radial" data-value="0.6">Surface</button></div>
+<div class="row"><span class="">J now</span><output class="" id="density"></output></div>
+<div id="jPeak" hidden><div class="row"><span class="gold">Peak |J|</span><output class="gold" id="peak"></output></div></div>
+<div class="row"><span class="blue">Electron drift</span><output class="blue" id="drift"></output></div></div>
+</section>

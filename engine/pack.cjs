@@ -49,7 +49,7 @@ const html = page
   .replace('<!--GUIDE-->', () => help)
   .replace('<!--DOCUMENTATION-->', () => link)
   .replace('<!--WALKTHROUGH-->', () => dialog)
-  .replace('/*CONTROL_STYLE*/', () => [read(__dirname,'guide.css'),motion ? read(__dirname,'carriers.css') : '',...(moduleNames.includes('mos-view')?[read(__dirname,'mos-controls.css')]:[]),...(moduleNames.includes('bipolar-view')?[read(__dirname,'bipolar.css')]:[]),...(moduleNames.includes('circuit-lab')?[read(__dirname,'circuit-lab.css')]:[]),...(moduleNames.includes('xyz-probe')?[read(__dirname,'xyz-probe.css')]:[]),optional('controls.css')].join('\n'))
+  .replace('/*CONTROL_STYLE*/', () => [read(__dirname,'guide.css'),motion ? read(__dirname,'carriers.css') : '',...(moduleNames.includes('mos-view')?[read(__dirname,'mos-controls.css')]:[]),...(moduleNames.includes('bipolar-view')?[read(__dirname,'bipolar.css')]:[]),...(moduleNames.includes('experiment')?[read(__dirname,'experiment.css')]:[]),...(moduleNames.includes('circuit-lab')?[read(__dirname,'circuit-lab.css')]:[]),...(moduleNames.includes('xyz-probe')?[read(__dirname,'xyz-probe.css')]:[]),optional('controls.css')].join('\n'))
   .replace('<!--CONTROLS-->', () => optional('controls.html'))
   .replace(/\/\*(?:LIB|APP)\*\//g, key => slots[key]);
 if (check) {

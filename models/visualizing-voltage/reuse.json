@@ -1,8 +1,8 @@
 {
   "promoted": [
-    "cylinder-plane",
-    "round-wire",
-    "dc-source"
+    "copper-wire",
+    "motional-generator",
+    "step-line"
   ],
-  "local": "The contact, signed surface marks, charge-to-motion gain, ordered and scattered sampling, dual views and radial probe belong to this lesson. Studio supplies the exact wire-over-plane electrostatic solution, volume-preserving mean motion and equal-area annular samples. A thin sampling lead connects the end plate to the shared source."
+  "local": "The wire uses the same moving rod as the preceding lesson. This sample fixes Bz at −1 T, connects one rail through a thin lead and uses the other as the plane reference. Its magnified drift, radial probe and section view use the same voltage. Switch on resolves the matched-source line on its separate picosecond clock."
 }

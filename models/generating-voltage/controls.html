@@ -1,0 +1,13 @@
+<section data-lab aria-label="Generator">
+<div class="row"><label for="rodV">Rod velocity</label><span class="read"><input type="text" inputmode="decimal" id="rodVText" autocomplete="off" aria-label="Rod velocity in m/s"><span>m/s</span></span></div>
+<input type="range" min="-5" max="5" step="0.05" data-digits="2" data-unit="m/s" id="rodV">
+<div class="choices" role="group" aria-label="Rod velocity presets"><button data-pick="rodV" data-value="-5">−5 m/s</button><button data-pick="rodV" data-value="0">Stop</button><button data-pick="rodV" data-value="5">+5 m/s</button></div>
+<div class="row"><label for="bz">B along Z</label><span class="read"><input type="text" inputmode="decimal" id="bzText" autocomplete="off" aria-label="B along Z in T"><span>T</span></span></div>
+<input type="range" min="-1" max="1" step="0.05" data-digits="2" data-unit="T" id="bz">
+<label class="tick mint"><input type="checkbox" id="field">Magnetic field</label>
+<div class="divider"><div class="row"><span class="">Terminal voltage</span><output class="" id="topV"></output></div>
+<label class="tick "><input type="checkbox" id="forces">Forces on an electron</label>
+<div class="row"><span class="mint">Magnetic force</span><output class="mint" id="magnetic"></output></div>
+<div class="row"><span class="gold">Electric force</span><output class="gold" id="electric"></output></div></div>
+<button class="resetRun" id="again">Replay</button>
+</section>

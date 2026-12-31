@@ -45,8 +45,9 @@
  #panel .row,#panel .reading{font-size:11.5px}
  #views{padding:2px;margin:4px 0 7px}
  #sourceControls{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:14px;margin-bottom:6px}
- #sourceControls .row{grid-column:1;grid-row:1}
- #sourceControls #bias{grid-column:1;grid-row:2}
+ #sourceControls>.row:first-child{grid-column:1;grid-row:1}
+ #sourceControls>.row:last-child{grid-column:1/3;grid-row:3;margin:3px 0 0}
+ #sourceControls #rodV{grid-column:1;grid-row:2}
  #levels{grid-column:2;grid-row:1/3;background:var(--well);padding:3px;border-radius:8px}
  #levels button{flex:1;height:26px;text-align:center}
  #levels button:first-child,#levels button:last-child{text-align:center}
@@ -64,5 +65,25 @@
 @media(max-width:390px) and (orientation:portrait){
  #sourceControls{column-gap:8px}#panel{padding-inline:10px}
  #panel .row,#panel .reading{font-size:11px}
- #sourceControls .reading input{width:31px}
+ #sourceControls .reading input{width:38px}
 }
+
+#panel #wireV{font-size:13px;font-weight:600;color:#f2d4a0}#levels{margin:1px 0 7px}
+
+#views button{white-space:nowrap}#views #sectionView{flex:1.44}#views #view3d{flex:.61}
+#experiment.switching :is(#metricLine,#thermal,#axes>div:last-child,#targets){display:none}
+#experiment.switching #axes{display:block}
+#timeMarks{display:flex;gap:3px}
+#timeMarks button,#startStep{background:var(--well);color:var(--sub);flex:1;margin:4px 0 5px}
+#timeMarks button:hover,#startStep:hover{color:var(--accent)}
+#startStep{width:100%}
+#stepPanel{padding:6px 0 1px;border-top:1px solid var(--line)}
+#stepPanel[hidden]{display:none}
+@media(max-width:760px) and (orientation:portrait){
+  #sourceControls #wireV{font-size:11.5px}
+  #sourceControls .reading input{width:40px}
+  #sourceControls #levels{margin:0}
+  #sourceControls #levels button{font-size:10px;padding-inline:0}
+}
+#panel #views #sectionView{flex:1.3}#panel #views #view3d{flex:.49}
+@media(max-width:375px){#panel #views button{font-size:11.5px}}

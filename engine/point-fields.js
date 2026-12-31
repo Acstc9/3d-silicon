@@ -25,7 +25,10 @@ function axialChargeFields(sources){
       const gain=k*s.q/(kappa*kappa*kappa*R*R);
       const ax=gain*((1-beta*beta)*(nx-beta)-nr*nr*dBeta*R);
       const ar=gain*nr*(1-beta*beta+nx*dBeta*R);
-      ex+=ax;er+=ar;bphi+=(nx*ar-nr*ax)/c;
+      ex+=ax;er+=ar;
+      // Expand n cross E analytically with nx² + nr² = 1. A resting source
+      // then contributes an exact zero even away from the symmetry axes.
+      bphi+=gain*nr*((1-beta*beta)*beta+dBeta*R)/c;
     }
     return {ex,er,bphi};
   };

@@ -1,0 +1,13 @@
+<section data-lab aria-label="Electromagnetic waves">
+<div class="choices" role="group" aria-label="Wave direction"><button data-pick="wave" data-value="right">Right →</button><button data-pick="wave" data-value="left">← Left</button><button data-pick="wave" data-value="standing">Standing</button></div>
+<div class="row"><label for="time">Time</label><span class="read"><input type="text" inputmode="decimal" id="timeText" autocomplete="off" aria-label="Time in ps"><span>ps</span></span></div>
+<input type="range" min="0" max="40" step="0.05" data-digits="2" data-unit="ps" id="time" data-scrub>
+<div class="choices" role="group" aria-label="Time presets"><button data-pick="time" data-value="0">0 ps</button><button data-pick="time" data-value="5">5 ps</button><button data-pick="time" data-value="10">10 ps</button><button data-pick="time" data-value="15">15 ps</button></div>
+<div class="row"><label for="px">Probe X</label><span class="read"><input type="text" inputmode="decimal" id="pxText" autocomplete="off" aria-label="Probe X in mm"><span>mm</span></span></div>
+<input type="range" min="-6" max="6" step="0.01" data-digits="2" data-unit="mm" id="px">
+<div class="divider"><div class="row"><span class="gold">E along Y</span><output class="gold" id="ey"></output></div>
+<div class="row"><span class="mint">B along Z</span><output class="mint" id="bz"></output></div></div>
+<label class="tick gold"><input type="checkbox" id="showE">Electric field</label>
+<label class="tick mint"><input type="checkbox" id="showB">Magnetic field</label>
+<label class="tick "><input type="checkbox" id="fog">Field volume</label>
+</section>

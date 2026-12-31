@@ -30,9 +30,16 @@ const sections = [
       ['buffer-stability','Load a voltage follower and compare phase margin with overshoot and ringing.']
     ]},
   {route:'rf-effects', title:'RF Effects',
-    summary:'See how parasitics and coupling affect high-frequency signals.',
+    summary:'Explore charges, fields, voltage and current, then follow high-frequency signals.',
     entries:[
+      ['uniform-fields','Launch a test charge and compare the electric and magnetic forces.'],
+      ['electron-fields','Follow a moving electron or measure its fields at a fixed point.'],
+      ['electromagnetic-waves','Watch a wave travel in vacuum and compare it with a standing wave.'],
+      ['interacting-charges','Move one charge and follow the change in force at the other.'],
+      ['electrons-in-copper','See how electrons move and redistribute in an isolated wire.'],
+      ['generating-voltage','Move a copper rod through a magnetic field and measure the voltage across its ends.'],
       ['visualizing-voltage','Develop a visual intuition for voltage.'],
+      ['visualizing-current','Compare DC drift and AC current density across a copper wire.'],
       ['capacitor-self-resonance','Sweep frequency and see lead inductance take over above resonance.'],
       ['inductor-self-resonance','Compare the winding current with the current through stray capacitance.'],
       ['lc-resonance','Watch energy move between the plates and coil. Add wire resistance to see it decay.'],

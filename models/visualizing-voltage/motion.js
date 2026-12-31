@@ -12,9 +12,9 @@ function voltageSample(V,r,angle=0){
   const E=Math.hypot(field.ed,field.ez);
   return {...field,down,z,E,F:copper.q*E};
 }
-const drive={V:0,target:0,random:false,section:false,x:6,r:.6,angle:0,metric:'potential',reset:0,ordered:0};
+const drive={pulse:false,ps:0,rodV:0,position:0,V:0,target:0,random:false,section:false,x:6,r:.6,angle:0,metric:'potential',reset:0,ordered:0};
 // Smooth the source command on the teaching clock. The electrostatic solution
-// uses the instantaneous ramp voltage everywhere, including on the dial.
+// uses the instantaneous ramp voltage everywhere, including at the contact.
 function rampVoltage(V,target,dt){
   if(!dt)return V;
   const d=target-V;
@@ -179,4 +179,26 @@ function leadView(points,V){
     out.push({x:-L/2-d,y:0,z:0,size:1});
   }
   return out;
+}
+
+// A generator already running at constant velocity feeds the line through
+// a matched output resistance. The velocity input selects its open-circuit emf.
+const cVacuum=299792458;
+function switchingWire(v,ps){
+  const z0=1/(cVacuum*lineModel.capacitancePerM);
+  const wave=matchedVoltageStep({volts:v,z0,load:Infinity,length:L*.001,speed:cVacuum});
+  const sample=mm=>wave.sample(mm*.001,ps*1e-12);
+  return {sample,td:wave.td*1e12,lead:sample(0).transferred/cableCharge(1),
+    front:L-Math.abs(L-ps*cVacuum*1e-9)};
+}
+// Representative markers just below the metal surface. The displacement
+// is proportional to charge through the original section, with a common gain.
+function surfaceSteps(pulse){
+  const out=[];
+  for(let k=0;k<9;k++)for(let j=0;j<15;j++){
+    const x=(j+.73+.12*(k%2))*L/15,q=pulse.sample(x).transferred;
+    const a=k*2*Math.PI/9;
+    out.push({x:x-L/2-.44*q/cableCharge(5),y:.536*Math.cos(a),z:.536*Math.sin(a),size:.95});
+  }
+  return leadView(out,pulse.lead);
 }

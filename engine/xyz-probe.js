@@ -28,11 +28,14 @@ function xyzCoordinates({home=[0,0,0],range=[-6,6,.01]}={}){
     if(i===undefined)values.splice(0,3,...start);
     else set(i,scales[i].zero);
   }
-  return {scales,snap,set,reset,get position(){return values.slice();}};
+  // Move the origin without rounding its motion or changing the displayed offsets.
+  function world(origin){return values.map((v,i)=>v+origin[i]);}
+  function fromWorld(point,origin){point.forEach((v,i)=>set(i,v-origin[i]));}
+  return {scales,snap,set,reset,world,fromWorld,get position(){return values.slice();}};
 }
 
 // Mount once in controls(). Call bind() from build(), including after a scene rebuild.
-function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe'}){
+function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe',followLabel=''}){
   if(!host||!host.id||typeof redraw!=='function'||!Number.isFinite(scale)||scale<=0)
     throw Error('Provide a named host, redraw function and positive marker scale');
   const position=xyzCoordinates({home,range});
@@ -43,7 +46,9 @@ function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe'}){
   pin.setAttribute('aria-label',label+' marker');
   pin.innerHTML='<i></i><span><b><em></em><strong></strong></b><small></small></span>';
   document.body.insertBefore(pin,panel);
-  const name=pin.querySelector('em'),value=pin.querySelector('strong'),detail=pin.querySelector('small');
+  const detail=pin.querySelector('small'),first=pin.querySelector('b'),second=first.cloneNode(true);
+  first.after(second);second.hidden=true;
+  const rows=[first,second].map(el=>({el,symbol:el.querySelector('em'),value:el.querySelector('strong')}));
   host.classList.add('xyz-probe');
   host.setAttribute('aria-label',label+' position');
   host.innerHTML=`<div class="xyz-head">
@@ -53,7 +58,16 @@ function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe'}){
     </button></div>`;
   host.querySelector('label span').textContent=label;
   const toggle=host.querySelector('input'),fallback=host.querySelector('output'),all=host.querySelector('button');
+  let follow;
   const enabled=()=>toggle.checked&&!toggle.disabled;
+  if(followLabel){
+    const wrapper=document.createElement('label');
+    wrapper.className='xyz-follow';
+    follow=document.createElement('input');follow.type='checkbox';
+    wrapper.append(follow,document.createTextNode(followLabel));
+    toggle.closest('label').after(wrapper);
+    follow.onchange=()=>invalidate();
+  }
   const inputs=[],locked=[all],colors=[[.96,.81,.53],[.54,.88,.79],[.58,.76,.98]];
   // controls() runs before the viewer has initialized the frame scheduler.
   let active=-1,clearAxis,drag,moveByKey,pick;
@@ -94,6 +108,7 @@ function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe'}){
   }
   function available(on){
     toggle.disabled=!on;
+    if(follow)follow.disabled=!enabled();
     host.classList.toggle('muted',!enabled());
     for(const el of locked)el.disabled=!enabled();
     if(!enabled()){pin.hidden=true;fallback.hidden=true;}
@@ -119,13 +134,18 @@ function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe'}){
     const probe=new T.Vector3(),normal=new T.Vector3(),plane=new T.Plane();
     const caster=new T.Raycaster(),mark=new T.Vector3(),dir=new T.Vector3(),screen=new T.Vector3();
     const up=new T.Vector3(0,1,0);
-    const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),up]),
-      new T.LineBasicMaterial({color:0xfff3cb}));
-    const cone=new T.Mesh(new T.ConeGeometry(1,1,12),new T.MeshBasicMaterial({color:0xfff3cb}));
-    for(const arc of [line,cone]){
-      api.add(layer,arc,0,0,0);arc.visible=false;
-      arc.userData.passThrough=true;arc.material.toneMapped=false;arc.material.depthTest=false;
-      arc.material.transparent=true;arc.material.depthWrite=false;arc.material.opacity=.98;arc.renderOrder=8;
+    let anchor=[0,0,0];
+    const markers=[];
+    function makeMarker(){
+      const line=new T.Mesh(new T.CylinderGeometry(.011*scale,.011*scale,1,10).translate(0,.5,0),
+        new T.MeshBasicMaterial());
+      const cone=new T.Mesh(new T.ConeGeometry(1,1,16),new T.MeshBasicMaterial());
+      for(const arc of [line,cone]){
+        api.add(layer,arc,0,0,0);arc.visible=false;
+        arc.userData.passThrough=true;arc.material.toneMapped=false;arc.material.depthTest=false;
+        arc.material.transparent=true;arc.material.depthWrite=false;arc.material.opacity=.98;arc.renderOrder=8;
+      }
+      return {line,cone};
     }
     // A single fading axis indicates the direction of the slider in use.
     const axisInk=new T.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,
@@ -142,11 +162,11 @@ function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe'}){
 
     let cam;
     function moveTo(point){
-      point.toArray().forEach((v,i)=>position.set(i,v));sync();
+      position.fromWorld(point.toArray(),anchor);sync();
     }
     pick=ray=>{
       if(!enabled()||!cam)return;
-      probe.fromArray(position.position);
+      probe.fromArray(position.world(anchor));
       cam.getWorldDirection(normal);plane.setFromNormalAndCoplanarPoint(normal,probe);
       if(ray.intersectPlane(plane,mark))moveTo(mark);
     };
@@ -159,22 +179,25 @@ function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe'}){
       if(!cam)return;
       const step=Math.min(...position.scales.map(a=>a.step));
       mark.set(...delta,0).applyQuaternion(cam.quaternion).multiplyScalar(step*n);
-      moveTo(mark.add(probe.fromArray(position.position)));
+      moveTo(mark.add(probe.fromArray(position.world(anchor))));
     };
-    return function present(camera,read){
-      cam=camera;
-      line.visible=cone.visible=guide.visible=false;fallback.hidden=true;
+    return function present(camera,read,followOrigin=[0,0,0]){
+      cam=camera;anchor=follow?.checked?followOrigin:[0,0,0];
+      for(const a of markers)a.line.visible=a.cone.visible=false;
+      guide.visible=false;fallback.hidden=true;
       if(!enabled()||api.groups?.[layer]?.visible===false){pin.hidden=true;return null;}
-      const xyz=position.position;
+      const xyz=position.world(anchor);
       probe.fromArray(xyz);screen.copy(probe).project(camera);
       const x=(screen.x+1)*innerWidth*.5,y=(1-screen.y)*innerHeight*.5;
       const edge=panel.getBoundingClientRect(),need=innerWidth<=760?112:132;
       const underPanel=x>edge.left-4&&x<edge.right+4&&y<edge.bottom+8&&y>edge.top-8;
       const outside=Math.abs(screen.z)>1||x<12||y<12||x>innerWidth-12||y>innerHeight-12||underPanel;
       const result=read(...xyz)||{};
-      const {symbol='',text='—',extra='',origin,vector,length=scale*.6}=result;
+      const {extra='',origin,secondary}=result;
+      const readings=secondary?[result,secondary]:[result];
+      const dual=!!secondary;
       if(outside){
-        fallback.textContent=(symbol+' '+text).trim();fallback.hidden=false;
+        fallback.textContent=readings.map(r=>((r.symbol||'')+' '+(r.text??'—')).trim()).join('   ');fallback.hidden=false;
         if(!pin.matches(':active')){pin.hidden=true;return null;}
       }
       pin.hidden=false;
@@ -187,22 +210,32 @@ function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe'}){
       const leftSpace=x-(y>edge.top-50&&y<edge.bottom+50?edge.right+6:0);
       const sourceX=origin?mark.fromArray(origin).project(camera).x:0;
       const flip=leftSpace>=need&&(screen.x<sourceX||innerWidth-x<need);
-      const below=y<65||(x<edge.right+need&&y<edge.bottom+58&&y>=edge.bottom);
+      const margin=dual?84:64;
+      const below=y<margin||(x<edge.right+need&&y<edge.bottom+margin&&y>=edge.bottom);
       pin.classList.toggle('flip',flip);pin.classList.toggle('below',below);
-      name.textContent=symbol;value.textContent=text;detail.textContent=extra;
-      if(vector&&length>0&&dir.copy(vector).lengthSq()>0){
+      second.hidden=!dual;detail.textContent=extra;
+      for(const [i,item] of readings.entries()){
+        const {symbol='',text='—',vector,length=scale*.6,color}=item,row=rows[i];
+        row.symbol.textContent=symbol;row.value.textContent=text;
+        row.el.style.color=color||'';row.symbol.style.color=color||'';
+        if(!vector||!(length>0)||!(dir.copy(vector).lengthSq()>0))continue;
+        const {line,cone}=markers[i]??=makeMarker();
         dir.normalize();
-        const head=Math.min(.15*scale,length*.44),radius=Math.min(.0595*scale,length*.175);
+        const head=Math.min(.17*scale,length*.44),radius=Math.min(.069*scale,length*.175);
+        line.material.color.set(color||'#fff3cb');cone.material.color.copy(line.material.color);
         line.visible=cone.visible=true;
         line.position.copy(probe);line.scale.set(1,length-head,1);
         cone.position.copy(probe).addScaledVector(dir,length-head*.5);cone.scale.set(radius,head,radius);
         line.quaternion.setFromUnitVectors(up,dir);cone.quaternion.copy(line.quaternion);
       }
-      return {x,y,flip,below};
+      return {x,y,flip,below,dual};
     };
   }
   sync();
   return {bind,available,reset,pick:ray=>pick?.(ray),
+    get following(){return !!follow?.checked;},
+    set following(on){if(follow){follow.checked=!!on;invalidate();}},
+    set followLabel(text){if(follow)follow.nextSibling.textContent=text;},
     get enabled(){return enabled();},get position(){return position.position;},
     set enabled(on){toggle.checked=!!on;available(!toggle.disabled);}};
 }

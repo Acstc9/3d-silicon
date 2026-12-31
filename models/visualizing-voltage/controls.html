@@ -2,11 +2,20 @@
   <div id="views" role="group" aria-label="View">
     <button type="button" id="view3d" aria-pressed="true">3D</button>
     <button type="button" id="sectionView" aria-pressed="false">Cross section</button>
+    <button id="pulseView" type="button" aria-pressed="false">Switch on</button>
   </div>
   <div id="sourceControls">
-    <div class="row"><label for="bias">Source voltage</label><span class="reading"><input id="biasText" aria-label="Source voltage in V" type="text" inputmode="decimal" autocomplete="off"><span>V</span></span></div>
-    <input id="bias" type="range" min="-5" max="5" step="0.05" value="0">
-    <div id="levels"><button data-v="-5">−5 V</button><button data-v="0">0 V</button><button data-v="5">+5 V</button></div>
+    <div class="row"><label for="rodV">Rod velocity</label><span class="reading"><input id="rodVText" aria-label="Rod velocity in m/s" type="text" inputmode="decimal" autocomplete="off"><span>m/s</span></span></div>
+    <input id="rodV" type="range" min="-5" max="5" step="0.05" value="0">
+    <div id="levels"><button data-v="-5">−5 m/s</button><button data-v="0">Stop</button><button data-v="5">+5 m/s</button></div>
+    <div class="row"><span id="vLabel">Wire voltage</span><output id="wireV">0.00 V</output></div>
+  </div>
+  <div id="stepPanel" hidden>
+    <div class="row"><label for="elapsed">Time</label><span class="reading"><input id="elapsedText" aria-label="Time in ps" type="text" inputmode="decimal" autocomplete="off"><span>ps</span></span></div>
+    <input id="elapsed" type="range" min="0" max="82" step="0.1" value="0">
+    <div id="timeMarks"><button data-ps="0">0</button><button data-ps="20">20</button><button data-ps="40">40</button><button data-ps="60">60</button><button data-ps="82">82</button></div>
+    <div class="row"><span>Current at probe</span><output id="pulseI">0.00 mA</output></div>
+    <button id="startStep">Replay</button>
   </div>
   <div id="probeGroup">
     <div class="row" id="metricLine"><label for="metric">Probe</label><select id="metric">

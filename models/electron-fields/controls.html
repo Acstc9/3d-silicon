@@ -1,0 +1,22 @@
+<section id="motionLab" aria-label="Electron motion">
+  <div class="seg" id="choice" aria-label="Motion">
+    <button data-kind="rest">At rest</button><button data-kind="steady">Uniform</button><button data-kind="ramp">Speed up</button>
+  </div>
+  <div class="row" id="numbers"><span>Electrons</span><div class="seg" id="amount"><button data-n="1">1</button><button data-n="3">3</button><button data-n="5">5</button></div></div>
+  <div class="row" id="velocityRow"><span>Velocity</span><output id="velocity"></output></div>
+  <div class="options" id="pathRow">
+    <label><input type="checkbox" id="showPath" checked>Path</label>
+    <button id="rewind" type="button" aria-label="Return to start" title="Return to start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .2 5"/></svg>Rewind</button>
+  </div>
+  <div class="row" id="timeRow"><label for="clock">Time</label><span class="reading"><input id="timeValue" type="text" inputmode="decimal" aria-label="Time in ps"><span>ps</span></span></div>
+  <input id="clock" type="range" min="0" max="24" value="0" step=".1">
+  <div class="options" id="elecView">
+    <label><input type="checkbox" id="showE" checked>Electric field</label>
+    <div class="seg" role="group" aria-label="Electric field display"><button type="button" data-e="fog">Fog</button><button type="button" data-e="lines">Lines</button></div>
+  </div>
+  <div class="options" id="magView">
+    <label><input type="checkbox" id="showB" checked>Magnetic field</label>
+    <div class="seg" role="group" aria-label="Magnetic field display"><button type="button" data-b="fog">Fog</button><button type="button" data-b="rings">Rings</button></div>
+  </div>
+  <section id="probeSection"></section>
+</section>

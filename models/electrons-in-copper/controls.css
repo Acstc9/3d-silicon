@@ -1,0 +1,41 @@
+#panel{padding:12px 15px 10px;width:clamp(258px,20vw,278px)}
+#panel h1{font-size:22px}
+#panel details,#panel #subtitle{display:none}
+#wire,#playback{border-top:1px solid var(--line);margin-top:7px;padding-top:13px}
+#wire small{color:var(--sub);font-size:11px;font-weight:500;margin-left:5px}
+#wire input[type=range]{margin:3px 0 0}
+#wire .scale{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-variant-numeric:tabular-nums;color:var(--sub)}
+#zero{font-size:11px;padding:0 14px;line-height:17px;color:var(--accent)}
+#zero:hover{text-decoration:underline}
+#transport{margin:12px 0 10px}
+#transport .row{min-height:25px;font-size:12px;font-weight:500}
+#transport output{font-size:12.5px}
+#playback .tempo{margin-top:9px}
+#playback input[type=range]{margin:0}
+.wire-end{position:absolute;top:0;left:0;pointer-events:none;white-space:nowrap;color:#eeeef0;font-variant-numeric:tabular-nums;font-size:14px;font-weight:520;line-height:20px;text-shadow:0 1px 5px #000;transform:translate(-50%,-50%)}
+.wire-end strong{color:#ffbb8c;margin-right:7px;font-weight:650}
+.wire-end:after{content:"";position:absolute;width:1px;height:17px;left:50%;top:calc(100% + 4px);background:linear-gradient(#f6a16e55,#ffc7a3ce)}
+.wire-end.under:after{top:auto;bottom:calc(100% + 4px);transform:rotate(180deg)}
+@media(max-width:760px) and (orientation:portrait){
+  #panel{width:auto;left:10px;right:10px;padding:9px 15px 7px}
+  #panel header{min-height:31px}
+  #panel header #guide{right:34px}
+  #panel header #reset{top:-1px}
+  #wire,#playback:not([hidden]){margin:6px 0 0;padding-top:7px}
+  #wire .row{margin:0}
+  #transport{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:4px 0 7px}
+  #transport .row{display:grid;grid-template-columns:1fr auto;row-gap:3px}
+  #transport output{grid-column:1/-1;text-align:left}
+
+  #playback .tempo{margin-top:0}
+  .wire-end{font-size:12px}
+}
+@media(max-height:490px) and (orientation:landscape){
+  #panel{padding:6px 12px}
+  #panel h1{font-size:19px}
+  #wire,#playback{margin-top:3px;padding-top:8px}
+  #transport{margin:4px 0}
+}
+.wire-charge{position:absolute;left:0;top:0;pointer-events:none;font:600 22px/1 Arial,sans-serif;transform:translate(-50%,-50%);text-shadow:0 1px 5px #000}
+
+#panel header h1{white-space:normal;font-size:20px;line-height:1.2;text-wrap:balance}.thermalToggle{display:flex;align-items:center;gap:6px;font-size:12.5px;margin:12px 0 6px}.thermalToggle input{accent-color:#e2c18b}

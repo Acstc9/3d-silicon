@@ -1,0 +1,12 @@
+@media (max-height:765px) and (orientation:landscape){
+ [data-lab]{margin-top:5px}
+ #panel #playback:not([hidden]){display:flex;align-items:center;gap:14px}
+ #panel #playback .tempo{flex:1}
+ #panel #playback .timing>span{display:none}
+}
+@media (max-width:760px) and (orientation:portrait){
+ #panel header{min-height:31px;padding-right:64px}
+ #panel header #reset{top:0}
+ #panel header #guide{top:0;right:31px}
+ #panel header h1{font-size:17px}
+}

@@ -1,0 +1,8 @@
+{
+  "promoted": [
+    "field-window",
+    "field-volume",
+    "field-lines"
+  ],
+  "local": "Studio supplies the fixed observation window, clipped fields and strokes, retarded point-charge solver and XYZ probe. This study sets the electron trajectories, observation grid, thresholds, probe units and time controls. The blue path is the union of the distances already travelled."
+}

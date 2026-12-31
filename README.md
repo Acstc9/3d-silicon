@@ -4,7 +4,7 @@
 
 Explore semiconductor devices and electronic circuit concepts with interactive 3D models. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
 
-Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) for junctions and transistors or [Layout Techniques](https://3d-silicon.linearili.com/layout/) for guard rings and CMOS latch-up. The [model library](https://3d-silicon.linearili.com/) has nine sections. Use [Electronics 3D Studio](https://studio.linearili.com/) to [create a lesson](https://studio.linearili.com/docs/) or [open a GDSII layout](https://studio.linearili.com/gds/).
+Start with the eight experiments in [RF Effects](https://3d-silicon.linearili.com/rf-effects/) to follow charges and fields from a test particle to a generator and a copper wire. Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) for junctions and transistors or [Layout Techniques](https://3d-silicon.linearili.com/layout/) for guard rings and CMOS latch-up. The [model library](https://3d-silicon.linearili.com/) has nine sections. Use [Electronics 3D Studio](https://studio.linearili.com/) to [create a lesson](https://studio.linearili.com/docs/) or [open a GDSII layout](https://studio.linearili.com/gds/).
 
 | Start with a question | Model and guide | Source |
 | --- | --- | --- |
@@ -15,7 +15,14 @@ Open [Basic Semiconductor Devices](https://3d-silicon.linearili.com/devices/) fo
 | Why does a buffer overshoot with a capacitive load? | [Buffer Stability](https://3d-silicon.linearili.com/buffer-stability/) · [Guide](docs/buffer-stability.md) | [Model](models/buffer-stability/scene.js) |
 | At what frequency are the gate and drain current amplitudes equal? | [MOSFET Transit Frequency](https://3d-silicon.linearili.com/transit-frequency/) · [Guide](docs/transit-frequency.md) | [Model](models/transit-frequency/scene.js) |
 | Why does a rising edge take two laps to return? | [Ring Oscillator](https://3d-silicon.linearili.com/ring-oscillator/) · [Guide](docs/ring-oscillator.md) | [Model](models/ring-oscillator/scene.js) |
+| How does the same field act on opposite charges? | [How Fields Act on Charges](https://3d-silicon.linearili.com/uniform-fields/) · [Guide](docs/uniform-fields.md) | [Source](models/uniform-fields/) |
+| When does a change in an electron’s motion reach a probe? | [How Charges Generate Fields](https://3d-silicon.linearili.com/electron-fields/) · [Guide](docs/electron-fields.md) | [Source](models/electron-fields/) |
+| How do electric and magnetic fields evolve in a standing wave? | [How Electric and Magnetic Fields Evolve Together](https://3d-silicon.linearili.com/electromagnetic-waves/) · [Guide](docs/electromagnetic-waves.md) | [Source](models/electromagnetic-waves/) |
+| When does the second charge feel the first one move? | [How Charges Interact Through Fields](https://3d-silicon.linearili.com/interacting-charges/) · [Guide](docs/interacting-charges.md) | [Source](models/interacting-charges/) |
+| Can electrons redistribute without escaping the wire? | [Free Electrons in Copper](https://3d-silicon.linearili.com/electrons-in-copper/) · [Guide](docs/electrons-in-copper.md) | [Source](models/electrons-in-copper/) |
+| How does moving a copper rod generate voltage? | [One Typical Way to Generate Voltage](https://3d-silicon.linearili.com/generating-voltage/) · [Guide](docs/generating-voltage.md) | [Source](models/generating-voltage/) |
 | Where does the voltage drop between a wire and ground? | [Visualizing Voltage](https://3d-silicon.linearili.com/visualizing-voltage/) · [Guide](docs/visualizing-voltage.md) | [Wire above ground](engine/cylinder-plane.js) |
+| Does current flow through the whole cross section? | [Visualizing Current](https://3d-silicon.linearili.com/visualizing-current/) · [Guide](docs/visualizing-current.md) | [Source](models/visualizing-current/) |
 | If a reverse-biased junction blocks majority carriers, where does its current come from? | [PN junction](https://3d-silicon.linearili.com/pn-junction/) · [Formation, bias and carrier collection](docs/pn-junction.md) | [Junction physics](models/pn-junction/motion.js) |
 | Where does the extra drain voltage fall? | [Reading a MOS channel](docs/mos-physics.md) · [Temperature and noise](docs/mos-physics.md#temperature-and-noise) | [Probe and threshold checks](tests/mos-size.cjs) |
 | Near the drain, how can electrons move right while the electric force points left? | [NMOS](https://3d-silicon.linearili.com/nmos/) · [Gate control, drift and diffusion](docs/nmos.md) | [Device model](models/nmos-switch/motion.js) · [Transport test](tests/transport.cjs) |
@@ -52,7 +59,14 @@ Open any file in `Exports/` directly. Each file includes its own walkthrough. Th
 | [`/guard-ring/`](https://3d-silicon.linearili.com/guard-ring/) | `Exports/guard-ring.html` | [Guard rings and triple wells](models/guard-ring/) |
 | [/pnp/](https://3d-silicon.linearili.com/pnp/) | Exports/pnp.html | [Vertical PNP](models/pnp/) |
 | [/latch-up/](https://3d-silicon.linearili.com/latch-up/) | Exports/latch-up.html | [CMOS Latch-Up](models/latch-up/) |
+| [`/uniform-fields/`](https://3d-silicon.linearili.com/uniform-fields/) | `Exports/uniform-fields.html` | [How Fields Act on Charges](models/uniform-fields/) · [Guide](docs/uniform-fields.md) |
+| [`/electron-fields/`](https://3d-silicon.linearili.com/electron-fields/) | `Exports/electron-fields.html` | [How Charges Generate Fields](models/electron-fields/) · [Guide](docs/electron-fields.md) |
+| [`/electromagnetic-waves/`](https://3d-silicon.linearili.com/electromagnetic-waves/) | `Exports/electromagnetic-waves.html` | [How Electric and Magnetic Fields Evolve Together](models/electromagnetic-waves/) · [Guide](docs/electromagnetic-waves.md) |
+| [`/interacting-charges/`](https://3d-silicon.linearili.com/interacting-charges/) | `Exports/interacting-charges.html` | [How Charges Interact Through Fields](models/interacting-charges/) · [Guide](docs/interacting-charges.md) |
+| [`/electrons-in-copper/`](https://3d-silicon.linearili.com/electrons-in-copper/) | `Exports/electrons-in-copper.html` | [Free Electrons in Copper](models/electrons-in-copper/) · [Guide](docs/electrons-in-copper.md) |
+| [`/generating-voltage/`](https://3d-silicon.linearili.com/generating-voltage/) | `Exports/generating-voltage.html` | [One Typical Way to Generate Voltage](models/generating-voltage/) · [Guide](docs/generating-voltage.md) |
 | [`/visualizing-voltage/`](https://3d-silicon.linearili.com/visualizing-voltage/) | `Exports/visualizing-voltage.html` | [Voltage and surface charge](models/visualizing-voltage/) · [Guide](docs/visualizing-voltage.md) |
+| [`/visualizing-current/`](https://3d-silicon.linearili.com/visualizing-current/) | `Exports/visualizing-current.html` | [Visualizing Current](models/visualizing-current/) · [Guide](docs/visualizing-current.md) |
 | Offline layout reference | `Exports/nmos.html` | [Static NMOS geometry](models/nmos/) · [Layout guide](docs/nmos-layout.md) |
 
 ## Compare operating points

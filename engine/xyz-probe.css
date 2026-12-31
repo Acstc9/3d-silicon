@@ -52,3 +52,17 @@ background:linear-gradient(#ffffff75,#ffffff75) var(--zero) center/1px 9px no-re
  .xyz-row{height:25px}
  .xyz-pin b{font-size:12px}.xyz-pin small{font-size:11px}
 }
+
+.xyz-pin b[hidden]{display:none}
+.xyz-head .xyz-follow{margin-left:auto;color:var(--sub);font-size:12px;font-weight:520}
+.xyz-head .xyz-follow:has(:checked){color:var(--ink)}
+.xyz-head:has(.xyz-follow){display:grid;grid-template-columns:auto 1fr auto}
+.xyz-head:has(.xyz-follow) output:not([hidden]){grid-column:1/-1;grid-row:2;margin:0;font-variant-numeric:tabular-nums}
+.xyz-head:has(.xyz-follow) button{grid-column:3;grid-row:1}
+.xyz-head:has(.xyz-follow):has(output:not([hidden])){height:auto;padding-block:5px;gap:4px}
+.xyz-head:has(.xyz-follow) label{white-space:nowrap}
+@media(max-width:760px) and (orientation:portrait){
+ .xyz-head:has(.xyz-follow){height:28px}
+}
+.xyz-pin span:has(b+b:not([hidden])){text-shadow:0 1px 2px #000,0 0 3px #000,0 0 7px #000a}
+.xyz-pin span:has(b+b:not([hidden])) strong{font-weight:650}

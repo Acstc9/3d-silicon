@@ -1,0 +1,58 @@
+<p class="assumption">Assume test charges produce no field.</p>
+<section id="fieldLab" aria-label="Uniform field controls">
+  <div class="uField">
+    <div class="uSeg" role="group" aria-label="Applied field"><button type="button" data-kind="electric">Electric</button><button type="button" data-kind="magnetic">Magnetic</button><button type="button" data-kind="crossed">E + B</button></div>
+    <div class="fieldStrength">
+      <div class="uRange" id="eyRow">
+  <label for="u_ey">E<sub>Y</sub></label>
+  <input type="range" id="u_ey" aria-label="Electric field Y" min="-600" max="600" step="10">
+  <label class="uNumber"><input type="text" inputmode="decimal" id="n_ey" aria-label="Electric field Y in V/m"><span>V/m</span></label>
+  <button type="button" aria-label="Zero Electric field Y" title="Set Electric field Y to zero" data-zero="ey"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .2 5"/></svg></button>
+</div>
+      <div class="uRange" id="bzRow">
+  <label for="u_bz">B<sub>Z</sub></label>
+  <input type="range" id="u_bz" aria-label="Magnetic field Z" min="-5" max="5" step="0.1">
+  <label class="uNumber"><input type="text" inputmode="decimal" id="n_bz" aria-label="Magnetic field Z in mT"><span>mT</span></label>
+  <button type="button" aria-label="Zero Magnetic field Z" title="Set Magnetic field Z to zero" data-zero="bz"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .2 5"/></svg></button>
+</div>
+    </div>
+    <div class="uRow fieldStyle">
+      <label class="uCheck drawField"><input type="checkbox" id="u_drawField" aria-label="Show field" checked><span>Show </span>field</label>
+      <div class="uSeg" role="group" aria-label="Field display"><button type="button" data-style="fog">Fog</button><button type="button" data-style="lines">Lines</button></div>
+    </div>
+  </div>
+  <div class="uLaunch">
+    <div class="uHeading">Test charge</div>
+    <div class="uSeg" role="group" aria-label="Test charge"><button type="button" data-charge="none">None</button><button type="button" data-charge="plus">+e</button><button type="button" data-charge="minus">−e</button><button type="button" data-charge="both">Both</button></div>
+    <div class="uHeading uInitial">Initial velocity</div>
+    <div class="uRange" id="vxRow">
+  <label for="u_vx">X</label>
+  <input type="range" id="u_vx" aria-label="Initial X velocity" min="-600" max="600" step="10">
+  <label class="uNumber"><input type="text" inputmode="decimal" id="n_vx" aria-label="Initial X velocity in km/s"><span>km/s</span></label>
+  <button type="button" aria-label="Zero Initial X velocity" title="Set Initial X velocity to zero" data-zero="vx"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .2 5"/></svg></button>
+</div>
+    <div class="uRange" id="vyRow">
+  <label for="u_vy">Y</label>
+  <input type="range" id="u_vy" aria-label="Initial Y velocity" min="-600" max="600" step="10">
+  <label class="uNumber"><input type="text" inputmode="decimal" id="n_vy" aria-label="Initial Y velocity in km/s"><span>km/s</span></label>
+  <button type="button" aria-label="Zero Initial Y velocity" title="Set Initial Y velocity to zero" data-zero="vy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .2 5"/></svg></button>
+</div>
+    <div class="uRange" id="vzRow">
+  <label for="u_vz">Z</label>
+  <input type="range" id="u_vz" aria-label="Initial Z velocity" min="-600" max="600" step="10">
+  <label class="uNumber"><input type="text" inputmode="decimal" id="n_vz" aria-label="Initial Z velocity in km/s"><span>km/s</span></label>
+  <button type="button" aria-label="Zero Initial Z velocity" title="Set Initial Z velocity to zero" data-zero="vz"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .2 5"/></svg></button>
+</div>
+  </div>
+  <div class="uVector">
+    <div class="uRow"><label class="uCheck velocity"><input type="checkbox" id="u_velocity" checked>Velocity</label><output aria-label="Speed magnitude" id="vNow"></output></div>
+    <div class="uRow"><label class="uCheck electricForce"><input type="checkbox" id="u_electricForce" checked>Electric force</label><output aria-label="Electric force magnitude" id="feNow"></output></div>
+    <div class="uRow"><label class="uCheck magneticForce"><input type="checkbox" id="u_magneticForce" checked>Magnetic force</label><output aria-label="Magnetic force magnitude" id="fmNow"></output></div>
+    <div class="uRow"><label class="uCheck force"><input type="checkbox" id="u_force">Net force</label><output aria-label="Net force magnitude" id="fNow"></output></div>
+    <div class="uRow"><label class="uCheck path"><input type="checkbox" id="u_path" checked>Path</label><button id="rewind" type="button" aria-label="Return to launch" title="Return to launch"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .2 5"/></svg>Rewind</button></div>
+  </div>
+  <div class="uTime">
+    <div class="uRow"><label for="u_time">Time</label><label class="uNumber"><input type="text" inputmode="decimal" id="n_time" aria-label="Time in ns"><span>ns</span></label></div>
+    <input type="range" id="u_time" aria-label="Time" min="0" max="36" step=".01">
+  </div>
+</section>

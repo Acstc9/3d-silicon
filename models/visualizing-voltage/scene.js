@@ -14,7 +14,7 @@ function numberText(v,n=2,plus=false){
   return (+digits>0&&plus?'+':'')+digits.replace('-','−');
 }
 let voltageUI;
-function wireControls({redraw,panel}){
+function wireControls({redraw,panel,setPlaying}){
   const stage=byId('stage');
   function overlay(name,type='div'){
     const e=document.createElement(type);e.id=name;stage.parentNode.insertBefore(e,panel);return e;
@@ -23,9 +23,9 @@ function wireControls({redraw,panel}){
   canvas.setAttribute('aria-hidden','true');
   const speed=byId('rate'),random=byId('random'),metric=byId('metric');
   const bind=(id,unit,commit)=>editableRange(byId(id),byId(id+'Text'),{digits:2,unit,commit});
-  function voltage(v){
-    drive.target=v;showVoltage(v);
-    if(byId('play').classList.contains('still'))drive.V=v;
+  function velocity(v){
+    drive.rodV=v;drive.target=rodState(v).emf;showVelocity(v);
+    if(byId('play').classList.contains('still'))drive.V=drive.target;
     redraw();
   }
   function position(x){drive.x=x;showPosition(x);redraw();}
@@ -35,17 +35,33 @@ function wireControls({redraw,panel}){
       byId(id).setAttribute('aria-pressed',String(active));
     redraw();
   }
-  const showVoltage=bind('bias','V',voltage),showPosition=bind('slice','mm',position),showRadius=bind('radius','mm',radius);
-  for(const b of panel.querySelectorAll('[data-v]'))b.onclick=()=>voltage(+b.dataset.v);
+  const showVelocity=bind('rodV','m/s',velocity),showPosition=bind('slice','mm',position),showRadius=bind('radius','mm',radius);
+  for(const b of panel.querySelectorAll('[data-v]'))b.onclick=()=>velocity(+b.dataset.v);
   byId('axis').onclick=()=>radius(0);
   byId('wall').onclick=()=>radius(R);
   byId('ground').onclick=()=>radius(H,0);
-  function view(section){
+  let timeShow;
+  function scrub(v){setPlaying(false);drive.ps=v;timeShow(v);redraw();}
+  timeShow=editableRange(byId('elapsed'),byId('elapsedText'),{unit:'ps',digits:1,commit:scrub,hold:()=>setPlaying(false)});
+  for(const b of panel.querySelectorAll('[data-ps]'))b.onclick=()=>scrub(+b.dataset.ps);
+  byId('startStep').onclick=()=>{drive.ps=0;timeShow(0);setPlaying(true);redraw();};
+  function view(section,pulse=false){
+    if(pulse){
+      drive.ps=0;timeShow(0);setPlaying(true);
+    }else if(drive.pulse){
+      drive.V=drive.target;setPlaying(true);
+    }
+    drive.pulse=pulse;
+    byId('stepPanel').hidden=!pulse;
+    byId('experiment').classList.toggle('switching',pulse);
+    byId('pulseView').setAttribute('aria-pressed',String(pulse));
+    byId('vLabel').textContent=pulse?'Voltage at probe':'Wire voltage';
     drive.section=section;stage.classList.toggle('section',section);
-    byId('view3d').setAttribute('aria-pressed',String(!section));
+    byId('view3d').setAttribute('aria-pressed',String(!section&&!pulse));
     byId('sectionView').setAttribute('aria-pressed',String(section));
     slice.hidden=!section;redraw();
   }
+  byId('pulseView').onclick=()=>view(false,true);
   byId('view3d').onclick=()=>view(false);
   byId('sectionView').onclick=()=>view(true);
   metric.onchange=()=>{drive.metric=metric.value;redraw();};
@@ -59,10 +75,11 @@ function wireControls({redraw,panel}){
     el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);move(e);};
     el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))move(e);};
   }
-  const hud={canvas,graph,slice,panel};
+  const hud={setPlaying,timeShow,canvas,graph,slice,panel};
   const snapRadius=(r,tol)=>Math.abs(r-R)<tol?R:r<tol?0:r>H-tol?H:r;
   drag(graph,e=>{
     const box=graph.getBoundingClientRect();
+    if(drive.pulse){position(+within((e.clientX-box.left)*L/box.width,0,L).toFixed(2));return;}
     radius(snapRadius((e.clientX-box.left)*H/box.width,.027));
   });
   drag(slice,e=>{
@@ -73,13 +90,13 @@ function wireControls({redraw,panel}){
     radius(r,angle);
   });
   function reset(){
-    drive.V=0;drive.reset++;voltage(0);position(6);radius(R,0);
+    drive.ps=0;drive.position=0;drive.V=0;drive.reset++;velocity(0);position(6);radius(R,0);
     random.checked=drive.random=false;metric.value=drive.metric='potential';
     speed.value='1';speed.oninput();view(false);
   }
   voltageUI=hud;
   // The camera and its animation clock are initialized after this callback.
-  showVoltage(0);showPosition(6);showRadius(R);
+  showVelocity(0);showPosition(6);showRadius(R);
   byId('wall').setAttribute('aria-pressed','true');slice.hidden=true;
   return {reset};
 }
@@ -138,7 +155,7 @@ function drawProfile(layout,sample){
   plotText(c,reading,right,py-16,blue,fs+1,'right',630);
   const ticks=unipolar?[0,q.max]:[-q.max,0,q.max];
   for(const tick of ticks)plotText(c,(tick+'').replace('-','−'),left-8,y(tick),ink,fs-1,'right');
-  const outside=drive.angle===0?'Ground':'Air';
+  const outside=drive.angle===0?'Ground':'Vacuum';
   for(const [text,xx] of [['Center',left],['Surface',edge],[outside,right]])
     plotText(c,text,xx,bottom+14,text==='Surface'?'#e8af83':ink,fs);
   if(density){
@@ -271,6 +288,54 @@ function drawSection(layout,top,points,s){
     plotText(c,'Magnified drift',cx-span,gy-19,'#b0bbc7',11,'left',460);
   }
 }
+function drawStep(layout,camera,T,wireY,pulse){
+  const {ctx:c,cx,aw,ah,top,W,Ht}=layout;
+  const w=Math.min(530,aw*.73),left=cx-w/2,right=cx+w/2;
+  const h=within(ah*.18,53,143),y=top+Math.max(34,ah*.075),z=y+h/2;
+  const x=mm=>left+w*mm/L,vy=v=>z-v*h/10;
+  const step=pulse.sample(drive.x),fs=aw<500?11:13;
+  const project=(x,y,z)=>{const p=new T.Vector3(x-L/2,y+wireY,z).project(camera);return [(p.x+1)*W/2,(1-p.y)*Ht/2];};
+  c.save();
+  plotText(c,'Voltage along wire',left,y-16,'#edeff5',fs,'left');
+  plotText(c,numberText(step.v)+' V',right,y-16,'#83c9ff',fs,'right');
+  for(const a of [-5,0,5]){
+    strokeLine(c,left,vy(a),right,vy(a),'#ffffff33');
+    plotText(c,String(a),left-7,vy(a),'#b9b9bd',fs-1,'right');
+  }
+  for(const a of [0,6,12])plotText(c,a+' mm',x(a),y+h+14,'#c7bec1',fs);
+  const segments=[0,L];
+  if(pulse.front>0&&pulse.front<L)segments.splice(1,0,pulse.front);
+  c.beginPath();
+  for(let k=1;k<segments.length;k++){
+    const a=segments[k-1],b=segments[k],v=pulse.sample((a+b)/2).v;
+    c.lineTo(x(a),vy(v));c.lineTo(x(b),vy(v));
+  }
+  c.strokeStyle='#7ecaff';c.lineWidth=2.5;c.stroke();
+  const probe=x(drive.x);
+  strokeLine(c,probe,y,probe,y+h,'#ffffff66');
+  circle(c,probe,vy(step.v),5,'#121316','#a4d9ff',2.1);
+  hitArea(voltageUI.graph,left,y-6,w,h+28);
+  for(let j=0;j<18;j++){
+    const q=(j+.5)*L/18,v=pulse.sample(q).v;
+    if(v!==0)drawSign(c,...project(q,.34,.52),v,Math.abs(v)/5,aw<520?3:5);
+  }
+  for(let k=0;k<64;k++){
+    const ring=t=>project(drive.x,.656*Math.cos(t),.656*Math.sin(t));
+    if(k<32)strokeLine(c,...ring(k*Math.PI/32),...ring((k+1)*Math.PI/32),'#93d9ff',1.9);
+    else strokeLine(c,...ring(k*Math.PI/32),...ring((k+1)*Math.PI/32),'#8ac6ee66',1.4);
+  }
+  c.shadowColor='#07080b';c.shadowBlur=5;
+  const print=(mm,label)=>{const [u,v]=project(mm,.87,0);plotText(c,label,u,v-14,'#ffe0b0',fs);};
+  print(-contactLength-1.43,numberText(drive.target,2,true)+' V');
+  print(L-.58,numberText(pulse.sample(L).v,2,true)+' V');
+  const [ax,ay]=project(drive.x,-.86,0);
+  plotText(c,numberText(drive.x)+' mm',ax,ay+12,'#a4deff',fs);
+  if(pulse.front>0&&pulse.front<L&&drive.target){
+    const [u,v]=project(pulse.front,.65,.3);
+    plotText(c,drive.ps<pulse.td?'→':'←',u,v-8,'#ffcf7a',22);
+  }
+  c.restore();
+}
 function drawWireOverlay(layout,camera,T,wireY,s){
   const {ctx:c,W,Ht,unit,aw}=layout,V=drive.V,amount=Math.abs(V)/5;
   const pos=new T.Vector3();
@@ -315,8 +380,8 @@ function drawWireOverlay(layout,camera,T,wireY,s){
   const gap=Math.hypot(plane[0]-rim[0],plane[1]-rim[1]);
   probePoint(c,probe,vec,unit,{left:0,top:0,right:W,bottom:Ht,limit:Math.max(18,.9*gap)});
   c.shadowColor='#08090a';c.shadowBlur=5;
-  const tip=project(5.32,R+.08,0),dc=project(-L/2-contactLength-.97,1.22,0),g=project(-1.62,-H,1.58);
-  // A short electron-direction cue appears only while the dial changes.
+  const tip=project(5.32,R+.08,0),dc=project(-L/2-contactLength-1.49,.49,0),g=project(-1.62,-H,1.58);
+  // A short electron-direction cue appears only while the voltage changes.
   const dv=drive.target-drive.V;
   if(Math.abs(dv)>.009&&!byId('play').classList.contains('still')){
     const mid=-L/2-contactLength/2,delta=Math.sign(dv)*contactLength*.30;
@@ -333,137 +398,20 @@ function drawWireOverlay(layout,camera,T,wireY,s){
   }
   const fs=aw<550?11:13;
   plotText(c,'Wire   '+numberText(V,2,true)+' V',tip[0],tip[1]-16,'#ffe0c2',fs,'center',600);
-  plotText(c,'DC   '+numberText(V,2,true)+' V',dc[0],dc[1]-17,'#f1cf90',fs,'center',600);
+  plotText(c,'Generator   '+numberText(V,2,true)+' V',dc[0],dc[1]-17,'#f1cf90',fs,'center',600);
   plotText(c,'GND   0 V',g[0],g[1]+18,'#e3d5bc',fs,'center',580);
   c.restore();
 }
 // Fine drawing marks follow the wire axis. The transverse cut has a separate grain.
-function drawGrain(api,face){
-  let seed=0x764ed9;
-  const random=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
-  const tex=api.texture(1024,512,(ctx,w,h)=>{
-    const data=ctx.createImageData(w,h);
-    for(let x=0;x<w;x++){
-      const line=(random()-.5)*(face?23:12);
-      const phase=random()*6.283;
-      for(let y=0;y<h;y++){
-        const u=x/w,v=y/h;
-        const curving=face?6*Math.sin(u*73+v*4)+3*Math.cos(v*21+u*4):0;
-        const variation=face?14*(u-v)+5*Math.cos(u*6+v*2):4*Math.cos(u*18);
-        const k=4*(y*w+x);
-        const c=230+line*(.75+.25*Math.sin(phase+10*v))+curving+variation+(random()-.5)*(face?24:10);
-        data.data[k]=data.data[k+1]=data.data[k+2]=c;
-        data.data[k+3]=255;
-      }
-    }
-    ctx.putImageData(data,0,0);
-  });
-  tex.wrapS=tex.wrapT=api.T.RepeatWrapping;
-  if(face){tex.center.set(.5,.5);tex.rotation=.35;}
-  return tex;
-}
-
-// Preserve the glancing copper highlights, leaving the central path clear.
-function translucentCopper(mat,T,face){
-  mat.transparent=true;mat.depthWrite=false;mat.side=T.DoubleSide;
-  mat.opacity=face ? .26 : .145;
-  mat.customProgramCacheKey=()=>face?'wire-end':'wire-body';
-  mat.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',
-      ['#include <colorspace_fragment>',
-       'float grazing=1.-abs(dot(normalize(normal),normalize(geometryViewDir)));',
-       'float glint=smoothstep(.58,1.,gl_FragColor.g);',
-       'float alphaCu=opacity+.66*pow(grazing,1.8)+.19*glint;',
-       'gl_FragColor.a=min(.9,alphaCu)*(gl_FrontFacing ? 1. : .76);'
-      ].join('\n'));
-  };
-}
-
-// Attenuate both glyph and halo by the path through the copper. Clip their
-// projected outlines at the cylindrical silhouette without moving the centers.
-function wireOptics(mesh,y,radius,half){
-  const mat=mesh.material;
-  if(!mesh.isInstancedMesh)return;
-  const sphere=mat.isMeshPhysicalMaterial,halo=mat.isShaderMaterial&&mat.uniforms.size;
-  if(!sphere&&!halo)return;
-  const paint=mat.onBeforeCompile;
-  mat.customProgramCacheKey=()=>sphere?'cu-wire-tracers':'cu-wire-glow';
-  mat.onBeforeCompile=(shader,renderer)=>{
-    paint.call(mat,shader,renderer);
-    shader.uniforms.wireY={value:y};
-    shader.uniforms.wireR={value:radius};
-    shader.uniforms.wireH={value:half+contactLength/2};
-    shader.uniforms.wireShift={value:contactLength/2};
-    const start=sphere?'#include <begin_vertex>':'gl_Position=projectionMatrix*center;';
-    const surface=sphere?'(modelMatrix*instanceMatrix*vec4(position,1.)).xyz':
-      'cameraPosition+(vec4(center.xyz,0.)*viewMatrix).xyz';
-    shader.vertexShader='varying vec3 cuSurface;\n'+shader.vertexShader.replace(
-      start,start+'\ncuSurface='+surface+';');
-    shader.fragmentShader='varying vec3 cuSurface;uniform float wireY,wireR,wireH,wireShift;\n'+shader.fragmentShader.replace(
-      /}\s*$/,[
-        'vec3 toEye=normalize(cameraPosition-cuSurface);',
-        'vec2 pCu=cuSurface.yz-vec2(wireY,0.);',
-        'float aa=max(1.e-8,dot(toEye.yz,toEye.yz));',
-        'float bb=dot(pCu,toEye.yz);',
-        'float disc=bb*bb+aa*(wireR*wireR-dot(pCu,pCu));',
-        'if (disc<0.) discard;',
-        'float wall=(-bb+sqrt(disc))/aa;',
-        'float backWall=(-bb-sqrt(disc))/aa;',
-        'float xCu=sign(toEye.x)*(cuSurface.x+wireShift);',
-        'float cosCu=max(abs(toEye.x),1.e-6);',
-        'float nearCu=min(wall,(wireH-xCu)/cosCu);',
-        'float farCu=max(backWall,(-wireH-xCu)/cosCu);',
-        'if (nearCu<farCu) discard;',
-        'float depthCue=cuSurface.x<-(wireH-wireShift)?0.83:exp(-.85*max(0.,nearCu)/wireR);',
-        sphere?'gl_FragColor.rgb=mix(vec3(.065,.12,.235),gl_FragColor.rgb,.32+.85*depthCue);':
-          'gl_FragColor.a*=.22+.37*depthCue;',
-        '}'
-      ].join('\n'));
-  };
-}
-
 function wireScene(api){
   const {T,add}=api;
-  const copper=copperFinish(api);
-  copper.map=drawGrain(api,false);
-  copper.roughness=.244;
-  const end=api.paint('cu-cross-section',0xf18c60,.69,.265,.92,.39,.12);
-  end.map=drawGrain(api,true);
-  end.bumpMap=end.map;end.bumpScale=.0014;
-  end.emissive.setHex(0x301207);
-  const rim=api.paint('cu-round',0xf3986b,.84,.075,1.26,.66,.06);
-  translucentCopper(copper,T,false);translucentCopper(end,T,true);
-  rim.transparent=true;rim.opacity=.9;rim.depthWrite=false;
-  const segments=192;
+  const {radius,half,y}=wireDimensions(wire);
+  const optics=openCopperWire(api,{length:wire.length,radius,y,layer:'copper',leadLength:contactLength});
   function place(geometry,material){
-    const m=add('copper',new T.Mesh(geometry,material),0,0,0);
-    m.userData.passThrough=true;
-    return m;
+    const mesh=add('copper',new T.Mesh(geometry,material),0,0,0);
+    mesh.userData.passThrough=true;return mesh;
   }
-  const round=edgeFraction;
-  const barrel=place(new T.CylinderGeometry(1,1,1,segments,1,true),copper);
-  barrel.rotation.z=-Math.PI/2;
-  const profile=Array.from({length:13},(_,i)=>{
-    const theta=Math.PI*i/24;
-    return new T.Vector2(1-round+round*Math.cos(theta),round*(Math.sin(theta)-1));
-  });
-  const turn=new T.LatheGeometry(profile,segments);
-  const disk=new T.CircleGeometry(1,segments);
-  const ends=[1].map(side=>{
-    const edge=place(turn,rim),cap=place(disk,end);
-    edge.rotation.z=-side*Math.PI/2;
-    cap.rotation.y=side*Math.PI/2;
-    return {side,edge,cap};
-  });
-  const {radius,half,barrel:span,endRadius,y}=wireDimensions(wire);
-  barrel.scale.set(radius,span,radius);barrel.position.y=y;
-  for(const {side,edge,cap} of ends){
-    edge.scale.setScalar(radius);edge.position.set(side*half,y,0);
-    cap.scale.set(endRadius,endRadius,1);cap.position.copy(edge.position);
-    edge.renderOrder=3;cap.renderOrder=1;
-  }
-  // A low-impedance source touches the entire left face. Only its return
-  // terminal touches the plane. The right copper face is open.
+  // The upper rail connects through the lead, the lower one to the plane.
   const graphite=api.paint('plane',0x47484a,.67,.20,1.03,.5,.03);
   const black=api.paint('dial',0x1a1b20,.53,.167,.9,.4,.03);
   const silver=api.paint('contact',0xd9d4c8,.8,.15,1.17,.65,.06);
@@ -479,10 +427,9 @@ function wireScene(api){
     if(axis==='z')m.rotation.x=Math.PI/2;
     return m;
   }
-  const sourceX=-half-contactLength-.97,leadX=-half-contactLength/2;
-  bar(-1.90,groundY-.086,0,16.95,.172,3.2,graphite);
-  puck(sourceX,groundY+.13,0,.43,.26,silver,'y');
-  puck(sourceX,groundY+.62,0,.154,1.24,silver,'y');
+  const sourceX=-half-contactLength-1.52,leadX=-half-contactLength/2;
+  bar(-2.57,groundY-.086,0,18.30,.172,3.2,graphite);
+  const rod=movingRod(api,{layer:'copper',x:sourceX,y:y-H/2,width:3.04,height:H,compact:true});
   const lead=api.paint('source-lead',0xbad6e4,.46,.19,1.1,.5,.034);
   lead.transparent=true;lead.opacity=.34;lead.side=T.DoubleSide;lead.depthWrite=false;
   function sleeve(x,rad,len,material){
@@ -504,10 +451,9 @@ function wireScene(api){
     puck(x,y,0,.116,.155,black,'x');
     lip(x,.109,.018,silver);
   }
-  const meter=adjustableSource(api,{layer:'copper',x:sourceX,y,radius:.92,limit:5});
   let resetId=drive.reset,orderedId=drive.ordered,cloud=wireTransport();
   const tracerAPI={...api,add:(_,mesh,mx,my,mz)=>{
-    wireOptics(mesh,y,radius,half);
+    optics(mesh);
     mesh.userData.passThrough=true;
     return add('electrons',mesh,mx,my,mz);
   }};
@@ -515,21 +461,42 @@ function wireScene(api){
     {radius:marker,capacity:cloud.capacity,extent:[half+contactLength,1,1]});
   const center=new T.Vector3();
   return {
-    advance(dt){cloud.advance(dt,drive);},
+    advance(dt){
+      if(drive.pulse){
+        if(drive.ps>=82)drive.ps=0;
+        drive.ps=Math.min(82,drive.ps+dt*27.33333333);voltageUI.timeShow(drive.ps);
+        if(drive.ps>=82)voltageUI.setPlaying(false);
+        return;
+      }
+      cloud.advance(dt,drive);
+      const pass=rodStroke(drive.position,drive.rodV,dt);
+      drive.position=pass.x;
+      if(pass.end)voltageUI.setPlaying(false);
+    },
     present(camera,state,view,active){
       if(resetId!==drive.reset){cloud=wireTransport();resetId=drive.reset;}
       if(orderedId!==drive.ordered){cloud.order();orderedId=drive.ordered;}
       api.groups.copper.visible=api.groups.electrons.visible=!drive.section;
       camera.updateMatrixWorld();
-      meter(drive.V,camera);
-      const points=cloud.sample(drive.V);
+      const pulse=drive.pulse?switchingWire(drive.target,drive.ps):null;
+      if(pulse){
+        const p=pulse.sample(drive.x);
+        drive.V=p.v;
+        byId('pulseI').textContent=numberText(p.i*1000,2,true)+' mA';
+      }
+      // On this time scale the rod moves less than a nanometer.
+      rod(camera,rodState(drive.rodV,-1,1,pulse?drive.target:drive.V),pulse?0:drive.position);
+      const read=byId('wireV'),value=numberText(drive.V,2,true)+' V';
+      if(read.textContent!==value)read.textContent=value;
+      const points=pulse?surfaceSteps(pulse):cloud.sample(drive.V);
       electrons.begin(camera,state,active);
-      if(!drive.section)for(const p of leadView(points,drive.V)){
+      if(!drive.section)for(const p of (pulse?points:leadView(points,drive.V))){
         center.set(p.x,y+p.y,p.z);
         electrons.mobile(center,p.size);
       }
       electrons.end();
       const s=voltageSample(drive.V,drive.r,drive.angle),layout=setupCanvas(voltageUI);
+      if(pulse){drawStep(layout,camera,T,y,pulse);return;}
       const chartBottom=drawProfile(layout,s);
       if(drive.section)drawSection(layout,chartBottom,points,s);
       else drawWireOverlay(layout,camera,T,y,s);
@@ -538,8 +505,8 @@ function wireScene(api){
 }
 createViewer({
   title:'Visualizing Voltage',subtitle:'',orbitOnly:true,animation:true,cut:0,baseLayer:'copper',
-  width:17.65,depth:3.5,base:-2.38,top:4.2,gridStep:.6,maxZoom:9,
-  home:{az:.315,el:.30,lens:.68,zoom:1.17,focusX:-1.64,focusY:.65},
+  width:18.96,depth:3.5,base:-2.38,top:4.2,gridStep:.6,maxZoom:9,
+  home:{az:.315,el:.30,lens:.68,zoom:1.17,focusX:-2.55,focusY:.65},
   layers:[['copper','Copper','#ed8954'],['electrons','Electrons','#409eff']],
   controls:wireControls,build:wireScene
 });

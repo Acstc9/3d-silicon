@@ -33,7 +33,7 @@ const sections = [
     summary:'Explore charges, fields, voltage and current, then follow high-frequency signals.',
     entries:[
       ['uniform-fields','Launch a test charge and compare the electric and magnetic forces.'],
-      ['electron-fields','Follow a moving electron or measure its fields at a fixed point.'],
+      ['electron-fields','Compare an electron’s steady motion with the pulse that travels on after it stops.'],
       ['electromagnetic-waves','Watch a wave travel in vacuum and compare it with a standing wave.'],
       ['interacting-charges','Compare the electric and magnetic forces on two moving charges.'],
       ['generating-voltage','Turn a copper coil in a magnetic field and compare its voltage with the output at the brushes.'],

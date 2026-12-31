@@ -14,13 +14,6 @@
     </div>
     <div class="row"><span id="vLabel">Wire voltage</span><output id="wireV">0.00 V</output></div>
   </div>
-  <div id="stepPanel" hidden>
-    <div class="row"><label for="elapsed">Time</label><span class="reading"><input id="elapsedText" aria-label="Time in ps" type="text" inputmode="decimal" autocomplete="off"><span>ps</span></span></div>
-    <input id="elapsed" type="range" min="0" max="82" step="0.1" value="0">
-    <div id="timeMarks"><button data-ps="0">0</button><button data-ps="20">20</button><button data-ps="40">40</button><button data-ps="60">60</button><button data-ps="82">82</button></div>
-    <div class="row"><span>Current at probe</span><output id="pulseI">0.00 mA</output></div>
-    <button id="startStep">Replay</button>
-  </div>
   <div id="probeGroup">
     <div class="row" id="metricLine"><label for="metric">Probe</label><select id="metric">
       <option value="potential">Electrostatic potential</option>
@@ -37,4 +30,11 @@
     <div id="targets"><button id="axis">Center</button><button id="wall">Surface</button><button id="ground">Ground</button></div>
   </div>
   <label id="thermal"><input type="checkbox" id="random">Random thermal motion</label>
+  <div id="stepPanel" hidden>
+    <div class="row"><span>Current at probe</span><output id="pulseI">0.00 mA</output></div>
+    <div class="row"><label for="elapsed">Time</label><span class="reading"><input id="elapsedText" aria-label="Time in ps" type="text" inputmode="decimal" autocomplete="off"><span>ps</span></span></div>
+    <input id="elapsed" type="range" min="0" max="82" step="0.1" value="0">
+    <div id="timeMarks"><button data-ps="0">0</button><button data-ps="20">20</button><button data-ps="40">40</button><button data-ps="60">60</button><button data-ps="82">82</button></div>
+    <button id="startStep">Replay</button>
+  </div>
 </section>

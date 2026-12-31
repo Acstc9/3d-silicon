@@ -94,3 +94,6 @@
   #sourceControls #rotorPosition>*{flex:1}
   #sourceControls>.row:last-child{grid-row:4}
 }
+
+#experiment.switching #probeGroup{margin-bottom:8px}
+#experiment.switching #stepPanel>.row:first-child{margin-bottom:6px}

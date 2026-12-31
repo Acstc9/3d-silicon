@@ -10,15 +10,16 @@ for(const r of [1,2,4,8]){
   assert.ok(Math.abs(p.m*r*r-.001439964548)<1e-10&&p.z<0);
   assert.equal(fogLevel(p.m)>0,r<3.8);
 }
-for(const kind of ['rest','steady','ramp'])for(const n of [1,3,5]){
+for(const kind of ['rest','steady','pulse'])for(const n of [1,3,5]){
   for(const t of [0,2,4,7.5,10,17,24]){
     const s=fieldSnapshot(kind,n,t),b=s.sample(s.x,1).bphi;
-    if(kind==='rest'||kind==='ramp'&&t<3)assert.ok(Math.abs(b)<1e-24);
-    if(kind==='steady'||kind==='ramp'&&t>5)assert.ok(b>0);
+    if(kind==='rest'||kind==='pulse'&&t<3)assert.ok(Math.abs(b)<1e-24);
+    if(kind==='steady')assert.ok(b>0);
+    if(kind==='pulse'&&t>22)assert.equal(b,0);
     const {span,center:[center],fill}=slicePlan(kind,n,t);
     fill(data,fogLevel,bData,bLevel);
     for(let j=0;j<128;j+=9)for(let i=0;i<256;i+=7){
-      const {E:u,B}=sampleFields(s,center+(i-127.5)*span/128,0,(j+.5)*span/128);
+      const {E:u,B}=sampleFields(s,...s.world(center+(i-127.5)*span/128,0,(j+.5)*span/128));
       assert.ok(Math.abs(bData[j*256+i]-255*bLevel(B.m))<.501);
       assert.ok(Math.abs(data[j*256+i]-255*fogLevel(u.m))<.501);
     }
@@ -32,12 +33,12 @@ for(const pos of [[2,0,0],[0,2,0],[0,0,2],[-2,0,0],[0,-2,0],[0,0,-2],[1.2,0,-1.6
   assert.equal(formatProbe(v.m*1e3),'0.36');
   for(const [i,k] of ['x','y','z'].entries())assert.ok(Math.abs(v[k]/v.m+pos[i]/2)<1e-12);
 }
-for(const kind of ['rest','steady','ramp'])for(const n of [1,3,5]){
+for(const kind of ['rest','steady','pulse'])for(const n of [1,3,5]){
   const shot=fieldSnapshot(kind,n,8);
   for(let k=0;k<3;k++)for(let step=-600;step<=600;step++){
     const probe=[0,0,0];probe[k]=probeCoord(step/100);
     const E=sampleElectric(shot,...probe);
-    assert.ok(E?Number.isFinite(E.m):shot.positions.some(x=>Math.abs(x-probe[0])<1e-9));
+    assert.ok(E?Number.isFinite(E.m):shot.positions.some(x=>Math.abs(x-shot.axial(...probe)[0])<1e-9));
   }
 }
 console.log('Probe scale, all three sweeps, signed components and same-radius readings verified.');
@@ -60,7 +61,7 @@ console.log('Uniform motion preserves E and B at fixed offsets. Magnetic directi
 
 const {electricPaths,magneticPaths,probeCircle}=vm.compileFunction(
   src+'\n'+read('../models/electron-fields/motion.js')+'\nreturn {electricPaths,magneticPaths,probeCircle}')();
-for(const kind of ['rest','steady','ramp'])for(const n of [1,3,5]){
+for(const kind of ['rest','steady','pulse'])for(const n of [1,3,5]){
   for(const time of [0,.5,2,4,8,12,17.5,24]){
     const frame=fieldSnapshot(kind,n,time);
     let loops=0,points=0,lines=0,arrows=0;
@@ -69,27 +70,29 @@ for(const kind of ['rest','steady','ramp'])for(const n of [1,3,5]){
       const field=frame.sample(c.x,c.r).bphi;
       assert.ok(a>0&&a<1&&Math.sign(field)===c.sign&&Math.abs(field)===c.m);
     }});
-    if(kind==='rest'||kind==='ramp'&&time===0)assert.equal(loops,0);
+    if(kind==='rest'||kind==='pulse'&&time===0)assert.equal(loops,0);
     if(kind==='steady')assert.equal(loops,23);
-    assert.ok(loops<=29);
+    assert.ok(loops<=53);
     electricPaths(frame,{start(){lines++;},point(x,y,z,dx,dy,dz,a){
       points++;
       if(points%23!==0)return;
-      const {E}=sampleFields(frame,x,y,z);
-      assert.ok(Math.abs((dx*E.x+dy*E.y+dz*E.z)/E.m-1)<1e-10);
+      const {E}=sampleFields(frame,...frame.world(x,y,z));
+      const [a1,a2,a3]=frame.world(dx,dy,dz);
+      assert.ok(Math.abs((a1*E.x+a2*E.y+a3*E.z)/E.m-1)<1e-10);
       assert.ok(a>=0&&a<=1);
     },tip(){arrows++;}});
     if(kind==='steady'||kind==='rest')assert.equal(lines,({1:28,3:42,5:50})[n]);
     assert.ok(lines>0&&lines<=50&&points<=34000&&arrows>0&&arrows<=96);
-    assert.equal(probeCircle(frame,[2,0,0],true),null);
+    assert.equal(probeCircle(frame,frame.world(2),true),null);
     for(const following of [false,true])for(const p of [[0,2,0],[-.3,1.22,-.64],[.3,6,5.3]]){
       const loop=probeCircle(frame,p,following);
-      const [x,y,z]=p,worldX=x+(following?frame.x:0);
-      const {B}=sampleFields(frame,worldX,y,z);
+      const [x,y,z]=frame.axial(...p),worldX=x+(following?frame.x:0);
+      const {B}=sampleFields(frame,...frame.world(worldX,y,z));
+      const [,by,bz]=frame.axial(B.x,B.y,B.z);
       if(!B.m){assert.equal(loop,null);continue;}
       assert.equal(loop.x,worldX);assert.equal(loop.m,B.m);
-      assert.ok(Math.abs(B.z/B.m-loop.sign*Math.cos(loop.phase))<1e-12);
-      assert.ok(Math.abs(B.y/B.m+loop.sign*Math.sin(loop.phase))<1e-12);
+      assert.ok(Math.abs(bz/B.m-loop.sign*Math.cos(loop.phase))<1e-12);
+      assert.ok(Math.abs(by/B.m+loop.sign*Math.sin(loop.phase))<1e-12);
     }
   }
 }
@@ -103,17 +106,22 @@ assert.equal(new Set([...points,...bPoints].map(p=>p.join('/'))).size,points.len
 const pin=xyzCoordinates({home:labProbeHome,range:labProbeRange});
 assert.deepEqual(pin.position,[0,2,0]);
 assert.deepEqual([0,1,2].map(k=>pin.snap(k,8)),[6.16,4.4,4.4]);
-for(const mode of ['steady','ramp','rest'])for(const n of [1,3,5]){
+for(const mode of ['steady','pulse','rest'])for(const n of [1,3,5]){
   const atStart=fieldSnapshot(mode,n,0).positions;
-  for(let tick=0;tick<=240;tick++){
+  for(let tick=0;tick<=(mode==='pulse'?400:240);tick++){
     const frame=fieldSnapshot(mode,n,tick*.1);
     const path=travelledPath(mode,frame);
-    assert.ok(frame.positions.every(x=>labWindow.contains(x,0,0,.244)));
+    assert.ok(frame.positions.every(x=>labWindow.contains(...frame.world(x),.244)));
     if(!tick||mode==='rest'){assert.equal(path.length,0);continue;}
-    assert.equal(path[0][0],frame.positions[0]);
-    assert.ok(Math.abs(path.at(-1)[1]-atStart.at(-1))<1e-10);
+    if(mode==='pulse'){
+      assert.equal(path[0][0],atStart[0]);
+      assert.ok(Math.abs(path.at(-1)[1]-atStart.at(-1)-(tick>=50?.5:frame.x))<1e-10);
+    }else{
+      assert.equal(path[0][0],frame.positions[0]);
+      assert.ok(Math.abs(path.at(-1)[1]-atStart.at(-1))<1e-10);
+    }
     for(const [i,[a,b]] of path.entries()){
-      assert.ok(a<b&&labWindow.contains(a,0,0)&&labWindow.contains(b,0,0));
+      assert.ok(a<b&&labWindow.contains(...frame.world(a))&&labWindow.contains(...frame.world(b)));
       if(i)assert.ok(path[i-1][1]<a);
     }
   }
@@ -125,15 +133,52 @@ const reading=(mode,t,p)=>{
 };
 assert.deepEqual(reading('rest',0),['0.36','0.00']);
 assert.deepEqual(reading('steady',12),['0.42','0.73']);
-assert.deepEqual(reading('ramp',7.7),['0.27','0.00']);
-assert.deepEqual(reading('ramp',8.0),['0.28','0.28']);
-assert.deepEqual(reading('ramp',9.0),['0.51','1.36']);
-assert.deepEqual(reading('ramp',5,[1.18,1,0]),['1.79','3.85']);
-assert.deepEqual(reading('ramp',5,[1.18,2,0]),['0.36','0.00']);
-for(const point of [labProbeHome,[1.18,1,0],[1.18,2,0],[4,-2,1],[-3.5,1.4,-1.2]]){
-  const [x,y,z]=point,arrival=Math.hypot(x-1.18,y,z)/.299792458;
-  const before=atProbe('ramp',arrival-.001,point),after=atProbe('ramp',arrival+.001,point);
-  assert.equal(before.B.m,0);assert.ok(after.B.m>0);
-  assert.ok(Math.abs(before.E.m-atProbe('ramp',0,point).E.m)<1e-14);
+assert.deepEqual(reading('pulse',12,[2,0,0]),['1.01','3.17']);
+assert.deepEqual(reading('pulse',18,[2,0,0]),['0.36','0.00']);
+assert.deepEqual(reading('pulse',18,[4,0,0]),['0.42','1.37']);
+const {prescribedMotion,probeHome}=vm.compileFunction(src+'\n'+read('../models/electron-fields/motion.js')+
+ '\nreturn {prescribedMotion,probeHome}')();
+assert.deepEqual(probeHome('pulse'),[2,0,0]);
+for(const t of [-1,0,10,15])assert.deepEqual(prescribedMotion('pulse',t*1e-12),{x:0,v:0,a:0});
+for(let k=1;k<100;k++){
+  const t=k*1e-13,h=1e-17,p=prescribedMotion('pulse',t);
+  const l=prescribedMotion('pulse',t-h),r=prescribedMotion('pulse',t+h);
+  assert(Math.abs((r.x-l.x)/(2*h)-p.v)<.05);
+  assert(Math.abs((r.v-l.v)/(2*h)-p.a)<2e10);
+  assert(Math.abs(p.v)<.58*299792458);
 }
-console.log('Fixed lab coordinates, full paths, delayed onset and guide readouts passed.');
+for(const point of [[2,0,0],[4,0,0],[0,0,1],[4,-2,1],[-3.5,1.4,-1.2]]){
+  const arrival=Math.hypot(...point)/.299792458;
+  const before=atProbe('pulse',arrival-.001,point),after=atProbe('pulse',arrival+.001,point);
+  assert.equal(before.B.m,0);assert.ok(after.B.m>0);
+  assert.ok(Math.abs(before.E.m-atProbe('pulse',0,point).E.m)<1e-14);
+  assert.deepEqual(reading('pulse',arrival+10.001,point),reading('rest',0,point));
+}
+const radiating=(t,x)=>sampleFields(fieldSnapshot('pulse',1,t,'radiation'),x,0,0);
+assert.equal(formatProbe(radiating(12,2).B.m*1e12),'3.12');
+assert.equal(formatProbe(radiating(18,4).B.m*1e12),'1.41');
+assert.deepEqual([radiating(12,4),radiating(18,2)].map(f=>f.B.m),[0,0]);
+for(const kind of ['pulse','steady','rest'])for(const n of [1,3,5])for(const t of [0,1,3,7,10,12,18,23,33]){
+  const [total,vel,rad]=['total','velocity','radiation'].map(term=>fieldSnapshot(kind,n,t,term));
+  for(const p of [[2,1,.3],[-.5,-2,1.2],[0,0,3],rad.world(4)]){
+    const [a,b,c]=[total,vel,rad].map(f=>sampleFields(f,...p));
+    for(const k of ['E','B']){
+      for(const d of ['x','y','z'])assert(Math.abs(a[k][d]-b[k][d]-c[k][d])<(k==='E'?1e-13:1e-21));
+      if(kind!=='pulse'||p[0]===0&&p[2]===0)assert.equal(c[k].m,0);
+    }
+    if(n===1)assert(Math.abs(c.E.m-c.B.m*299792458)<1e-13);
+  }
+  for(const frame of [rad,vel]){
+    let segments=0;
+    electricPaths(frame,{start(){},point(x,y,z,dx,dy,dz,alpha){
+      segments++;
+      if(segments%23!==1)return;
+      const {E}=sampleFields(frame,...frame.world(x,y,z)),[i,j,k]=frame.world(dx,dy,dz);
+      assert(Math.abs((E.x*i+E.y*j+E.z*k)/E.m-1)<1e-9);
+    },tip(){}});
+    assert(segments<=34000);
+    if(frame===rad&&kind!=='pulse')assert.equal(segments,0);
+    if(frame===rad&&kind==='pulse'&&n===1&&t===18)assert(segments>0);
+  }
+}
+console.log('Vertical pulse, round trip, vector superposition, axial null, transverse radiation, travel times and readouts passed.');

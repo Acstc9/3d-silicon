@@ -12,8 +12,17 @@
 #amount{width:120px;border-radius:8px}
 #amount button{height:23px;border-radius:6px;font-variant-numeric:tabular-nums}
 #numbers{padding:13px 0}
-#velocityRow{margin:0 0 8px}
-#velocity{color:#9cd4ff;font-variant-numeric:tabular-nums}
+#velocityRow{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub)}
+#component{margin:5px 0 6px}
+#component button{font-size:11.5px;padding:0 2px;white-space:nowrap;letter-spacing:-.16px}
+#component button:first-child{flex:.77}
+#component button:last-child{flex:1.16}
+#timeRow{border-top:1px solid var(--line);padding-top:8px;margin-top:7px}
+#rewind{min-width:0}
+#panel #playback:not([hidden]){border:0;padding-top:0;margin-top:0;grid-column:1/-1}
+#panel #playback .tempo input{margin-bottom:0}
+#panel #elecView{border:0;padding-top:1px}
+#velocity{min-width:56px;text-align:right;color:#9cd4ff;font-variant-numeric:tabular-nums}
 #motionLab #clock{margin:1px 0 7px}
 #motionLab .row{font-size:12.5px}
 #panel.rest :is(#timeRow,#velocityRow,#clock,#playback){display:none!important}
@@ -30,8 +39,7 @@
 .options input:checked{background:currentColor;border-color:transparent}
 .options input:checked:after{content:'';width:6px;height:3px;border-left:1.7px solid #231d17;border-bottom:1.7px solid #231d17;transform:translateY(-.6px) rotate(-45deg)}
 #motionLab input:disabled,#motionLab button:disabled{opacity:.4;cursor:default}
-#playback{border-top:1px solid var(--line);padding-top:11px;margin-top:10px}
-#playback .timing>span{color:var(--sub);font-size:12px}
+#playback .timing{gap:10px}
 #play{min-width:102px}
 #playback .tempo{margin-top:8px}
 #playback input{margin:1px 0 0}
@@ -54,9 +62,14 @@
  #panel{width:auto;max-height:49vh}
  #motionLab{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
  #choice,#clock,#timeRow,.options{grid-column:1/-1}
- #panel.rest #numbers{grid-column:1/-1}
+ #panel.rest #numbers,#component{grid-column:1/-1}
+ #panel:not(.rest) #pathRow{grid-column:auto}
+ #velocityRow{gap:3px;font-size:11px}
+ #velocity{min-width:44px}
+ #pathRow label{gap:4px}
+ #component{margin:1px 0 3px}
+ #component button{height:23px}
  #panel.rest #amount{width:120px}
- #motionLab .row#velocityRow{margin:0}
  #playback .tempo{margin:0}
 }
 @media(orientation:landscape) and (max-height:510px){#panel{width:253px}#amount{width:115px}.seg button{height:25px}}
@@ -73,16 +86,47 @@
 }
 
 #motionLab #pathRow{border-top:0;padding:0 0 6px}
+@media(max-height:730px){
+ #motionLab{margin-top:5px}
+ #numbers{padding:7px 0}
+ #panel .xyz-row{height:26px}
+ #panel .xyz-head{height:33px}
+ #timeRow{margin-top:3px;padding-top:4px}
+ #playback .tempo{margin-top:4px}
+ .options{padding-bottom:4px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #component button{font-size:10.3px;letter-spacing:-.3px}
+}
 #pathRow label{color:#90c8ff}
 #rewind{display:flex;align-items:center;gap:4px;color:#adaeb4;font-size:11.5px;height:20px}
 #rewind svg{width:13px;height:13px}
 #rewind:hover{color:var(--ink)}
 #panel.rest #pathRow{display:none}
 @media(max-width:760px) and (orientation:portrait){
- #motionLab #pathRow{padding-bottom:2px}
+ #motionLab #pathRow{padding-bottom:0}
+ #panel #amount{width:57%;min-width:72px}
+ #panel #component button{font-size:11px}
+ #panel #numbers{padding:0}
 }
 
 #panel header{padding-right:35px;min-height:58px}
 #panel header #guide{right:-2px;top:0}
 #panel header #reset{top:30px}
 #panel header h1{white-space:normal;text-wrap:balance;font-size:20px;letter-spacing:-.52px;line-height:1.15}
+@media(max-width:760px) and (orientation:portrait){
+ #panel header{min-height:30px;padding-right:63px}
+ #panel header h1{font-size:17px;line-height:1.08}
+ #panel header #guide{right:31px;top:0}
+ #panel header #reset{top:0}
+ #motionLab .row#numbers{margin:3px 0}
+ #motionLab .xyz-head{height:25px}
+ #motionLab #timeRow{display:contents}
+ #motionLab #timeRow label{grid-column:1;justify-self:start;font-size:12px}
+ #motionLab #timeRow .reading{grid-column:2;justify-self:end}
+ #panel #motionLab #clock{height:17px;margin:0 0 2px}
+ #panel #play{min-width:65px}
+ #panel #playback{gap:12px}
+ #motionLab .options{padding-bottom:3px}
+ #motionLab .seg button{height:22px}
+}

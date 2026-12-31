@@ -17,8 +17,8 @@
     "editable-range.js": "4515dff94ddab80c717a64bad3876f8016f218cbf9e9fae1c2a64f8d6a5a8406",
     "experiment.css": "384cc8b32dec87054cc91ff2e944cc90191599daee0ea924e8f6f8bcd48eb279",
     "experiment.js": "7d75158fab0588833ff39fa6436793b34598346e17dfea68b8571763a649a539",
-    "field-lines.js": "8a3816fc6593a92a241d190444cad65650508e8ccf9e0a8e09b5c5503c2f80a6",
-    "field-volume.js": "1e25af955185a4c11d819bd5cf685b7d2a7343d1d646069d176558505df3b668",
+    "field-lines.js": "0a756296543d4f2ccfa54974fb41d47836711fcf66c8a57ccb5c107145b203b3",
+    "field-volume.js": "cc6ba71610c7d181d5bcd59a2d4a3c395319a15378d10855f2c7aa099fdbf16e",
     "field-window.js": "747a3c6e1fd56ec4dcba58cf4bfa73f9c8a8ec02818bb398874ff781c39b25cb",
     "guide.cjs": "004299bece25e4d59edbcc85d2b14bd48581b1efaf05fd16e2b8ca7234898151",
     "guide.css": "1a924ea92488a57fcb8c63779d1e6dae7af2dcc24d3249df1412f2ceefc144f9",
@@ -28,7 +28,7 @@
     "motional-generator.js": "7773ef78e0a2c43ef30a69d0a7a2f40a1ec9afea8b698190734f2c1920e3cfd5",
     "pack.cjs": "7c873601b2bcde2bbc1d0b0e68127dc3a7637227a1c1caa1c6ac7f76d1ed9e55",
     "page.html": "ccd8169d186d28d27e43c7af66fe6501b9027227f142657b1e7268a979e13c08",
-    "point-fields.js": "a1b10b4a6ebb07e2a48e6a66feaedd2a26b63fa230993030d6e74bd7fe06d27f",
+    "point-fields.js": "54adc680dfec04b651393fdc4776ff416c4838d744b61f5d791dff05b69ce07c",
     "poisson.js": "887a45b184a9f30ad136bb2f09a65251a7996a80c7a45fb5128a7904bf18d7ca",
     "range-control.js": "16bec819fcc831fb5e516a4e362f1f45dfd85c2a5f5ca63f183ef8ed362a5614",
     "review.cjs": "5d810af87ada80aedbfe04ba10d4573bf2eb123d73d68a01a0f7bec38577d9a8",
@@ -43,6 +43,6 @@
     "vendor/three-r160/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
     "viewer.js": "351dd0f7a681c8e52a05fa131eb656703144d612fd0177186dccb902db49b233",
     "xyz-probe.css": "a18d7aeb4b3f8e9a54636507257e3d96170433a4bd0b9d7ae45617e86331aff3",
-    "xyz-probe.js": "363c4317ce2d7e16ffdd3fea81be286432385161e1d29b05c22810cca4895a69"
+    "xyz-probe.js": "74d88844f8ef5590d2837a31b3134459c2d9ba92fc3cae5764fc8650671a82a9"
   }
 }

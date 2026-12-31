@@ -38,7 +38,7 @@ function xyzCoordinates({home=[0,0,0],range=[-6,6,.01]}={}){
 function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe',followLabel=''}){
   if(!host||!host.id||typeof redraw!=='function'||!Number.isFinite(scale)||scale<=0)
     throw Error('Provide a named host, redraw function and positive marker scale');
-  const position=xyzCoordinates({home,range});
+  const position=xyzCoordinates({home:typeof home==='function'?home():home,range});
   const panel=host.closest('#panel')||document.getElementById('panel');
   const pin=document.createElement('button');
   pin.className='xyz-pin';pin.type='button';pin.hidden=true;
@@ -79,7 +79,11 @@ function xyzProbe({host,redraw,home,range,unit='mm',scale=1,label='Probe',follow
     position.position.forEach((v,i)=>inputs[i](v));
     invalidate();
   }
-  function reset(i){position.reset(i);sync(i);}
+  function reset(i){
+    if(i===undefined&&typeof home==='function')position.fromWorld(home(),[0,0,0]);
+    else position.reset(i);
+    sync(i);
+  }
   all.onclick=()=>reset();
   for(const [i,key] of ['X','Y','Z'].entries()){
     const row=document.createElement('div'),axis=position.scales[i];

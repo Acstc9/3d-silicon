@@ -3,37 +3,37 @@
 [Open the model](https://3d-silicon.linearili.com/electron-fields/) · [RF Effects](https://3d-silicon.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
-## Watch the field change at one point
+## Watch the pulse pass two places
 
-1. Choose **At rest** and **1** electron. Leave **Follow electron** off. Click **Reset probe position**. At (0, 2, 0) mm the gold electric field points down toward the electron. E reads 0.36 mV/m and B reads 0.00 pT.
-2. Choose **Uniform**. The electron is already moving left at 0.52 c. The blue path grows behind it. Set **Time** to 12.0 ps. As the electron passes under the probe, E reads 0.42 mV/m and B reads 0.73 pT.
-3. Set **Time** to 19.5 ps. The electron has moved away. The same point now reads 0.27 mV/m and 0.41 pT.
-4. Choose **Rings** for **Magnetic field**. The bright ring passes through the probe. Turn off **Electric field** to see how B circles the axis. Drag **Time** back and forth. **Rewind** returns to the first frame.
+1. Select **1** electron and **Pulse**. Choose **Radiation field**, turn off **Follow electron** and click **Reset probe position**. The probe sits 2 mm to the right of the starting point. Keep both fields on.
+2. Scrub **Time** to 5 ps. The electron is 0.50 mm above its starting point. At 10 ps it has returned and stays at rest. Use **Rewind** and **Play** to watch the round trip.
+3. Pause at **12 ps**. The electron is still. At **X = 2 mm**, B reads **3.12 pT**. Change only X to **4 mm**. B is still **0.00 pT** there.
+4. Leave X at 4 mm. Move **Time** to **18 ps**. B now reads **1.41 pT**. Change X back to 2 mm. B has returned to **0.00 pT** there. The pulse has passed the nearer point and reached the farther one.
 
-## See the delay after acceleration
+## Compare fields in one frame
 
-1. Enable both fields, select **Fog** for each and leave **Follow electron** off. Choose **Speed up** with **1** electron. The electron starts at X = 1.18 mm and reaches 0.52 c after 4 ps.
-2. Click **Reset probe position**. Set **Time** to 7.7 ps. The electron has moved, yet the fixed probe still reads the initial 0.27 mV/m and 0.00 pT. The first change takes 7.75 ps to cross the 2.32 mm from the starting position.
-3. Set **Time** to 9.0 ps. E now reads 0.51 mV/m and B reads 1.36 pT. Watch the surrounding arrows change at different times as you drag the time slider.
-4. Set **X** to 1.18 mm, **Y** to 1.00 mm and **Z** to zero. At **5.0 ps** the probe reads 3.85 pT. Change only **Y** to 2.00 mm. It still reads 0.00 pT. The change travels 1.50 mm in 5 ps in vacuum.
+1. Keep **Pulse**, **1**, **18 ps**, **Follow electron** off and the probe at **(2, 0, 0) mm**. In **Radiation field** the two readings are zero.
+2. Switch to **Velocity field**. The gold field around the stationary electron reads **0.36 mV/m** at the probe. This term includes the electric field of a charge at rest.
+3. Select **Total field**. The same point still reads **0.36 mV/m** and **0.00 pT**. Look farther out to see where the fields are changing. Switch between components without moving the camera or advancing time.
+4. Choose **Lines** for E and **Rings** for B to inspect directions. **Fog** adds contributions along the full line of sight. A patch of fog may be in front of or behind the probe. Toggle either field off to inspect the other one.
 
-## Compare a fixed point with a moving point
+## Watch an electron pass at constant velocity
 
-1. Choose **Uniform** and **1**. Set **Time** to 12.0 ps and reset the probe. Check **Follow electron**. X, Y and Z now give offsets from the electron. At (0, 2, 0) mm, the gold arrow points down and the mint arrow points along positive Z.
-2. Drag **Time** to 19.5 ps. The probe stays 2 mm above the electron and still reads 0.42 mV/m and 0.73 pT. Clear **Follow electron** to measure at the fixed origin plus the same offsets. The readings fall to 0.27 mV/m and 0.41 pT.
-3. With **Follow electron** on, set **X** to 2.00 mm and reset **Y** to zero. The probe is now on the axis. E is 0.26 mV/m and B is zero. The ring disappears. Raise **Y** to move off the axis and see it return.
-4. Choose **3** or **5**. The arrows now show the combined fields of all the electrons. **Follow middle** uses the middle electron as the origin.
+1. Choose **Uniform**, **Total field**, **1** and **Reset probe position**. Keep **Follow electron** off. Set **Time** to 12 ps. The electron passes below the probe at (0, 2, 0) mm. E reads **0.42 mV/m** and B reads **0.73 pT**.
+2. At 19.5 ps the same point reads **0.27 mV/m** and **0.41 pT**. Switch to **Radiation field**. Both readings are zero throughout this motion. A fixed probe detects the passing electron even when it radiates no energy.
+3. Choose **Velocity field** and turn on **Follow electron**. The probe now stays 2 mm above the moving electron. Drag **Time** between 12 and 19.5 ps. E stays at 0.42 mV/m and B at 0.73 pT.
 
-## Inspect the observation box
+## Locate the axis
 
-1. In **At rest**, use **1** electron, clear **Follow electron** and reset the probe. Change **Y** from 2.00 mm to 1.00 mm. The electric field rises from 0.36 to 1.44 mV/m. Choose **Lines** to see the field point toward the electron.
-2. Click in the scene or drag the white ring to move the probe. Rotate the view to change the plane of motion. Each curved arrow resets one coordinate. The crosshair resets all three. The field at a point charge is undefined and the probe shows a dash.
-3. Choose **Uniform**. Switch **Electric field** between **Fog** and **Lines**, and **Magnetic field** between **Fog** and **Rings**. The probe reads the same fields in each view. The fog arrows sample fixed points. Brighter fog indicates stronger fields and also depends on how much fog lies along the line of sight.
-4. The thin frame marks a 12.32 × 8.80 × 8.80 mm view of space. The fields continue beyond its edges. The fog fades below 0.10 mV/m for E and 0.20 pT for B. The probe still measures weaker fields.
+1. Set **Pulse**, **1**, **Radiation field** and **Time** to 12 ps. Turn off **Follow electron**. Compare (2, 0, 0) mm with (0, 2, 0) mm. The second point lies on the vertical acceleration axis where the radiation term vanishes.
+2. Choose **At rest**, **Total field** and reset the probe. At (0, 2, 0) mm, E points down and reads 0.36 mV/m. Lower Y to 1 mm. E rises to 1.44 mV/m. B stays zero.
+3. Use **X**, **Y** and **Z** or drag the white ring. Each curved arrow zeros one coordinate. The crosshair restores the transverse observation point for the current motion. With **3** or **5**, the follow option tracks the middle electron.
 <!-- /walkthrough -->
 
-The electron trajectories are prescribed in vacuum. Multiple electrons keep their spacing. Each point receives the sum of the retarded Liénard–Wiechert fields. The probe reads lab-frame fields even when it follows an electron. A zero field has no direction arrow. One grid square is 1 mm. The blue path covers the distance travelled since the start of playback.
+The prescribed trajectories are in vacuum. Uniform motion extends into the past at −0.52 c along X. Pulse is a single excursion along Y. For 0 < t < T, its displacement is 0.50 mm × [4u(1 − u)]³, where u = t/T and T = 10 ps. Outside that interval the displacement, velocity and acceleration are zero. In a group the electrons keep a separation of 1.46 mm along the motion axis.
 
-The field calculation follows the [University of Virginia notes on moving charges](https://galileoandeinstein.phys.virginia.edu/Elec_Mag/18_7420/18_7420_19_Lienard_Weichert.pdf).
+Each observation uses the source at the retarded time. For a stationary probe at distance d from the starting point, the first change arrives at d/c and the last at T + d/c. At 2 mm those times are 6.67 and 16.67 ps. At 4 mm they are 13.34 and 23.34 ps.
 
-[Next · How Electric and Magnetic Fields Evolve Together](https://3d-silicon.linearili.com/electromagnetic-waves/)
+The [point-charge solver](../engine/point-fields.js) separates the Liénard–Wiechert velocity term, which falls as 1/R², and the transverse acceleration term, which falls as 1/R. R is the distance to the retarded source. **Total field** adds the signed vectors across terms and sources before measuring magnitude. A change of the field at one point alone does not establish radiation. See [the University of Virginia derivation](https://galileoandeinstein.phys.virginia.edu/Elec_Mag/18_7420/18_7420_19_Lienard_Weichert.pdf).
+
+The probe reads laboratory fields with either a fixed or a moving sampling position. A dash marks an undefined field at a point charge. The 12.32 × 8.80 × 8.80 mm window has 1 mm grid spacing. Gold and teal use separate scales. Display thresholds of 0.10 mV/m and 0.20 pT leave the probe unchanged.

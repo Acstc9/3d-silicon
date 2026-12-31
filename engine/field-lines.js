@@ -134,7 +134,7 @@ function fieldLineLayer(api,{layer,color,width=1.7,order=2,capacity=20000,tips=9
       tip(x,r*c,r*s,0,-sign*s,sign*c,Math.min(size,r*.35),Math.min(1,opacity*2.6));
     }
   }
-  return function present({visible=true,key,originX=0,draw,avoid}){
+  return function present({visible=true,key,originX=0,draw,avoid,vertical=false}){
     lines.visible=arrows.visible=false;
     if(!visible)return;
     uniforms.viewSize.value.set(innerWidth,innerHeight);
@@ -148,7 +148,11 @@ function fieldLineLayer(api,{layer,color,width=1.7,order=2,capacity=20000,tips=9
       for(const attr of [p,t,edge,indices,arrows.instanceMatrix,alpha])attr.needsUpdate=true;
       prev=key;base=originX;
     }
-    lines.position.x=arrows.position.x=originX-base;
+    // Rotate the source frame without changing the viewing window.
+    for(const node of [lines,arrows]){
+      node.rotation.z=vertical?Math.PI/2:0;
+      node.position.set(vertical?0:originX-base,vertical?originX-base:0,0);
+    }
     lines.visible=index>0;arrows.visible=arrows.count>0;
   };
 }

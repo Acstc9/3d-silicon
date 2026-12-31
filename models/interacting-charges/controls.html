@@ -1,10 +1,6 @@
 <section data-lab aria-label="Pair experiment">
 <div class="choices" role="group" aria-label="Experiment"><button data-pick="mode" data-value="parallel">Parallel</button><button data-pick="mode" data-value="signal">Move A</button><button data-pick="mode" data-value="free">Release</button></div>
 <div class="choices" role="group" aria-label="Charge B"><button data-pick="sign" data-value="-1">B   −e</button><button data-pick="sign" data-value="1">B   +e</button></div>
-<div id="shortTime"><div class="row"><label for="ps">Time</label><span class="read"><input type="text" inputmode="decimal" id="psText" autocomplete="off" aria-label="Time in ps"><span>ps</span></span></div>
-<input type="range" min="0" max="30" step="0.05" data-digits="2" data-unit="ps" id="ps" data-scrub><div class="choices" role="group" aria-label="Time presets"><button data-pick="ps" data-value="0">0 ps</button><button data-pick="ps" data-value="15">15 ps</button><button data-pick="ps" data-value="19">19 ps</button><button data-pick="ps" data-value="26">26 ps</button></div></div>
-<div id="longTime" hidden><div class="row"><label for="us">Time</label><span class="read"><input type="text" inputmode="decimal" id="usText" autocomplete="off" aria-label="Time in µs"><span>µs</span></span></div>
-<input type="range" min="0" max="7.5" step="0.01" data-digits="2" data-unit="µs" id="us" data-scrub></div>
 <div class="divider">
 <div class="row"><span id="pathName"></span><output id="distance"></output></div>
 <div class="row gold"><span>E at B from A</span><output class="gold" id="fieldB"></output></div>
@@ -16,5 +12,9 @@
 <label class="tick gold"><input type="checkbox" id="volume">Electric field</label>
 <label class="tick mint"><input type="checkbox" id="magnetic">Magnetic field</label>
 </div>
+<div id="shortTime" class="divider"><div class="row"><label for="ps">Time</label><span class="read"><input type="text" inputmode="decimal" id="psText" autocomplete="off" aria-label="Time in ps"><span>ps</span></span></div>
+<input type="range" min="0" max="30" step="0.05" data-digits="2" data-unit="ps" id="ps" data-scrub><div class="choices" role="group" aria-label="Time presets"><button data-pick="ps" data-value="0">0 ps</button><button data-pick="ps" data-value="15">15 ps</button><button data-pick="ps" data-value="19">19 ps</button><button data-pick="ps" data-value="26">26 ps</button></div></div>
+<div id="longTime" class="divider" hidden><div class="row"><label for="us">Time</label><span class="read"><input type="text" inputmode="decimal" id="usText" autocomplete="off" aria-label="Time in µs"><span>µs</span></span></div>
+<input type="range" min="0" max="7.5" step="0.01" data-digits="2" data-unit="µs" id="us" data-scrub></div>
 <button class="resetRun" id="replay">Replay</button>
 </section>

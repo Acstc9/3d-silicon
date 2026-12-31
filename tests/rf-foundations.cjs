@@ -137,3 +137,17 @@ test('A running generator connects to a matched line before the far end sees any
     }
   }
 });
+
+test('Timeline controls directly precede the shared playback area',()=>{
+  for(const [model,clock] of Object.entries({
+    'electron-fields':'clock','electromagnetic-waves':'time','visualizing-voltage':'elapsed',
+    'uniform-fields':'u_time','interacting-charges':'ps','latch-up':'timeline','guard-ring':'timeline'
+  })){
+    const html=read('models/'+model+'/controls.html');
+    const at=html.indexOf('id="'+clock+'"');
+    assert(at>=0,model);
+    const subsequent=html.slice(at).split('>').slice(1).join('>');
+    assert(!/<input[^>]*type="(?:range|checkbox)"(?![^>]*id="us")/.test(subsequent),model);
+  }
+  assert(read('models/pn-junction/scene.js').includes("get('playback').before(get('history'))"));
+});

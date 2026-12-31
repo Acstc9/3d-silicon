@@ -1,5 +1,5 @@
 'use strict';
-const electronLab={kind:'rest',time:0,count:1,eStyle:'fog',bStyle:'fog'};
+const electronLab={kind:'rest',time:0,count:1,component:'total',eStyle:'fog',bStyle:'fog'};
 const getFieldControl=id=>document.getElementById(id);
 let clockUI,probe;
 function motionControls({panel,setPlaying,redraw,reduced}){
@@ -9,14 +9,16 @@ function motionControls({panel,setPlaying,redraw,reduced}){
     commit:t=>{s.time=t;show(t);redraw();}});
   function refresh(){
     show(s.time);
-    const value=Math.abs(prescribedMotion(s.kind,s.time*1e-12).v)/lightSpeed;
-    vel.textContent=value>.0001?'←  '+value.toFixed(2)+' c':'0';
-    if(s.time>=runPS&&btn.classList.contains('still'))btn.querySelector('span').textContent='Replay';
+    const v=prescribedMotion(s.kind,s.time*1e-12).v/lightSpeed;
+    const arrow=s.kind==='pulse'?(v>0?'↑':'↓'):'←';
+    vel.textContent=Math.abs(v)>=.005?arrow+' '+Math.abs(v).toFixed(2)+' c':'0';
+    if(s.time>=endTime(s.kind)&&btn.classList.contains('still'))btn.querySelector('span').textContent='Replay';
     else if(btn.classList.contains('still'))btn.querySelector('span').textContent='Play';
   }
   function update(){
     for(const b of panel.querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',b.dataset.kind===s.kind);
     for(const b of panel.querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',+b.dataset.n===s.count);
+    for(const b of panel.querySelectorAll('[data-field]'))b.setAttribute('aria-pressed',b.dataset.field===s.component);
     for(const b of panel.querySelectorAll('[data-e]')){
       b.setAttribute('aria-pressed',b.dataset.e===s.eStyle);b.disabled=!$('showE').checked;
     }
@@ -27,24 +29,29 @@ function motionControls({panel,setPlaying,redraw,reduced}){
     const rest=s.kind==='rest';
     btn.disabled=rest;panel.classList.toggle('rest',rest);
     $('clock').disabled=rest;$('timeValue').disabled=rest;
-    panel.querySelector('.timing>span').textContent=rest?'At rest':'Motion';
+    $('clock').max=endTime(s.kind);
     refresh();if(ready)redraw();
   }
+  panel.querySelector('.timing>span').replaceWith($('rewind'));
+  for(const b of panel.querySelectorAll('[data-field]'))b.onclick=()=>{s.component=b.dataset.field;update();};
   for(const b of panel.querySelectorAll('[data-kind]'))b.onclick=()=>{
-    pause();s.kind=b.dataset.kind;s.time=0;update();
+    const home=probe.position.every((v,i)=>v===probeHome(s.kind)[i]);
+    pause();s.kind=b.dataset.kind;s.time=0;
+    if(home)probe.reset();
+    update();
     if(s.kind!=='rest'&&!reduced.matches)setPlaying(true);
   };
   for(const b of panel.querySelectorAll('[data-n]'))b.onclick=()=>{s.count=+b.dataset.n;update();};
   for(const b of panel.querySelectorAll('[data-e]'))b.onclick=()=>{s.eStyle=b.dataset.e;update();};
   for(const b of panel.querySelectorAll('[data-b]'))b.onclick=()=>{s.bStyle=b.dataset.b;update();};
-  probe=xyzProbe({host:$('probeSection'),redraw,unit:'mm',range:labProbeRange,home:labProbeHome,followLabel:'Follow electron'});
+  probe=xyzProbe({host:$('probeSection'),redraw,unit:'mm',range:labProbeRange,home:()=>probeHome(s.kind),followLabel:'Follow electron'});
   $('showPath').onchange=()=>redraw();
   $('rewind').onclick=()=>{pause();s.time=0;refresh();redraw();};
   $('showE').onchange=$('showB').onchange=()=>{
     probe.available($('showE').checked||$('showB').checked);update();
   };
   function reset(){
-    btn.disabled=false;pause();Object.assign(s,{kind:'rest',count:1,time:0,eStyle:'fog',bStyle:'fog'});
+    btn.disabled=false;pause();Object.assign(s,{kind:'rest',count:1,time:0,component:'total',eStyle:'fog',bStyle:'fog'});
     $('rate').value='1';$('rate').oninput();
     $('showPath').checked=$('showE').checked=$('showB').checked=true;
     probe.available(true);probe.enabled=true;probe.following=false;probe.reset();
@@ -57,15 +64,16 @@ function motionControls({panel,setPlaying,redraw,reduced}){
 
 function fieldReading(frame,x,y,z,showE,showB){
   const fields=sampleFields(frame,x,y,z);
-  const nearest=frame.positions.reduce((a,b)=>Math.abs(x-a)<=Math.abs(x-b)?a:b);
-  const distance=Math.hypot(x-nearest,y,z);
+  const [u,v,w]=frame.axial(x,y,z);
+  const nearest=frame.positions.reduce((a,b)=>Math.abs(u-a)<=Math.abs(u-b)?a:b);
+  const distance=Math.hypot(u-nearest,v,w);
   const row=(symbol,f,multiplier,unit,cutoff,color)=>({
     symbol,color,vector:f,text:f?formatProbe(f.m*multiplier)+' '+unit:'—',
     length:f?Math.min(1.32,Math.max(.1,distance-.25),.40+.25*Math.log1p(f.m/cutoff)):0
   });
   const E=showE?row('E',fields?.E,1e3,'mV/m',fieldCutoff,'#ffda86'):null;
   const B=showB?row('B',fields?.B,1e12,'pT',bCutoff,'#64ffe1'):null;
-  return {...(E||B),secondary:E&&B,origin:[nearest,0,0],
+  return {...(E||B),secondary:E&&B,origin:frame.world(nearest),
     extra:frame.positions.length===1?distance.toFixed(2)+' mm':''};
 }
 
@@ -101,40 +109,44 @@ function buildFields(api){
   return {
     advance(dt){
       if(s.kind==='rest'){clockUI.pause();return;}
-      if(s.time>=runPS)s.time=0;
-      s.time=Math.min(runPS,s.time+8*dt);
-      if(s.time>=runPS)clockUI.pause();
+      const end=endTime(s.kind);
+      if(s.time>=end)s.time=0;
+      s.time=Math.min(end,s.time+8*dt);
+      if(s.time>=end)clockUI.pause();
     },
     present(camera,state,view,active){
       camera.updateMatrixWorld();
       const E=$('showE').checked,B=$('showB').checked,moving=s.kind!=='rest';
       const eFog=E&&s.eStyle==='fog',bFog=B&&s.bStyle==='fog'&&moving;
       const rings=B&&moving&&!bFog;
-      const snapshot=fieldSnapshot(s.kind,s.count,s.time);
-      const avoid=probeView(camera,(x,y,z)=>fieldReading(snapshot,x,y,z,E,B),[snapshot.x,0,0]);
+      const snapshot=fieldSnapshot(s.kind,s.count,s.time,s.component);
+      const {vertical}=snapshot;
+      const avoid=probeView(camera,(x,y,z)=>fieldReading(snapshot,x,y,z,E,B),snapshot.world(snapshot.x));
       if(prev!==s.time){prev=s.time;clockUI.refresh();}
       if(eFog||bFog){
-        volume(camera,{...slicePlan(s.kind,s.count,s.time),points,bPoints,avoid,
+        volume(camera,{...slicePlan(s.kind,s.count,s.time,s.component),points,bPoints,avoid,
           electric:eFog,magnetic:bFog,sample:(x,y,z)=>sampleElectric(snapshot,x,y,z),
           sampleB:(x,y,z)=>sampleMagnetic(snapshot,x,y,z)});
       }else volume(camera,{visible:false});
       axis.visible=moving&&($('showPath').checked||rings);
-      path({visible:moving&&$('showPath').checked,key:[s.kind,s.count,s.time].join('/'),draw:pen=>{
+      axis.rotation.z=vertical?Math.PI/2:0;
+      axis.scale.x=vertical?windowBox.halfSize[1]/hx:1;
+      path({vertical,visible:moving&&$('showPath').checked,key:[s.kind,s.count,s.time].join('/'),draw:pen=>{
         for(const [a,b] of travelledPath(s.kind,snapshot)){
           pen.start();
           pen.point(a,0,0,-1,0,0,.96);
           pen.point(b,0,0,-1,0,0,.64);
         }
       }});
-      const key=[s.kind,s.count,s.kind==='ramp'?s.time:0].join('/');
-      const common={avoid,key,originX:snapshot.x};
+      const key=[s.kind,s.count,s.component,vertical?s.time:0].join('/');
+      const common={avoid,key,vertical,originX:snapshot.x};
       gold({...common,visible:E&&!eFog,draw:pen=>electricPaths(snapshot,pen)});
       mint({...common,visible:rings,draw:pen=>magneticPaths(snapshot,s.kind,s.time,pen)});
       const loop=rings&&probe.enabled?probeCircle(snapshot,probe.position,probe.following):null;
-      selected({avoid,visible:!!loop,key:loop&&[loop.x,loop.r,loop.phase,loop.sign].join('/'),
+      selected({avoid,vertical,visible:!!loop,key:loop&&[loop.x,loop.r,loop.phase,loop.sign].join('/'),
         draw:pen=>pen.ring(loop,.98,256,3,.185,Math.PI/3)});
       carriers.begin(camera,state,active);
-      for(const x of snapshot.positions)carriers.mobile(pos.set(x,0,0),s.count===1?1:.81);
+      for(const x of snapshot.positions)carriers.mobile(pos.set(...snapshot.world(x)),s.count===1?1:.81);
       carriers.end();
     }
   };

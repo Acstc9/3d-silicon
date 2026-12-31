@@ -1,8 +1,9 @@
 {
   "promoted": [
-    "field-window",
+    "point-fields",
     "field-volume",
-    "field-lines"
+    "field-lines",
+    "xyz-probe"
   ],
-  "local": "Studio supplies the fixed observation window, clipped fields and strokes, retarded point-charge solver and XYZ probe. This study sets the electron trajectories, observation grid, thresholds, probe units and time controls. The blue path is the union of the distances already travelled."
+  "local": "The course sets the vertical return pulse, wavefront sampling, display thresholds, probe defaults and time controls. Studio supplies signed retarded field components, paired fog, oriented paths and a resettable XYZ probe."
 }

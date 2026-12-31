@@ -2,7 +2,10 @@
 // Retarded Liénard–Wiechert fields in vacuum for motion on the x axis.
 // SI units. Each source gives its charge and a subluminal trajectory at any time.
 // The radial direction points away from the axis. phi = x cross radial.
-function axialChargeFields(sources){
+// Choose a term once per sampler. All three use the same retarded trajectory.
+function axialChargeFields(sources,component='total'){
+  if(!['total','velocity','radiation'].includes(component))throw RangeError('Unknown field component');
+  const velocity=component!=='radiation',radiation=component!=='velocity';
   const c=299792458,k=8.9875517923e9;
   if(!sources.length||sources.some(s=>!Number.isFinite(s.q)||typeof s.motion!=='function'))throw RangeError('Expected point charges and trajectories');
   return function sample(x,rho,t){
@@ -23,12 +26,13 @@ function axialChargeFields(sources){
         tr-=error/(c*kappa);
       }
       const gain=k*s.q/(kappa*kappa*kappa*R*R);
-      const ax=gain*((1-beta*beta)*(nx-beta)-nr*nr*dBeta*R);
-      const ar=gain*nr*(1-beta*beta+nx*dBeta*R);
-      ex+=ax;er+=ar;
-      // Expand n cross E analytically with nx² + nr² = 1. A resting source
-      // then contributes an exact zero even away from the symmetry axes.
-      bphi+=gain*nr*((1-beta*beta)*beta+dBeta*R)/c;
+      // Liénard–Wiechert velocity (1/R²) and transverse acceleration (1/R)
+      // terms. Keep the signed vector sum for both fields, even at a null.
+      const near=velocity?gain*(1-beta*beta):0;
+      const wave=radiation?gain*dBeta*R:0;
+      ex+=near*(nx-beta)-wave*nr*nr;
+      er+=nr*(near+wave*nx);
+      bphi+=nr*(near*beta+wave)/c;
     }
     return {ex,er,bphi};
   };

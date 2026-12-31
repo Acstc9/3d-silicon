@@ -57,9 +57,12 @@ function electricFieldVolume(api,{layer,cutoff,octaves=8,axial=false,resolution=
   // Window coordinates are normalized by the same scalar on all three axes.
   // Moving the sampling grid leaves the viewing volume and the path length fixed.
   const boxHalf=new T.Vector3(1,1,1),shift=new T.Vector3();
+  if(axial)u.verticalAxis={value:false};
   if(windowBox){u.boxHalf={value:boxHalf};u.shift={value:shift};}
   const lookup=axial?`
+    uniform bool verticalAxis;
     vec2 sampleGrid(vec3 p){
+      if(verticalAxis)p=vec3(p.y,-p.x,p.z);
       float rho=length(p.yz);
       return rho>=1.?vec2(0.):texture2D(sliceMap,vec2(.5+.5*p.x,rho)).rg;
     }`:`
@@ -108,7 +111,8 @@ function electricFieldVolume(api,{layer,cutoff,octaves=8,axial=false,resolution=
       teal=mix(teal,vec3(.52,1.,.96),smoothstep(.46,1.,peak.y)*.68);
       float both=weights.x*weights.y;
       float fraction=depth.y/max(depth.x+depth.y,.000001);
-      float mixB=smoothstep(.245,.565,fraction);
+      // Both colors contribute equally at equal optical weights.
+      float mixB=smoothstep(.385,.615,fraction);
       vec3 shade=mix(gold,teal,mixB);
       float fog=1.-exp(-(depth.x+depth.y)/(1.+.55*both*min(1.,2.*fraction)));
       float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
@@ -190,11 +194,13 @@ function electricFieldVolume(api,{layer,cutoff,octaves=8,axial=false,resolution=
   let lastKey,lastSpan;
   // A cache key identifies a field profile in coordinates relative to center.
   // Without one, resample the full field. The probe always samples the solver directly.
-  return function present(camera,{visible=true,center=[0,0,0],span,sample,points=[],key,avoid,fill,electric=true,magnetic=false,bPoints=[],sampleB}){
+  return function present(camera,{visible=true,center=[0,0,0],span,sample,points=[],key,avoid,fill,vertical=false,electric=true,magnetic=false,bPoints=[],sampleB}){
     if(magnetic&&!bGrid)throw Error("Supply magneticCutoff in tesla to enable a second field");
     mesh.visible=visible&&(electric||magnetic);
     glyphs.visible=false;
     if(!mesh.visible)return;
+    if(vertical&&(!axial||!fill))throw Error('Use a Y-axis slice fill for a vertical field');
+    if(axial)u.verticalAxis.value=vertical;
     u.weights.value.set(electric?1:0,magnetic?1:0);
     if(!Number.isFinite(span)||span<=0)throw RangeError('Expected a positive half-width');
     if((electric?points.length:0)+(magnetic?bPoints.length:0)>capacity)throw RangeError('Increase electricFieldVolume capacity');

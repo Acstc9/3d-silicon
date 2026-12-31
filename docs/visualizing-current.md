@@ -1,6 +1,6 @@
 # Visualizing Current
 
-[Open the model](https://3d-electronics.linearili.com/visualizing-current/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/visualizing-current/) · [Circuit Fundamentals](https://3d-electronics.linearili.com/circuit-fundamentals/)
 
 <!-- walkthrough -->
 ## Does DC flow only at the surface?

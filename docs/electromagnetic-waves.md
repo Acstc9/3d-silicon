@@ -1,6 +1,6 @@
 # How Electric and Magnetic Fields Evolve Together
 
-[Open the model](https://3d-electronics.linearili.com/electromagnetic-waves/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/electromagnetic-waves/) · [Electromagnetism](https://3d-electronics.linearili.com/electromagnetism/)
 
 <!-- walkthrough -->
 ## Follow a crest

@@ -1,6 +1,6 @@
 # How Fields Act on Charges
 
-[Open the model](https://3d-electronics.linearili.com/uniform-fields/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/uniform-fields/) · [Electromagnetism](https://3d-electronics.linearili.com/electromagnetism/)
 
 <!-- walkthrough -->
 ## Start with the field alone

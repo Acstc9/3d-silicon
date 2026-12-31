@@ -1,6 +1,6 @@
 # Ring Oscillator
 
-[Open the model](https://3d-electronics.linearili.com/ring-oscillator/)
+[Open the model](https://3d-electronics.linearili.com/ring-oscillator/) · [Clock Circuits](https://3d-electronics.linearili.com/clock-circuits/)
 
 <!-- walkthrough -->
 ## Follow an edge around the ring

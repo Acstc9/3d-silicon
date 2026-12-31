@@ -1,6 +1,6 @@
 # Capacitor Self-Resonance
 
-[Open the model](https://3d-electronics.linearili.com/capacitor-self-resonance/)
+[Open the model](https://3d-electronics.linearili.com/capacitor-self-resonance/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
 ## Find the impedance minimum

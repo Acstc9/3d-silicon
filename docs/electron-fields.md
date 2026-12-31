@@ -1,6 +1,6 @@
 # How Charges Generate Fields
 
-[Open the model](https://3d-electronics.linearili.com/electron-fields/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/electron-fields/) · [Electromagnetism](https://3d-electronics.linearili.com/electromagnetism/)
 
 <!-- walkthrough -->
 ## A passing electron

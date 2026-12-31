@@ -1,6 +1,6 @@
 # How Charges Interact Through Fields
 
-[Open the model](https://3d-electronics.linearili.com/interacting-charges/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/interacting-charges/) · [Electromagnetism](https://3d-electronics.linearili.com/electromagnetism/)
 
 <!-- walkthrough -->
 ## Can two electrons attract magnetically?

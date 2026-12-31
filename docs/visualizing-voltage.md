@@ -1,6 +1,6 @@
 # Visualizing Voltage
 
-[Open the model](https://3d-electronics.linearili.com/visualizing-voltage/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/visualizing-voltage/) · [Circuit Fundamentals](https://3d-electronics.linearili.com/circuit-fundamentals/)
 
 <!-- walkthrough -->
 ## Follow the external connection

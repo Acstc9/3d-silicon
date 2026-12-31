@@ -66,6 +66,14 @@ Open any file in `Exports/` directly. Each file includes its own walkthrough. Th
 | [`/generating-voltage/`](https://3d-electronics.linearili.com/generating-voltage/) | `Exports/generating-voltage.html` | [One Typical Way to Generate Voltage](models/generating-voltage/) · [Guide](docs/generating-voltage.md) |
 | [`/visualizing-voltage/`](https://3d-electronics.linearili.com/visualizing-voltage/) | `Exports/visualizing-voltage.html` | [Voltage and surface charge](models/visualizing-voltage/) · [Guide](docs/visualizing-voltage.md) |
 | [`/visualizing-current/`](https://3d-electronics.linearili.com/visualizing-current/) | `Exports/visualizing-current.html` | [Visualizing Current](models/visualizing-current/) · [Guide](docs/visualizing-current.md) |
+| [`/transit-frequency/`](https://3d-silicon.linearili.com/transit-frequency/) | `Exports/transit-frequency.html` | [MOSFET Transit Frequency](models/transit-frequency/) |
+| [`/power-spectral-density/`](https://3d-mathematics.linearili.com/power-spectral-density/) | `Exports/power-spectral-density.html` | [Power Spectral Density](models/power-spectral-density/) |
+| [`/lc-resonance/`](https://3d-electronics.linearili.com/lc-resonance/) | `Exports/lc-resonance.html` | [LC Resonance](models/lc-resonance/) |
+| [`/buffer-stability/`](https://3d-electronics.linearili.com/buffer-stability/) | `Exports/buffer-stability.html` | [Buffer Stability](models/buffer-stability/) |
+| [`/capacitor-self-resonance/`](https://3d-electronics.linearili.com/capacitor-self-resonance/) | `Exports/capacitor-self-resonance.html` | [Capacitor Self-Resonance](models/capacitor-self-resonance/) |
+| [`/inductor-self-resonance/`](https://3d-electronics.linearili.com/inductor-self-resonance/) | `Exports/inductor-self-resonance.html` | [Inductor Self-Resonance](models/inductor-self-resonance/) |
+| [`/transmission-line/`](https://3d-electronics.linearili.com/transmission-line/) | `Exports/transmission-line.html` | [Transmission Lines & Matching](models/transmission-line/) |
+| [`/ring-oscillator/`](https://3d-electronics.linearili.com/ring-oscillator/) | `Exports/ring-oscillator.html` | [Ring Oscillator](models/ring-oscillator/) |
 | Offline layout reference | `Exports/nmos.html` | [Static NMOS geometry](models/nmos/) · [Layout guide](docs/nmos-layout.md) |
 
 ## Compare operating points

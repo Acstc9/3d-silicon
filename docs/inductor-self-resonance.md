@@ -1,6 +1,6 @@
 # Inductor Self-Resonance
 
-[Open the model](https://3d-electronics.linearili.com/inductor-self-resonance/)
+[Open the model](https://3d-electronics.linearili.com/inductor-self-resonance/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
 ## Find the high impedance

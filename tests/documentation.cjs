@@ -53,6 +53,8 @@ for(const [key,lib] of Object.entries(libraries)){
     for(const [id] of section.entries){
       included(page,'href="../'+models[id].guide+'/"');
       assert.equal(owner(id),lib);
+      included(read('README.md'),'Exports/'+id+'.html');
+      if(key!=='silicon')included(read('docs/'+models[id].guide+'.md'),'['+section.title+']('+lib.site+section.route+'/)');
       assert.equal(Object.values(libraries).filter(c=>c.files.includes(models[id].guide+'/index.html')).length,1);
     }
   }

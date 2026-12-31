@@ -1,6 +1,6 @@
 # One Typical Way to Generate Voltage
 
-[Open the model](https://3d-electronics.linearili.com/generating-voltage/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/generating-voltage/) · [Circuit Fundamentals](https://3d-electronics.linearili.com/circuit-fundamentals/)
 
 <!-- walkthrough -->
 ## Where do the electrons move?

@@ -1,6 +1,6 @@
 # LC Resonance
 
-[Open the model](https://3d-electronics.linearili.com/lc-resonance/)
+[Open the model](https://3d-electronics.linearili.com/lc-resonance/) · [Circuit Fundamentals](https://3d-electronics.linearili.com/circuit-fundamentals/)
 
 <!-- walkthrough -->
 ## Follow the first quarter cycle

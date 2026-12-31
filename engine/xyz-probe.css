@@ -1,0 +1,54 @@
+.xyz-head{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line)}
+.xyz-head label{cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:550}
+.xyz-head input{appearance:none;width:14px;height:14px;display:grid;place-content:center;background:#0b0c0f;border-radius:4px;border:1px solid #ffffff48;margin:0}
+.xyz-head input:checked{background:currentColor;border-color:transparent}
+.xyz-head input:checked:after{content:'';width:6px;height:3px;border-left:1.7px solid #231d17;border-bottom:1.7px solid #231d17;transform:translateY(-.6px) rotate(-45deg)}
+.xyz-probe{grid-column:1/-1;padding-bottom:2px;--muted:#aeadb4}
+.xyz-head{height:42px;gap:8px}
+.xyz-head label{font-weight:620;font-size:13px}
+.xyz-head output{font-size:12px;margin-left:auto}
+.xyz-probe button{display:grid;place-items:center;height:26px;width:26px;color:#c1bdb5;margin-right:-4px;border-radius:6px;flex:none}
+.xyz-probe button:enabled:hover{background:var(--hover);color:var(--ink)}
+.xyz-probe button svg{width:16px;height:16px}
+.xyz-row{display:grid;grid-template-columns:13px minmax(0,1fr) 65px 22px;gap:6px;align-items:center;height:31px;--accent:#e9c681;cursor:default}
+.xyz-row[data-axis=Y]{--accent:#87d3c4}
+.xyz-row[data-axis=Z]{--accent:#95bff3}
+.xyz-row label{color:var(--accent);font-size:12px;font-weight:640}
+#panel .xyz-probe .xyz-row input[type=range]{--from:min(var(--progress),var(--zero));--to:max(var(--progress),var(--zero));margin:0;height:26px;
+background:linear-gradient(#ffffff75,#ffffff75) var(--zero) center/1px 9px no-repeat,linear-gradient(to right,#464649 var(--from),var(--accent) var(--from),var(--accent) var(--to),#464649 var(--to)) center/100% 3px no-repeat}
+.xyz-row input[type=range]::-webkit-slider-thumb{width:14px;height:14px;border:1.5px solid #242427;box-shadow:0 1px 3px #0007}
+.xyz-row .reading{justify-content:flex-end;color:#f5f3ed;font-size:12.5px;gap:4px}
+.xyz-row .reading input{width:44px;color:inherit;padding:3px 1px}
+.xyz-row .reading span{font-size:11px;color:var(--muted);letter-spacing:-.1px}
+.xyz-row:focus-within .reading input{color:var(--accent)}
+.xyz-probe button svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.xyz-head button{margin-left:auto}
+.xyz-head output:not([hidden])+button{margin-left:0}
+.xyz-probe .xyz-row button{width:24px;height:24px;margin-right:0;justify-self:end;color:#9e9da1}
+.xyz-probe .xyz-row button:where(:hover,:focus-visible){color:var(--accent)}
+.xyz-probe .xyz-row button svg{width:15px;height:15px}
+.xyz-probe .xyz-row button:active svg{transform:rotate(-30deg)}
+.xyz-probe.muted .xyz-row,.xyz-probe.muted .xyz-head button{opacity:.4;cursor:default}
+#panel .xyz-probe.muted .xyz-row :disabled{opacity:1;cursor:default}
+.xyz-probe .xyz-row input[type=range]{min-width:0}
+.xyz-pin{position:fixed;top:-17px;left:-17px;width:34px;height:34px;display:grid;place-items:center;touch-action:none;cursor:grab;outline-offset:2px;background:transparent;border-radius:50%}
+.xyz-pin[hidden]{display:none}
+.xyz-pin:active{cursor:grabbing}
+.xyz-pin i{width:14px;height:14px;border-radius:50%;border:1.8px solid #fffbe8;box-shadow:0 0 0 1px #20170885,0 0 12px #ffe4a878,inset 0 0 3px #0006;transition:box-shadow .12s}
+.xyz-pin:hover i,.xyz-pin:active i{box-shadow:0 0 0 4px #ffe9b82b,0 0 14px #fff4bf8c}
+.xyz-pin span{position:absolute;left:38px;bottom:21px;pointer-events:none;color:#fff5d9;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #000e,0 1px 2px #000a}
+.xyz-pin span:before{position:absolute;content:'';left:-15px;bottom:2px;width:14px;height:1px;background:#fff1c79c;transform-origin:left;transform:rotate(-44deg)}
+.xyz-pin.flip span{left:auto;right:38px;text-align:right}
+.xyz-pin.flip span:before{left:auto;right:-15px;transform-origin:right;transform:rotate(44deg)}
+.xyz-pin.below span{top:24px;bottom:auto}
+.xyz-pin.below span:before{display:none}
+.xyz-pin b,.xyz-pin small{display:block;font-size:14px;font-weight:610;line-height:1.43;letter-spacing:-.15px}
+.xyz-pin small{color:#ece7db;font-size:12px;font-weight:470}
+.xyz-pin em{font-weight:580;font-style:italic;margin-right:5px;color:#ffe2a2}
+.xyz-pin em:empty{display:none}
+@media(max-height:610px),(max-width:760px) and (orientation:portrait){
+ .xyz-head{height:30px}
+ .xyz-head label{font-size:12px}
+ .xyz-row{height:25px}
+ .xyz-pin b{font-size:12px}.xyz-pin small{font-size:11px}
+}

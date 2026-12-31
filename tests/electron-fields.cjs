@@ -182,3 +182,35 @@ for(const kind of ['pulse','steady','rest'])for(const n of [1,3,5])for(const t o
   }
 }
 console.log('Vertical pulse, round trip, vector superposition, axial null, transverse radiation, travel times and readouts passed.');
+
+// Reproduce the guide using the 0.1 ps time steps and precision of the panel.
+const displayAt=(t,x,y,part='total')=>{
+  const {E,B}=sampleFields(fieldSnapshot('pulse',1,t,part),x,y,0);
+  return [formatProbe(E.m*1e3),formatProbe(B.m*1e12)];
+};
+assert.deepEqual(reading('steady',19.5),['0.27','0.41']);
+assert.deepEqual(reading('steady',22,[-1.56,2,0]),['0.42','0.73']);
+assert.equal(prescribedMotion('steady',-1e-12).v,-.52*299792458);
+const offset=xyzCoordinates({home:[4,.5,0],range:labProbeRange});
+for(const t of [0,5,10,13.4])assert.deepEqual(displayAt(t,4,.5),['0.089','0.00']);
+const turn=fieldSnapshot('pulse',1,5);
+const tracked=offset.world(turn.world(turn.x));
+assert.deepEqual(tracked,[4,1,0]);
+assert.deepEqual(reading('pulse',5,tracked),['0.085','0.00']);
+assert.deepEqual(displayAt(13.5,4,.5),['0.097','0.13']);
+assert.equal(displayAt(11.7,2,.5,'velocity')[0],'0.36');
+assert.equal(displayAt(11.7,2,.5,'radiation')[0],'0.96');
+assert.equal(displayAt(18.3,4,.5,'velocity')[0],'0.090');
+assert.equal(displayAt(18.3,4,.5,'radiation')[0],'0.48');
+assert.equal(displayAt(18.3,4,.5)[0],'0.49');
+
+// At the exact turn the speed is zero. Sample the same emission at both radii.
+const atTurn=(r,part)=>sampleFields(fieldSnapshot('pulse',1,5+r/.299792458,part),r,.5,0);
+const v2=atTurn(2,'velocity'),v4=atTurn(4,'velocity');
+const r2=atTurn(2,'radiation'),r4=atTurn(4,'radiation');
+assert.ok(v2.E.x<0 && r2.E.y<0 && Math.abs(v2.E.y)+Math.abs(r2.E.x)<1e-13);
+assert.ok(Math.abs(v2.E.m/v4.E.m-4)<1e-10);
+for(const k of ['E','B'])assert.ok(Math.abs(r2[k].m/r4[k].m-2)<1e-10);
+const fluxX=f=>f.E.y*f.B.z-f.E.z*f.B.y;
+assert.ok(fluxX(r4)>0 && Math.abs(fluxX(r2)/fluxX(r4)-4)<1e-9);
+console.log('Fixed and tracking probes, component directions and equal-emission distance ratios verified.');

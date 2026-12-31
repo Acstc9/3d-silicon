@@ -3,37 +3,62 @@
 [Open the model](https://3d-silicon.linearili.com/electron-fields/) · [RF Effects](https://3d-silicon.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
-## Watch the pulse pass two places
+## A passing electron
 
-1. Select **1** electron and **Pulse**. Choose **Radiation field**, turn off **Follow electron** and click **Reset probe position**. The probe sits 2 mm to the right of the starting point. Keep both fields on.
-2. Scrub **Time** to 5 ps. The electron is 0.50 mm above its starting point. At 10 ps it has returned and stays at rest. Use **Rewind** and **Play** to watch the round trip.
-3. Pause at **12 ps**. The electron is still. At **X = 2 mm**, B reads **3.12 pT**. Change only X to **4 mm**. B is still **0.00 pT** there.
-4. Leave X at 4 mm. Move **Time** to **18 ps**. B now reads **1.41 pT**. Change X back to 2 mm. B has returned to **0.00 pT** there. The pulse has passed the nearer point and reached the farther one.
+1. Select **1** electron, **Uniform** and **Total field**. Turn on both fields, turn off **Follow electron** and use **Reset probe position**. At **0 ps** the electron is already moving left at 0.52 c.
+2. Set **Time** to **12 ps**. The electron passes directly below the probe at (0, 2, 0) mm. E reads **0.42 mV/m** and B reads **0.73 pT**. At **19.5 ps** the same probe reads **0.27 mV/m** and **0.41 pT**.
+3. Choose **Radiation field**. Both readings stay zero throughout the pass. The fixed probe detects the passing electron even though its radiation field is zero.
+4. Choose **Velocity field** and turn on **Follow electron**. Scrub back to **12 ps**. The probe stays 2 mm above the electron and reads 0.42 mV/m and 0.73 pT throughout. Turn **Follow electron** off again.
 
-## Compare fields in one frame
+## When the first change arrives
 
-1. Keep **Pulse**, **1**, **18 ps**, **Follow electron** off and the probe at **(2, 0, 0) mm**. In **Radiation field** the two readings are zero.
-2. Switch to **Velocity field**. The gold field around the stationary electron reads **0.36 mV/m** at the probe. This term includes the electric field of a charge at rest.
-3. Select **Total field**. The same point still reads **0.36 mV/m** and **0.00 pT**. Look farther out to see where the fields are changing. Switch between components without moving the camera or advancing time.
-4. Choose **Lines** for E and **Rings** for B to inspect directions. **Fog** adds contributions along the full line of sight. A patch of fog may be in front of or behind the probe. Toggle either field off to inspect the other one.
+1. Select **Pulse** and **Total field**. Keep **Follow electron** off. Set X to **4 mm**, Y to **0.50 mm** and Z to **0 mm**. The electron starts at rest, turns at **5 ps** and returns home at **10 ps**.
+2. Compare **0 ps**, **5 ps** and **13.4 ps**. E stays at **0.089 mV/m**. Light takes 13.45 ps to travel from the starting point to this probe. At **13.5 ps**, E reads **0.097 mV/m**.
+3. Return to **5 ps**. Turn on **Follow electron**. E now reads **0.085 mV/m**. The probe moved up with the electron to Y = 1.00 mm, sampling a different part of the original field. Turn tracking off to restore the fixed probe.
 
-## Watch an electron pass at constant velocity
+## The same turn at two distances
 
-1. Choose **Uniform**, **Total field**, **1** and **Reset probe position**. Keep **Follow electron** off. Set **Time** to 12 ps. The electron passes below the probe at (0, 2, 0) mm. E reads **0.42 mV/m** and B reads **0.73 pT**.
-2. At 19.5 ps the same point reads **0.27 mV/m** and **0.41 pT**. Switch to **Radiation field**. Both readings are zero throughout this motion. A fixed probe detects the passing electron even when it radiates no energy.
-3. Choose **Velocity field** and turn on **Follow electron**. The probe now stays 2 mm above the moving electron. Drag **Time** between 12 and 19.5 ps. E stays at 0.42 mV/m and B at 0.73 pT.
+1. Keep **Pulse**, Y = **0.50 mm** and Z = **0 mm**. At **5 ps** the electron is level with the probe. Its velocity is zero for an instant as it turns downward.
+2. Set X to **2 mm** and **Time** to **11.7 ps**. Switch between **Velocity field** and **Radiation field**. E reads **0.36 mV/m** and **0.96 mV/m**, respectively.
+3. Repeat at **4 mm** and **18.3 ps**. E reads **0.090 mV/m** and **0.48 mV/m**. The extra 2 mm takes about 6.7 ps to cross. The two times capture the same turn.
+4. At that last point, the velocity term points nearly left and the radiation term nearly down. **Total field** points down and left at **0.49 mV/m**. The arrows add as vectors.
 
-## Locate the axis
+## Watch the pulse pass
 
-1. Set **Pulse**, **1**, **Radiation field** and **Time** to 12 ps. Turn off **Follow electron**. Compare (2, 0, 0) mm with (0, 2, 0) mm. The second point lies on the vertical acceleration axis where the radiation term vanishes.
-2. Choose **At rest**, **Total field** and reset the probe. At (0, 2, 0) mm, E points down and reads 0.36 mV/m. Lower Y to 1 mm. E rises to 1.44 mV/m. B stays zero.
-3. Use **X**, **Y** and **Z** or drag the white ring. Each curved arrow zeros one coordinate. The crosshair restores the transverse observation point for the current motion. With **3** or **5**, the follow option tracks the middle electron.
+1. Select **Radiation field** and **Reset probe position**. At **12 ps**, the electron has stopped. B reads **3.12 pT** at (2, 0, 0) mm. Change only X to **4 mm**. B is still **0.00 pT** there.
+2. At **18 ps**, B at 4 mm reads **1.41 pT**. Return X to **2 mm**. B is back to **0.00 pT**. The pulse has passed the nearer point and reached the farther one.
+3. Keep the probe at 2 mm. **Velocity field** and **Total field** both give **0.36 mV/m** and **0.00 pT**. A stationary electron still has an electric field.
+4. At **12 ps** in **Radiation field**, compare (2, 0, 0) mm with (0, 2, 0) mm. The second point lies on the acceleration axis, where this electron emits no radiation.
 <!-- /walkthrough -->
 
-The prescribed trajectories are in vacuum. Uniform motion extends into the past at −0.52 c along X. Pulse is a single excursion along Y. For 0 < t < T, its displacement is 0.50 mm × [4u(1 − u)]³, where u = t/T and T = 10 ps. Outside that interval the displacement, velocity and acceleration are zero. In a group the electrons keep a separation of 1.46 mm along the motion axis.
+## What a fixed probe measures
 
-Each observation uses the source at the retarded time. For a stationary probe at distance d from the starting point, the first change arrives at d/c and the last at T + d/c. At 2 mm those times are 6.67 and 16.67 ps. At 4 mm they are 13.34 and 23.34 ps.
+**At rest.** Select **Total field** and reset the probe. At (0, 2, 0) mm, E points down toward the electron and reads 0.36 mV/m. Lower Y to 1 mm and E rises to 1.44 mV/m. The same electric flux crosses a sphere with a quarter of the area.
 
-The [point-charge solver](../engine/point-fields.js) separates the Liénard–Wiechert velocity term, which falls as 1/R², and the transverse acceleration term, which falls as 1/R. R is the distance to the retarded source. **Total field** adds the signed vectors across terms and sources before measuring magnitude. A change of the field at one point alone does not establish radiation. See [the University of Virginia derivation](https://galileoandeinstein.phys.virginia.edu/Elec_Mag/18_7420/18_7420_19_Lienard_Weichert.pdf).
+**Uniform.** Time zero is the first frame of a pass already in progress. The field at a fixed point can change from the first frame. Its electric field points toward its present position because continuing its earlier motion at constant velocity gives exactly that position. This [uniform-motion result](https://www.feynmanlectures.caltech.edu/II_26.html) includes light travel time.
 
-The probe reads laboratory fields with either a fixed or a moving sampling position. A dash marks an undefined field at a point charge. The 12.32 × 8.80 × 8.80 mm window has 1 mm grid spacing. Gold and teal use separate scales. Display thresholds of 0.10 mV/m and 0.20 pT leave the probe unchanged.
+Two fixed probes at (0, 2, 0) and (−1.56, 2, 0) mm see their peaks about 10 ps apart, near 12 and 22 ps. This measures the speed of the passing pattern, 0.52 c. If the electron were to brake, a distant probe would keep following the original, changing trace until the effect of braking arrived at c.
+
+**Pulse.** The electron stays at the origin before 0 ps and after 10 ps. At a fixed point a distance d from the origin, the first possible change arrives at d/c and the last at 10 ps + d/c. At 20 ps the disturbance lies between radii of about 3 and 6 mm. Both inside and outside this shell the field is the original static field.
+
+## Field strength and radiated energy
+
+**Velocity field** uses the charge's position and velocity when its influence left for the probe. **Radiation field** isolates the part due to acceleration. Both use the same travel time. **Total field** adds the signed vectors before measuring their magnitude.
+
+For the turn at 5 ps, compare points along the same ray from the turning point. The velocity term falls as 1/R² and the radiation term as 1/R. At twice the distance, one falls to a quarter and the other to half. R measures the distance from the electron at the time of the turn. The displayed times are rounded to 0.1 ps.
+
+One way to see the extra factor of R is to consider a slow charge that briefly accelerates sideways and then coasts. The change spreads through a shell whose thickness is set by the duration of the acceleration. By the time the shell travels twice as far, the charge has moved about twice as far sideways. The field lines bridge twice the sideways offset across the same thickness. The ratio of transverse to radial field doubles. The radial field falls to a quarter, so the transverse field falls to half. See [Purcell’s geometric argument](https://galileoandeinstein.phys.virginia.edu/Elec_Mag/2022_Lectures/EM_66_Radiation_Accelerating_Charge.html).
+
+The probe shows field strengths. Energy density depends on the squares of E and B. The direction of energy flow follows **E × B**. To count energy leaving a sphere, take the outward component of **E × B / μ₀**, sum over the sphere and integrate over the pulse. Two instantaneous field readings alone cannot tell us how much energy a region stored.
+
+At twice the distance the radiation carries a quarter of the power per unit area across four times the area. The same pulse energy can therefore reach arbitrarily distant spheres. For a uniformly moving charge, both fields fall as 1/R². Even an upper bound on outward power, obtained by counting the entire energy flow as outward, falls as 1/R² after accounting for the sphere's area. It tends to zero. The change in that bound gives no measure of energy lost along the way. [Field energy and energy flow](https://www.feynmanlectures.caltech.edu/II_27.html) · [Fields of a moving charge](https://galileoandeinstein.phys.virginia.edu/Elec_Mag/2022_Lectures/EM_67_Lienard_Weichert.html)
+
+## Model and controls
+
+The [point-charge solver](../engine/point-fields.js) evaluates the Liénard–Wiechert fields in vacuum. See [the University of Virginia derivation](https://galileoandeinstein.phys.virginia.edu/Elec_Mag/18_7420/18_7420_19_Lienard_Weichert.pdf). The [motion](../models/electron-fields/motion.js) is prescribed. Uniform speed is 0.52 c toward negative X. The vertical pulse follows y = 0.50 mm × [4u(1 − u)]³ for u = t/(10 ps) between 0 and 1. In a group, the electrons stay 1.46 mm apart along the motion axis.
+
+**Follow electron** treats X, Y and Z as offsets in the laboratory frame. With **3** or **5** electrons, **Follow middle** tracks the middle one. Each curved arrow zeros one coordinate. The crosshair resets all three. A dash marks the point charge itself.
+
+**Lines** and **Rings** show direction. **Fog** combines samples along the line of sight. The gold and teal display thresholds of 0.10 mV/m and 0.20 pT leave probe readings unchanged. The window measures 12.32 × 8.80 × 8.80 mm with 1 mm grid spacing. **Rewind** returns to 0 ps. **Play** resumes motion.
+
+[Next · How Electric and Magnetic Fields Evolve Together](https://3d-silicon.linearili.com/electromagnetic-waves/)

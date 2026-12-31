@@ -1,6 +1,6 @@
-# 3D Silicon
+# 3D Silicon · 3D Mathematics · 3D Electronics
 
-This repository owns lessons and the nine-section course directory. [Electronics 3D Studio](https://github.com/Acstc9/electronics-3d-studio) owns the reusable renderer, authoring tools and GDSII viewer. A pinned engine snapshot makes standalone builds work offline. The lesson-specific models, semiconductor section solvers and device data stay here.
+This repository owns three lesson libraries. Put semiconductor physics, devices, characterization and layout in 3D Silicon. Put mathematical tools and signal analysis in 3D Mathematics. Put electromagnetic phenomena, circuits and systems in 3D Electronics. Keep the Studio toolkit first on the Electronics page. [Electronics 3D Studio](https://github.com/Acstc9/electronics-3d-studio) owns the reusable renderer, authoring tools and GDSII viewer. A pinned engine snapshot makes standalone builds work offline. The lesson-specific models, semiconductor section solvers and device data stay here.
 
 ## Build a lesson
 
@@ -28,4 +28,4 @@ When a learner already understands a step, continue from there. Keep a request t
 4. Complete models/<id>/reuse.json. List new shared module names under promoted, or [] if none. In local describe the lesson-specific work. Revisit this decision after a significant change. Record a specific follow-up if the Studio checkout is unavailable.
 5. Run `node --test tests/*.cjs`, `node website/build.cjs` and `node website/build.cjs --check`. A missing component, incomplete review or drift from the runtime lock fails the build. Inspect the actual lesson on desktop and mobile. Keep private layouts and raw input data out of public files.
 
-On main the existing production workflow publishes the selected pages after validation. The old /gds route redirects to Studio.
+On main the workflow deploys Mathematics and Electronics before Silicon. Check all three sites with `node website/deploy.cjs --verify`. Keep moved pages and Markdown guides reachable at their former URLs via the Silicon redirect rules. The old /gds route redirects to Studio.

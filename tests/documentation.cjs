@@ -1,8 +1,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
-const {models,site,sections,published,files}=require('../website/catalog.cjs');
-const {guideIndex,webGuide,directory}=require('../website/library.cjs');
+const {models,site,sections,published,files,libraries,redirects,owner}=require('../website/catalog.cjs');
+const {guideIndex,webGuide,directory,iconURL}=require('../website/library.cjs');
 const {guideMarkup}=require('../engine/guide.cjs');
 const root=path.resolve(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
@@ -17,32 +17,54 @@ function checkLinks(file){
   return markdown;
 }
 checkLinks('README.md');
-const template=read('website/index.html'),home=directory(template),index=guideIndex();
-assert.deepEqual(sections.map(s=>s.route),[
-  'devices','characterization','layout','feedback-and-stability',
-  'rf-effects','data-converters','clock-circuits','references','serdes'
-]);
-assert.match(home,/<h1>Visualizing Semiconductors and Circuits<\/h1>\s*<p class="tagline">with interactive 3D models<\/p>/);
-assert(!home.includes('undefined'));
-assert(!home.includes('href="./gds/'));
-included(read('website/_redirects'),'/gds/ https://studio.linearili.com/gds/ 301');
-included(home,'<meta name="theme-color" content="#0b0b0c">');
-included(home,'href="./silicon.svg?v=pn1" type="image/svg+xml"');
-included(files,'silicon.svg');
-assert(read('website/silicon.svg').startsWith('<svg '));
-assert.equal((home.match(/class="entry"/g)||[]).length,sections.length);
+const template=read('website/index.html');
+assert.deepEqual(libraries.silicon.sections.map(s=>s.route),['devices','characterization','layout']);
+assert.deepEqual(libraries.electronics.sections.map(s=>s.route),[
+  'electromagnetism','circuit-fundamentals','feedback-and-stability','rf-effects',
+  'data-converters','clock-circuits','references','serdes']);
+assert.deepEqual(libraries.mathematics.sections.map(s=>s.route),['signals-and-spectra']);
 assert(!published.includes('nmos'),'Static layout is offline');
-for(const section of sections){
-  const page=directory(template,section);
-  included(page,'<h1>'+section.title+'</h1>');
-  included(page,'Visualizing Semiconductors and Circuits');
-  included(home,'href="./'+section.route+'/"');
-  included(page,'href="../"');
-  included(page,'href="../silicon.svg?v=pn1" type="image/svg+xml"');
-  assert(!page.includes('{{'));
-  assert.equal((page.match(/class="entry model"/g)||[]).length,section.entries.length);
-  for(const [id] of section.entries)included(page,'href="../'+models[id].guide+'/"');
+included(read('website/_redirects'),'/gds/ https://studio.linearili.com/gds/ 301');
+for(const [key,lib] of Object.entries(libraries)){
+  const home=directory(template,null,lib);
+  included(home,'<h1>'+lib.title+'</h1>');
+  included(home,'with interactive 3D models');
+  included(home,'href="./'+iconURL(lib)+'" type="image/svg+xml"');
+  included(home,'<meta name="theme-color" content="#0b0b0c">');
+  included(lib.files,lib.icon);
+  assert(read('website/'+lib.icon).startsWith('<svg '));
+  assert(!home.includes('undefined')&&!home.includes('{{'));
+  assert(!home.includes('href="./gds/'));
+  if(key==='electronics'){
+    assert(home.indexOf('Electronics 3D Studio')<home.indexOf('Electromagnetism'));
+    included(home,'href="https://studio.linearili.com/"');
+  }
+  if(key==='mathematics')included(home,'href="./power-spectral-density/"');
+  if(key==='silicon')assert.equal((home.match(/class="entry"/g)||[]).length,3);
+  for(const section of lib.sections){
+    const page=directory(template,section);
+    included(page,'<h1>'+section.title+'</h1>');
+    included(page,lib.title);
+    included(home,'href="./'+section.route+'/"');
+    included(page,'href="../"');
+    included(page,'href="../'+iconURL(lib)+'" type="image/svg+xml"');
+    assert(!page.includes('{{'));
+    assert.equal((page.match(/class="entry model"/g)||[]).length,section.entries.length);
+    for(const [id] of section.entries){
+      included(page,'href="../'+models[id].guide+'/"');
+      assert.equal(owner(id),lib);
+      assert.equal(Object.values(libraries).filter(c=>c.files.includes(models[id].guide+'/index.html')).length,1);
+    }
+  }
 }
+const old=redirects().trim().split('\n');
+assert.equal(old.length,70);
+for(const rule of old){
+ const [src,to,status]=rule.split(' ');
+ assert.equal(status,'301');
+ assert.equal(to,libraries.electronics.site+src.slice(1).replace(/(\/index\.html|\/)?$/,m=>src.endsWith('.md')?m:'/'));
+}
+const index=guideIndex();
 const article='docs/mos-physics.md';
 included(index,site+article);
 included(files,article);
@@ -68,10 +90,10 @@ for(const [id,model] of Object.entries(models)){
   assert((dialog.match(/<li>/g)||[]).length>=3,id+' needs steps');
   assert(!dialog.includes('**')&&!dialog.includes('<!--'));
   if(published.includes(id)){
-    const address=site+slug+'/';
+    const lib=owner(id),site=lib.site,index=guideIndex(lib),files=lib.files,address=site+slug+'/';
     included(md,address);included(index,address);included(index,site+file);
     included(files,file);included(files,slug+'/index.html');
-    assert(!/\]\((?!https:\/\/)/.test(webGuide(md)),'Relative URL in public guide '+id);
+    assert(!/\]\((?!https:\/\/)/.test(webGuide(md,lib)),'Relative URL in public guide '+id);
   }
   if(!fs.existsSync(path.join(root,'models',id,'controls.html')))continue;
   const controls=read('models/'+id+'/controls.html');

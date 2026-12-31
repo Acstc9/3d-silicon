@@ -1,6 +1,6 @@
 # How Charges Interact Through Fields
 
-[Open the model](https://3d-silicon.linearili.com/interacting-charges/) · [RF Effects](https://3d-silicon.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/interacting-charges/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
 ## Can two electrons attract magnetically?
@@ -33,4 +33,4 @@ In Move A the source follows a smooth 12 ps stroke. A support holds the other ch
 
 Release uses the slow electrostatic limit. The relative acceleration for spacing d and individual mass m is ±2ke²/(m d²). Paths conserve energy and stop before an attractive pair meets.
 
-[Calculation](../models/interacting-charges/motion.js) · [Retarded fields](../engine/point-fields.js) · [Next · One Typical Way to Generate Voltage](https://3d-silicon.linearili.com/generating-voltage/)
+[Calculation](../models/interacting-charges/motion.js) · [Retarded fields](../engine/point-fields.js) · [Next · One Typical Way to Generate Voltage](https://3d-electronics.linearili.com/generating-voltage/)

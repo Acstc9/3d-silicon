@@ -1,6 +1,6 @@
 # Visualizing Voltage
 
-[Open the model](https://3d-silicon.linearili.com/visualizing-voltage/) · [RF Effects](https://3d-silicon.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/visualizing-voltage/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
 ## Follow the external connection
@@ -36,7 +36,7 @@
 
 The default view follows the instantaneous pulsating brush voltage as the crank turns. The time it takes a change to propagate down this short wire is negligible on the mechanical clock. **Switch on** resolves a single fast connection on a separate clock. The model places a matched series resistance inside the generator. Initially the source resistance and line share the open-circuit voltage equally. The wave travels in vacuum at c, reaching the 12 mm end in 40.03 ps. The reflected voltage adds and the reflected current cancels. The generator absorbs the return after 80.06 ps. At 20 rad/s the shaft turns less than two billionths of a radian in that interval.
 
-The upper graph in Switch on shows line voltage between conductor and plane at each section. The blue tracers on the outer layer shift in proportion to the signed charge that has passed their starting section. The gain makes that drift visible. The arrow follows the front. The line model treats the thin contact as electrically short and uses a lossless wire for this time interval. [Step response](../engine/step-line.js) · [Transmission lines](https://3d-silicon.linearili.com/transmission-line/)
+The upper graph in Switch on shows line voltage between conductor and plane at each section. The blue tracers on the outer layer shift in proportion to the signed charge that has passed their starting section. The gain makes that drift visible. The arrow follows the front. The line model treats the thin contact as electrically short and uses a lossless wire for this time interval. [Step response](../engine/step-line.js) · [Transmission lines](https://3d-electronics.linearili.com/transmission-line/)
 
 ## What the blue markers show
 
@@ -48,7 +48,7 @@ The section projects the closest marker along each of 48 paths. A projection hid
 
 ## Controls and scale
 
-- **Shaft speed** drives the same [hand-cranked generator](https://3d-silicon.linearili.com/generating-voltage/) in a fixed −1 T field along Y. The wire is enlarged relative to the machine. The top brush supplies the wire through a stationary socket. The bottom brush is the reference.
+- **Shaft speed** drives the same [hand-cranked generator](https://3d-electronics.linearili.com/generating-voltage/) in a fixed −1 T field along Y. The wire is enlarged relative to the machine. The top brush supplies the wire through a stationary socket. The bottom brush is the reference.
 - **Rotor angle** pauses the mechanical clock. Changing speed on a paused frame compares the voltage at the same angular position. During playback the shaft accelerates toward a new speed. **Switch on** always triggers at 0°.
 - **Section x** measures distance from the contact. Drag in the disk to set the probe direction, or drag along the curve to set its radius. **Surface** keeps the current direction. **Ground** restores the downward path.
 - The disk enlarges the copper relative to the air gap. Use the linear plot or the **Radius r** reading for distances. The flat part of the potential curve spans the 0.60 mm radius.
@@ -85,4 +85,4 @@ Random thermal motion samples semiclassical free flights near the Fermi surface,
 
 [Rendering and controls](../models/visualizing-voltage/scene.js) · [Numerical and motion checks](../tests/visualizing-voltage.cjs)
 
-[Next · Visualizing Current](https://3d-silicon.linearili.com/visualizing-current/)
+[Next · Visualizing Current](https://3d-electronics.linearili.com/visualizing-current/)

@@ -8,8 +8,8 @@ function take(id,names){
   return vm.compileFunction(src+'\n;'+read(dir+'motion.js')+'\nreturn {'+names+'}')();
 }
 test('RF opening order, title, scope note and standalone guides',()=>{
-  const section=require('../website/catalog.cjs').sections.find(e=>e.route==='rf-effects');
-  const ids=section.entries.slice(0,7).map(e=>e[0]);
+  const groups=require('../website/catalog.cjs').libraries.electronics.sections;
+  const ids=groups.slice(0,2).flatMap(section=>section.entries).slice(0,7).map(e=>e[0]);
   assert.deepEqual(ids,['uniform-fields','electron-fields','electromagnetic-waves','interacting-charges',
     'generating-voltage','visualizing-voltage','visualizing-current']);
   for(const id of ids){

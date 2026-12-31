@@ -1,6 +1,6 @@
 # Buffer Stability
 
-[Open the model](https://3d-silicon.linearili.com/buffer-stability/)
+[Open the model](https://3d-electronics.linearili.com/buffer-stability/)
 
 <!-- walkthrough -->
 ## Make a follower ring

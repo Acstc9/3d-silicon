@@ -1,6 +1,6 @@
 # How Fields Act on Charges
 
-[Open the model](https://3d-silicon.linearili.com/uniform-fields/) · [RF Effects](https://3d-silicon.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/uniform-fields/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
 ## Start with the field alone
@@ -41,4 +41,4 @@ The launch starts at the origin. E = (0, Ey, 0) and B = (0, 0, Bz). In SI units 
 
 The viewing region measures 12.32 mm along X and 8.8 mm along Y and Z. The field continues beyond it. The fog uses fixed thresholds of 4.9 V/m and 0.049 mT, below the smallest nonzero controls. Arrow lengths use compressed scales. Use the panel for magnitudes.
 
-[Next · How Charges Generate Fields](https://3d-silicon.linearili.com/electron-fields/)
+[Next · How Charges Generate Fields](https://3d-electronics.linearili.com/electron-fields/)

@@ -1,6 +1,6 @@
 # Capacitor Self-Resonance
 
-[Open the model](https://3d-silicon.linearili.com/capacitor-self-resonance/)
+[Open the model](https://3d-electronics.linearili.com/capacitor-self-resonance/)
 
 <!-- walkthrough -->
 ## Find the impedance minimum

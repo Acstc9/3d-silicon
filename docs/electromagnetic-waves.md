@@ -1,6 +1,6 @@
 # How Electric and Magnetic Fields Evolve Together
 
-[Open the model](https://3d-silicon.linearili.com/electromagnetic-waves/) · [RF Effects](https://3d-silicon.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/electromagnetic-waves/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
 ## Follow a crest
@@ -21,4 +21,4 @@ Each traveling wave is a vacuum solution with period 20 ps and wavelength 5.996 
 
 In this geometry ∂B_z/∂t = −∂Eᵧ/∂x and ∂Eᵧ/∂t = −c² ∂B_z/∂x. Compare nearby arrows at the same instant before advancing time.
 
-[University of Kentucky · Vacuum plane waves](https://www.pa.uky.edu/~crawford/phy417/notes_09_2.pdf) · [Calculation](../models/electromagnetic-waves/motion.js) · [Next · How Charges Interact Through Fields](https://3d-silicon.linearili.com/interacting-charges/)
+[University of Kentucky · Vacuum plane waves](https://www.pa.uky.edu/~crawford/phy417/notes_09_2.pdf) · [Calculation](../models/electromagnetic-waves/motion.js) · [Next · How Charges Interact Through Fields](https://3d-electronics.linearili.com/interacting-charges/)

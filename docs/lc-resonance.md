@@ -1,6 +1,6 @@
 # LC Resonance
 
-[Open the model](https://3d-silicon.linearili.com/lc-resonance/)
+[Open the model](https://3d-electronics.linearili.com/lc-resonance/)
 
 <!-- walkthrough -->
 ## Follow the first quarter cycle

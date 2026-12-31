@@ -1,6 +1,6 @@
 # One Typical Way to Generate Voltage
 
-[Open the model](https://3d-silicon.linearili.com/generating-voltage/) · [RF Effects](https://3d-silicon.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/generating-voltage/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
 ## Where do the electrons move?
@@ -35,4 +35,4 @@ The picture enlarges the commutator gap. The calculation assumes instantaneous s
 
 [University of Texas · The Direct Current Generator](https://farside.ph.utexas.edu/teaching/302l/lectures/node91.html) · [UNSW · Electric motors and generators](https://www.animations.physics.unsw.edu.au/jw/electricmotors.html) · [University of Tennessee · Motional emf](https://labs.phys.utk.edu/mbreinig/phys222core/modules/m5/motional_emf.html)
 
-[Generator and contacts](../engine/rotary-generator.js) · [Next · Visualizing Voltage](https://3d-silicon.linearili.com/visualizing-voltage/)
+[Generator and contacts](../engine/rotary-generator.js) · [Next · Visualizing Voltage](https://3d-electronics.linearili.com/visualizing-voltage/)

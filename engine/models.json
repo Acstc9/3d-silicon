@@ -1,4 +1,5 @@
 {
+  "power-spectral-density": {"title":"Power Spectral Density","guide":"power-spectral-density"},
   "capacitor-self-resonance": {"title":"Capacitor Self-Resonance","guide":"capacitor-self-resonance"},
   "inductor-self-resonance": {"title":"Inductor Self-Resonance","guide":"inductor-self-resonance"},
   "lc-resonance": {"title":"LC Resonance","guide":"lc-resonance"},

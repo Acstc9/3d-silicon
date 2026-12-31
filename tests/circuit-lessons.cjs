@@ -165,7 +165,7 @@ test('Each odd ring inverts after one delay, including the return edge',()=>{
 test('Every circuit belongs to its assigned public section and links its own guide',()=>{
   const {sections,files}=require('../website/catalog.cjs');
   for(const [i,name] of slugs.entries()){
-    const expected=i<4?'rf-effects':['feedback-and-stability','characterization','clock-circuits'][i-4];
+    const expected=name==='lc-resonance'?'circuit-fundamentals':i<4?'rf-effects':['feedback-and-stability','characterization','clock-circuits'][i-4];
     assert.deepEqual(sections.filter(s=>s.entries.some(([id])=>id===name)).map(s=>s.route),[expected]);
     assert(files.includes('docs/'+name+'.md'));
     assert(files.includes(name+'/index.html'));

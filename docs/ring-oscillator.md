@@ -1,6 +1,6 @@
 # Ring Oscillator
 
-[Open the model](https://3d-silicon.linearili.com/ring-oscillator/)
+[Open the model](https://3d-electronics.linearili.com/ring-oscillator/)
 
 <!-- walkthrough -->
 ## Follow an edge around the ring

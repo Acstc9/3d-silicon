@@ -1,6 +1,6 @@
 # How Charges Generate Fields
 
-[Open the model](https://3d-silicon.linearili.com/electron-fields/) · [RF Effects](https://3d-silicon.linearili.com/rf-effects/)
+[Open the model](https://3d-electronics.linearili.com/electron-fields/) · [RF Effects](https://3d-electronics.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
 ## A passing electron
@@ -61,4 +61,4 @@ The [point-charge solver](../engine/point-fields.js) evaluates the Liénard–Wi
 
 **Lines** and **Rings** show direction. **Fog** combines samples along the line of sight. The gold and teal display thresholds of 0.10 mV/m and 0.20 pT leave probe readings unchanged. The window measures 12.32 × 8.80 × 8.80 mm with 1 mm grid spacing. **Rewind** returns to 0 ps. **Play** resumes motion.
 
-[Next · How Electric and Magnetic Fields Evolve Together](https://3d-silicon.linearili.com/electromagnetic-waves/)
+[Next · How Electric and Magnetic Fields Evolve Together](https://3d-electronics.linearili.com/electromagnetic-waves/)

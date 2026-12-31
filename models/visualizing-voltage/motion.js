@@ -12,7 +12,7 @@ function voltageSample(V,r,angle=0){
   const E=Math.hypot(field.ed,field.ez);
   return {...field,down,z,E,F:copper.q*E};
 }
-const drive={pulse:false,ps:0,rodV:0,position:0,V:0,target:0,random:false,section:false,x:6,r:.6,angle:0,metric:'potential',reset:0,ordered:0};
+const drive={pulse:false,ps:0,omega:0,phase:0,actualSpeed:0,slope:0,V:0,target:0,random:false,section:false,x:6,r:.6,angle:0,metric:'potential',reset:0,ordered:0};
 // Smooth the source command on the teaching clock. The electrostatic solution
 // uses the instantaneous ramp voltage everywhere, including at the contact.
 function rampVoltage(V,target,dt){
@@ -116,9 +116,9 @@ function wireTransport(seed=7293){
     while(p.x>L||p.x<lo){p.x=2*(p.x>L?L:lo)-p.x;v.vx=-v.vx;}
     crossSection(p,dy*mmPerM,dz*mmPerM,v,R);
   }
-  function advance(dt,d){
+  function advance(dt,d,voltage){
     if(!(dt>0))return;
-    d.V=rampVoltage(d.V,d.target,dt);
+    d.V=voltage??rampVoltage(d.V,d.target,dt);
     if(!d.random&&mix===0)return;
     const phase=motionPhase(d.V);
     if(mix===0){
@@ -181,8 +181,19 @@ function leadView(points,V){
   return out;
 }
 
-// A generator already running at constant velocity feeds the line through
-// a matched output resistance. The velocity input selects its open-circuit emf.
+// The step experiment connects the running generator at the 0 degree crest.
+// Less than 2e-9 rad elapses during the wave's entire round trip.
+function wireRotor(d){
+  return rotaryState(d.actualSpeed,d.pulse?0:d.phase);
+}
+function updateDrive(d,dt){
+  const last=d.V;
+  d.actualSpeed=4*rampVoltage(d.actualSpeed/4,d.omega/4,dt);
+  d.phase=advanceRotor(d.phase,d.actualSpeed,dt);
+  d.target=wireRotor(d).volts;
+  d.slope=dt?(d.target-last)/dt:0;
+  return d.target;
+}
 const cVacuum=299792458;
 function switchingWire(v,ps){
   const z0=1/(cVacuum*lineModel.capacitancePerM);

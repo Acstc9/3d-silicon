@@ -5,9 +5,13 @@
     <button id="pulseView" type="button" aria-pressed="false">Switch on</button>
   </div>
   <div id="sourceControls">
-    <div class="row"><label for="rodV">Rod velocity</label><span class="reading"><input id="rodVText" aria-label="Rod velocity in m/s" type="text" inputmode="decimal" autocomplete="off"><span>m/s</span></span></div>
-    <input id="rodV" type="range" min="-5" max="5" step="0.05" value="0">
-    <div id="levels"><button data-v="-5">−5 m/s</button><button data-v="0">Stop</button><button data-v="5">+5 m/s</button></div>
+    <div class="row"><label for="omega">Shaft speed</label><span class="reading"><input id="omegaText" aria-label="Shaft speed in rad/s" type="text" inputmode="decimal" autocomplete="off"><span>rad/s</span></span></div>
+    <input id="omega" type="range" min="-20" max="20" step="0.1" value="0">
+    <div id="levels"><button data-v="-20">−20</button><button data-v="0">Stop</button><button data-v="20">+20</button></div>
+    <div id="rotorPosition">
+      <div class="row"><label for="phase">Rotor angle</label><span class="reading"><input id="phaseText" aria-label="Rotor angle in degrees" type="text" inputmode="decimal" autocomplete="off"><span>°</span></span></div>
+      <input type="range" min="0" max="360" step="0.1" id="phase" value="0">
+    </div>
     <div class="row"><span id="vLabel">Wire voltage</span><output id="wireV">0.00 V</output></div>
   </div>
   <div id="stepPanel" hidden>

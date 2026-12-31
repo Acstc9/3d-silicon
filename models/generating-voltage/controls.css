@@ -1,0 +1,4 @@
+@media(max-width:760px) and (orientation:portrait){
+  [data-lab] svg[role=img]{max-height:38px!important}
+  [data-lab] .choices button{min-height:21px}
+}

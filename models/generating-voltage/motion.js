@@ -1,6 +1,10 @@
 'use strict';
-// Slow the approach to the open-circuit value to expose the two forces.
-function settleRod(volts,emf,dt){
-  const residual=(volts-emf)*Math.exp(-dt/.145);
-  return Math.abs(residual)<.0005?emf:emf+residual;
+// Horizontal position is rotor angle. Both curves use the physical brush solver.
+function traceGenerator(name){
+  let d='';
+  for(let i=0;i<=120;i++){
+    const s=rotaryState(20,3*i);
+    d+=(i?'L':'M')+(4+i*1.92).toFixed(2)+' '+(5*s[name]).toFixed(2);
+  }
+  return d;
 }

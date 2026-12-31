@@ -24,8 +24,12 @@ function wireControls({redraw,panel,setPlaying}){
   const speed=byId('rate'),random=byId('random'),metric=byId('metric');
   const bind=(id,unit,commit)=>editableRange(byId(id),byId(id+'Text'),{digits:2,unit,commit});
   function velocity(v){
-    drive.rodV=v;drive.target=rodState(v).emf;showVelocity(v);
-    if(byId('play').classList.contains('still'))drive.V=drive.target;
+    drive.omega=v;showVelocity(v);
+    if(drive.pulse||byId('play').classList.contains('still')){
+      drive.actualSpeed=v;drive.target=wireRotor(drive).volts;
+      if(!drive.pulse)drive.V=drive.target;
+      drive.slope=0;
+    }
     redraw();
   }
   function position(x){drive.x=x;showPosition(x);redraw();}
@@ -35,7 +39,14 @@ function wireControls({redraw,panel,setPlaying}){
       byId(id).setAttribute('aria-pressed',String(active));
     redraw();
   }
-  const showVelocity=bind('rodV','m/s',velocity),showPosition=bind('slice','mm',position),showRadius=bind('radius','mm',radius);
+  const showPhase=editableRange(byId('phase'),byId('phaseText'),{unit:'°',digits:1,hold:()=>setPlaying(false),
+    commit:value=>{
+      setPlaying(false);drive.phase=value;drive.actualSpeed=drive.omega;
+      drive.target=drive.V=wireRotor(drive).volts;drive.slope=0;
+      showPhase(value);redraw();
+    }});
+  const showVelocity=editableRange(byId('omega'),byId('omegaText'),{digits:1,unit:'rad/s',commit:velocity}),
+    showPosition=bind('slice','mm',position),showRadius=bind('radius','mm',radius);
   for(const b of panel.querySelectorAll('[data-v]'))b.onclick=()=>velocity(+b.dataset.v);
   byId('axis').onclick=()=>radius(0);
   byId('wall').onclick=()=>radius(R);
@@ -47,11 +58,13 @@ function wireControls({redraw,panel,setPlaying}){
   byId('startStep').onclick=()=>{drive.ps=0;timeShow(0);setPlaying(true);redraw();};
   function view(section,pulse=false){
     if(pulse){
+      drive.actualSpeed=drive.omega;drive.target=rotaryState(drive.omega,0).volts;
       drive.ps=0;timeShow(0);setPlaying(true);
     }else if(drive.pulse){
-      drive.V=drive.target;setPlaying(true);
+      drive.V=drive.target=rotaryState(drive.actualSpeed,drive.phase).volts;
+      drive.slope=0;setPlaying(true);
     }
-    drive.pulse=pulse;
+    drive.pulse=pulse;showVelocity(drive.actualSpeed);
     byId('stepPanel').hidden=!pulse;
     byId('experiment').classList.toggle('switching',pulse);
     byId('pulseView').setAttribute('aria-pressed',String(pulse));
@@ -75,7 +88,7 @@ function wireControls({redraw,panel,setPlaying}){
     el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);move(e);};
     el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))move(e);};
   }
-  const hud={setPlaying,timeShow,canvas,graph,slice,panel};
+  const hud={setPlaying,timeShow,showPhase,showVelocity,canvas,graph,slice,panel};
   const snapRadius=(r,tol)=>Math.abs(r-R)<tol?R:r<tol?0:r>H-tol?H:r;
   drag(graph,e=>{
     const box=graph.getBoundingClientRect();
@@ -90,13 +103,13 @@ function wireControls({redraw,panel,setPlaying}){
     radius(r,angle);
   });
   function reset(){
-    drive.ps=0;drive.position=0;drive.V=0;drive.reset++;velocity(0);position(6);radius(R,0);
+    drive.ps=0;drive.phase=drive.actualSpeed=drive.slope=drive.target=drive.V=0;showPhase(0);drive.reset++;velocity(0);position(6);radius(R,0);
     random.checked=drive.random=false;metric.value=drive.metric='potential';
     speed.value='1';speed.oninput();view(false);
   }
   voltageUI=hud;
   // The camera and its animation clock are initialized after this callback.
-  showVelocity(0);showPosition(6);showRadius(R);
+  showPhase(0);showVelocity(0);showPosition(6);showRadius(R);
   byId('wall').setAttribute('aria-pressed','true');slice.hidden=true;
   return {reset};
 }
@@ -326,7 +339,8 @@ function drawStep(layout,camera,T,wireY,pulse){
   }
   c.shadowColor='#07080b';c.shadowBlur=5;
   const print=(mm,label)=>{const [u,v]=project(mm,.87,0);plotText(c,label,u,v-14,'#ffe0b0',fs);};
-  print(-contactLength-1.43,numberText(drive.target,2,true)+' V');
+  const [gx,gy]=project(-contactLength-3.18,.96,0);
+  plotText(c,numberText(drive.target,2,true)+' V',gx,gy-14,'#ffe0b0',fs);
   print(L-.58,numberText(pulse.sample(L).v,2,true)+' V');
   const [ax,ay]=project(drive.x,-.86,0);
   plotText(c,numberText(drive.x)+' mm',ax,ay+12,'#a4deff',fs);
@@ -380,9 +394,9 @@ function drawWireOverlay(layout,camera,T,wireY,s){
   const gap=Math.hypot(plane[0]-rim[0],plane[1]-rim[1]);
   probePoint(c,probe,vec,unit,{left:0,top:0,right:W,bottom:Ht,limit:Math.max(18,.9*gap)});
   c.shadowColor='#08090a';c.shadowBlur=5;
-  const tip=project(5.32,R+.08,0),dc=project(-L/2-contactLength-1.49,.49,0),g=project(-1.62,-H,1.58);
+  const tip=project(5.32,R+.08,0),dc=project(-L/2-contactLength-3.18,.96,0),g=project(-1.62,-H,1.58);
   // A short electron-direction cue appears only while the voltage changes.
-  const dv=drive.target-drive.V;
+  const dv=drive.slope*.06;
   if(Math.abs(dv)>.009&&!byId('play').classList.contains('still')){
     const mid=-L/2-contactLength/2,delta=Math.sign(dv)*contactLength*.30;
     const a=project(mid+delta,.80,0),b=project(mid-delta,.80,0);
@@ -411,7 +425,7 @@ function wireScene(api){
     const mesh=add('copper',new T.Mesh(geometry,material),0,0,0);
     mesh.userData.passThrough=true;return mesh;
   }
-  // The upper rail connects through the lead, the lower one to the plane.
+  // Only the fixed brushes connect to the external circuit.
   const graphite=api.paint('plane',0x47484a,.67,.20,1.03,.5,.03);
   const black=api.paint('dial',0x1a1b20,.53,.167,.9,.4,.03);
   const silver=api.paint('contact',0xd9d4c8,.8,.15,1.17,.65,.06);
@@ -427,9 +441,16 @@ function wireScene(api){
     if(axis==='z')m.rotation.x=Math.PI/2;
     return m;
   }
-  const sourceX=-half-contactLength-1.52,leadX=-half-contactLength/2;
-  bar(-2.57,groundY-.086,0,18.30,.172,3.2,graphite);
-  const rod=movingRod(api,{layer:'copper',x:sourceX,y:y-H/2,width:3.04,height:H,compact:true});
+  const scale=.57,leadX=-half-contactLength/2;
+  const [dx,dy]=generatorPorts(0,0,scale).out;
+  const machine=rotaryGenerator(api,{layer:'copper',x:-half-contactLength-dx,y:y-dy,scale,compact:true});
+  const [pin,reference]=machine.ref,edge=pin-.25,far=half+.56;
+  bar((edge+far)/2,groundY-.086,0,far-edge,.172,3.2,graphite);
+  // A separate return connects the lower socket to the reference plane.
+  puck(pin+.096,reference,0,.065,.235,silver,'x');
+  puck(pin+.18,(reference+groundY)/2,0,.06,reference-groundY+.035,silver,'y');
+  puck(pin+.18,groundY+.033,0,.132,.067,black,'y');
+  puck(pin+.18,groundY+.075,0,.111,.039,silver,'y');
   const lead=api.paint('source-lead',0xbad6e4,.46,.19,1.1,.5,.034);
   lead.transparent=true;lead.opacity=.34;lead.side=T.DoubleSide;lead.depthWrite=false;
   function sleeve(x,rad,len,material){
@@ -444,7 +465,14 @@ function wireScene(api){
   // The solid end plate collects the full section. Only the display
   // lead beyond that plate is narrowed to a single row of tracers.
   const marker=.054,neckRadius=marker*1.08;
-  sleeve(leadX,neckRadius,contactLength+.12,lead);
+  const direct=sleeve(leadX,neckRadius,contactLength,lead);
+  const disconnect=puck(machine.out[0]+.14,y,0,.08,.31,silver,'x');
+  const switchArm=place(new T.CylinderGeometry(.045,.045,.69,32).rotateZ(-Math.PI/2).translate(.345,0,0),
+    api.paint('knife',0xffbe55,.74,.14,1.19,.66,.05));
+  switchArm.position.set(machine.out[0]+.26,y,0);
+  const switchEnd=puck(machine.out[0]+.95,y,0,.09,.12,silver,'x');
+  const leadSleeve=sleeve(leadX+.475,neckRadius,contactLength-.95,lead);
+
   puck(-half-.041,y,0,R,.082,silver,'x');
   lip(-half,R,.027,silver);
   for(const x of [-half-.095,-half-contactLength+.012]){
@@ -468,10 +496,12 @@ function wireScene(api){
         if(drive.ps>=82)voltageUI.setPlaying(false);
         return;
       }
-      cloud.advance(dt,drive);
-      const pass=rodStroke(drive.position,drive.rodV,dt);
-      drive.position=pass.x;
-      if(pass.end)voltageUI.setPlaying(false);
+      const v=updateDrive(drive,dt);
+      cloud.advance(dt,drive,v);
+      voltageUI.showPhase(drive.phase);
+      if(!byId('omega').matches(':active')&&document.activeElement!==byId('omegaText')){
+        voltageUI.showVelocity(drive.actualSpeed);
+      }
     },
     present(camera,state,view,active){
       if(resetId!==drive.reset){cloud=wireTransport();resetId=drive.reset;}
@@ -484,13 +514,16 @@ function wireScene(api){
         drive.V=p.v;
         byId('pulseI').textContent=numberText(p.i*1000,2,true)+' mA';
       }
-      // On this time scale the rod moves less than a nanometer.
-      rod(camera,rodState(drive.rodV,-1,1,pulse?drive.target:drive.V),pulse?0:drive.position);
+      direct.visible=!pulse;
+      switchArm.visible=switchEnd.visible=disconnect.visible=leadSleeve.visible=!!pulse;
+      switchArm.rotation.z=pulse&&drive.ps===0?.80:0;
+      machine.draw(camera,wireRotor(drive));
       const read=byId('wireV'),value=numberText(drive.V,2,true)+' V';
       if(read.textContent!==value)read.textContent=value;
       const points=pulse?surfaceSteps(pulse):cloud.sample(drive.V);
       electrons.begin(camera,state,active);
       if(!drive.section)for(const p of (pulse?points:leadView(points,drive.V))){
+        if(pulse&&p.x<machine.out[0]+.98)continue;
         center.set(p.x,y+p.y,p.z);
         electrons.mobile(center,p.size);
       }
@@ -505,8 +538,8 @@ function wireScene(api){
 }
 createViewer({
   title:'Visualizing Voltage',subtitle:'',orbitOnly:true,animation:true,cut:0,baseLayer:'copper',
-  width:18.96,depth:3.5,base:-2.38,top:4.2,gridStep:.6,maxZoom:9,
-  home:{az:.315,el:.30,lens:.68,zoom:1.17,focusX:-2.55,focusY:.65},
+  width:21.6,depth:3.5,base:-2.96,top:4.2,gridStep:.6,maxZoom:9,
+  home:{az:.315,el:.30,lens:.68,zoom:1.17,focusX:-4.27,focusY:.35},
   layers:[['copper','Copper','#ed8954'],['electrons','Electrons','#409eff']],
   controls:wireControls,build:wireScene
 });

@@ -181,7 +181,7 @@ test('Enlarged copper and compressed air map to the same probe radii at every br
 });
 test('The compact controls match the walkthrough and omit the two count readouts',()=>{
   const html=read(folder+'controls.html'),guide=read('docs/visualizing-voltage.md');
-  for(const label of ['Random thermal motion','Rod velocity','Cross section']){
+  for(const label of ['Random thermal motion','Shaft speed','Cross section']){
     assert.ok(html.includes(label)&&guide.includes(label));
   }
   assert.doesNotMatch(html+read(folder+'scene.js'),/Wire charge|Electrons removed|Electrons added|Electron balance/);

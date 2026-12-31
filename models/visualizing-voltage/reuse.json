@@ -1,8 +1,4 @@
 {
-  "promoted": [
-    "copper-wire",
-    "motional-generator",
-    "step-line"
-  ],
-  "local": "The wire uses the same moving rod as the preceding lesson. This sample fixes Bz at −1 T, connects one rail through a thin lead and uses the other as the plane reference. Its magnified drift, radial probe and section view use the same voltage. Switch on resolves the matched-source line on its separate picosecond clock."
+  "promoted": ["copper-wire", "rotary-generator", "step-line"],
+  "local": "The generator uses the preceding lesson's rotating contacts. OUT meets the single-file lead at a metal socket. The other brush meets the reference plane. The round conductor, radial probe and crest-triggered switching experiment have their own spatial and temporal scales."
 }

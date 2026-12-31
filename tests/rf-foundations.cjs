@@ -9,9 +9,9 @@ function take(id,names){
 }
 test('RF opening order, title, scope note and standalone guides',()=>{
   const section=require('../website/catalog.cjs').sections.find(e=>e.route==='rf-effects');
-  const ids=section.entries.slice(0,8).map(e=>e[0]);
+  const ids=section.entries.slice(0,7).map(e=>e[0]);
   assert.deepEqual(ids,['uniform-fields','electron-fields','electromagnetic-waves','interacting-charges',
-    'electrons-in-copper','generating-voltage','visualizing-voltage','visualizing-current']);
+    'generating-voltage','visualizing-voltage','visualizing-current']);
   for(const id of ids){
     const dir='models/'+id+'/',title=require('../engine/models.json')[id].title;
     assert(read(dir+'scene.js').includes("title:'"+title+"'"));
@@ -56,17 +56,50 @@ test('At release both forces are opposite and the midpoint stays fixed',()=>{
     assert(q*(3-p.b+p.a)>0);
   }
 });
-test('Charge separation opposes the magnetic drive and relaxes at rest',()=>{
-  const {rodState,settleRod}=take('generating-voltage','rodState,settleRod');
-  for(const v of [5,-5,3,0])for(const bz of [-1,.5,1,0]){
-    let V=0;const target=rodState(v,bz).emf;
-    for(let i=0;i<180;i++){
-      const next=settleRod(V,target,.01);
-      assert(Math.abs(next-target)<=Math.abs(V-target));V=next;
+test('Parallel transverse fields, force signs and the collinear zero',()=>{
+  const {pairFrame:p}=take('interacting-charges','pairFrame');
+  for(const q of [-1,1])for(const t of [0,6,15,26,30]){
+    const f=p('parallel',t,q);
+    near(f.atB*1e6,184.747538,1e-6);
+    near(f.bz*1e12,.3081257,1e-6);
+    near(f.fb*1e24,29.59982*q,.00001);
+    near(f.mb/f.fb,-.25);near(f.ma/f.fa,-.25);
+    near((f.fa+f.fb)*1e24,0);
+    const e=f.sample(f.a+1,.3,.2),b=f.sampleB(f.a+1,.3,.2);
+    near(b.y*299792458,-.5*e.z,1e-11);near(b.z*299792458,.5*e.y,1e-11);
+    const line=p('signal',t,q);
+    assert.equal(line.bz,0);assert.equal(line.mb,0);
+    near(line.sampleB(.6,0,0).z,0);
+  }
+  assert(Math.abs(p('signal',10,-1).sampleB(0,1,.3).z)>1e-13);
+  assert.equal(p('signal',0,-1).sampleB(0,1,.3).z,0);
+});
+test('One turn, two output peaks, opposite longitudinal forces',()=>{
+  const {rotaryState:state,traceGenerator:trace}=take('generating-voltage','rotaryState,traceGenerator');
+  for(const w of [20,-20,12,0])for(const b of [-1,.5,1,0]){
+    for(const [phase,pol] of [[0,1],[60,.5],[90,0],[180,-1],[270,0],[360,1]]){
+      const s=state(w,phase,b);
+      near(s.emf,-w*b*.25*pol);near(s.volts,-w*b*.25*Math.abs(pol));
+      near((s.magneticX+s.electricX)*1e18,0);
+      assert.equal(s.contact,Math.sign(pol));
     }
-    near(V,-v*bz);const s=rodState(v,bz,1,V);
-    near((s.magneticY+s.electricY)*1e18,0);
-    near(settleRod(V,0,2),0);
+  }
+  assert.equal(trace('emf').split('L').length,121);
+  assert.match(trace('emf'),/L119.20 -25.00/);
+  assert.match(trace('volts'),/L119.20 25.00/);
+});
+test('Shaft, brush and wire stay synchronized through a turn and a reversal',()=>{
+  const {updateDrive,rotaryState,wireRotor}=take('visualizing-voltage','updateDrive,rotaryState,wireRotor');
+  const d={omega:20,actualSpeed:0,V:0,phase:0,pulse:false};
+  for(const speed of [20,-20,0]){
+    d.omega=speed;
+    for(let i=0;i<650;i++){
+      d.V=updateDrive(d,.01);
+      near(d.V,rotaryState(d.actualSpeed,d.phase).volts);
+      assert(Math.abs(d.V)<=5.000001);
+    }
+    near(d.actualSpeed,d.omega);d.pulse=true;near(wireRotor(d).volts,speed/4);
+    d.pulse=false;
   }
 });
 test('Current direction, resistive voltage drop, center versus surface and AC displacement',()=>{

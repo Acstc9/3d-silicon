@@ -22,17 +22,39 @@ function releasePair(us,sign){
   return {a:.00075-d/2,b:.00075+d/2};
 }
 function pairFrame(mode,t,sign){
+  if(mode==='parallel')return parallelPair(t,sign);
   const time=t*1e-12,free=mode==='free',qA=-pairE,qB=sign*pairE;
   const {a,b}=free?releasePair(t,sign):{a:driveA(time).x,b:.00225};
   const fixed=x=>()=>({x,v:0,a:0});
   const A={q:qA,motion:free?fixed(a):driveA},B={q:qB,motion:fixed(b)};
   const other=(source,x)=>axialChargeFields([source])(x,0,time).ex;
   const atB=other(A,b),atA=other(B,a),total=axialChargeFields([A,B]);
-  function sample(x,y,z){
+  function sample(x,y,z,magnetic=false){
     const rho=Math.hypot(y,z);
     if(Math.hypot(x-a*1e3,rho)<.13||Math.hypot(x-b*1e3,rho)<.13)return null;
-    const {ex,er}=total(x*.001,rho*.001,time);
+    const {ex,er,bphi}=total(x*.001,rho*.001,time);
+    if(magnetic)return {x:0,y:rho?-bphi*z/rho:0,z:rho?bphi*y/rho:0};
     return {x:ex,y:rho?er*y/rho:0,z:rho?er*z/rho:0};
   }
-  return {a:a*1000,b:b*1000,fa:qA*atA,fb:qB*atB,atB,sample};
+  return {a:a*1000,b:b*1000,fa:qA*atA,fb:qB*atB,atB,bz:0,ma:0,mb:0,sample,sampleB:(x,y,z)=>sample(x,y,z,true)};
+}
+
+// Two prescribed world lines parallel to X. Translate the observer back to
+// each source axis before evaluating the same retarded vacuum solution.
+function parallelPair(ps,sign){
+  const speed=299792458*.5,time=(ps-15)*1e-12,x=speed*time*1e3;
+  const field=q=>axialChargeFields([{q,motion:t=>({x:t*speed,v:speed,a:0})}]);
+  const A=field(-pairE),B=field(sign*pairE);
+  // A is above B. At B, radial and azimuthal point along −Y and −Z.
+  const other=A(x*.001,.003,time),atB=-other.er,bz=-other.bphi;
+  const fb=sign*pairE*atB,mb=-sign*pairE*speed*bz;
+  function both(u,y,z,magnetic){
+    const ra=Math.sqrt((y-1.5)**2+z*z),rb=Math.sqrt((y+1.5)**2+z*z);
+    if((u-x)**2+Math.min(ra,rb)**2<.13**2)return null;
+    const a=A(u*.001,ra*.001,time),b=B(u*.001,rb*.001,time);
+    const k=ra?(magnetic?a.bphi:a.er)/ra:0,h=rb?(magnetic?b.bphi:b.er)/rb:0;
+    const dy=k*(y-1.5)+h*(y+1.5),dz=(k+h)*z;
+    return magnetic?{x:0,y:-dz,z:dy}:{x:a.ex+b.ex,y:dy,z:dz};
+  }
+  return {a:x,b:x,atB,bz,fb,fa:-fb,mb,ma:-mb,sample:(...r)=>both(...r,false),sampleB:(...r)=>both(...r,true)};
 }

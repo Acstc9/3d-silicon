@@ -1,7 +1,4 @@
 {
-  "promoted": [
-    "experiment",
-    "motional-generator"
-  ],
-  "local": "The 1 m rail spacing, field reversal, starting stroke and expanded separation time are lesson choices. The wire lesson shares the motion, polarity, output and rod assembly."
+  "promoted": ["rotary-generator"],
+  "local": "Angle scrubbing, brush selection and forces on side A belong to this lesson. Both lessons share the crank, active copper, pole gap, rotating split ring, brushes and open-circuit voltage."
 }

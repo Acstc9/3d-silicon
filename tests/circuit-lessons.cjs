@@ -25,11 +25,11 @@ test('The PN lesson binds its adjustable source to its bias control',()=>{
 test('The same physical generator supplies the wire in the next lesson',()=>{
   for(const name of ['generating-voltage','visualizing-voltage']){
     const dir='models/'+name+'/';
-    assert(JSON.parse(read(dir+'modules.json')).includes('motional-generator'));
-    assert.equal(read(dir+'scene.js').match(/movingRod\(/g)?.length,1);
+    assert(JSON.parse(read(dir+'modules.json')).includes('rotary-generator'));
+    assert.equal(read(dir+'scene.js').match(/rotaryGenerator\(/g)?.length,1);
     assert.doesNotMatch(read(dir+'scene.js'),/adjustableSource\(/);
-    assert.match(read(dir+'controls.html'),/id="rodV"/);
-    assert.match(read('docs/'+name+'.md'),/Rod velocity/);
+    assert.match(read(dir+'controls.html'),/id="omega"/);
+    assert.match(read('docs/'+name+'.md'),/Shaft speed/);
   }
 });
 test('Thin lead keeps a single centered row. Charge removed and restored traverses the same row',()=>{

@@ -1,4 +1,4 @@
 {
   "promoted": [],
-  "local": "The two time scales, guided source stroke, observer force and free pair dynamics are specific to this comparison. The field from each other particle uses the same retarded solver as the preceding moving-electron study."
+  "local": "Each parallel trajectory has its own axis in the shared retarded field solver. The lesson chooses the two trajectories, the mutual Lorentz forces, and the separate slow free-flight example. The same field volume draws both E and B."
 }

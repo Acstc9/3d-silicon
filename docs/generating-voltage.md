@@ -3,22 +3,36 @@
 [Open the model](https://3d-silicon.linearili.com/generating-voltage/) · [RF Effects](https://3d-silicon.linearili.com/rf-effects/)
 
 <!-- walkthrough -->
-## Where does the voltage come from?
+## Where do the electrons move?
 
-1. Set **Rod velocity** to +3.00 m/s and click **Replay**. The copper rod slides to the right. The crosses show a 1.00 T magnetic field into the screen in the front view. The silver rails touch the rod. Their separation is 1 m.
-2. Watch the blue electrons move slightly down relative to the copper. The bottom gains electrons. The top loses the same number. Read the top voltage relative to the lower rail at 0 V.
-3. Compare the arrows on either side of the center electron. The mint magnetic force points down. As the charges separate, the gold electric force grows upward. At +3.00 V both forces read 0.481 aN. The rod keeps sliding and the electrons stop shifting along it.
-4. **Pause** holds a frame. **Replay** repeats the separation. A run pauses at the end of the rails.
+1. Choose **0°** under **Rotor angle**. The animation pauses at that angle. Set **B along Y** to −1.00 T and choose **Stop**. Look along the upper copper section A. Each blue marker lines up with an orange positive ion core.
+2. Change only **Shaft speed** to **+20** rad/s. You are looking at a frozen instant of rotation. The blue markers in A shift left, away from the split ring. Those in B shift right, toward it. A has an electron deficit at its terminal, B an excess. **Coil A − B** reads +5.00 V.
+3. Turn on **Forces on an electron in A**. Motion through the field gives the electron a magnetic force to the left. The separated charge produces an electric force to the right. At this angle each reads 0.641 aN.
+4. Set **B along Y** to 0 T at the same speed. The separation and voltage vanish. Restore −1.00 T.
 
-## Reverse one input
+## What switches every half turn?
 
-1. Keep **B along Z** at −1.00 T. Select **+5 m/s** and press **Play** if paused. The top settles at +5.00 V. Choose **Stop**. The separated charge relaxes and the top returns to 0 V.
-2. Select **−5 m/s**. The magnetic force on each electron points up and the top becomes negative. The lower rail stays at 0 V.
-3. Keep the velocity fixed and set **B along Z** to zero. Motion alone gives 0 V. Change the field to +1.00 T and compare the direction marks and the voltage.
+1. Keep **+20** rad/s and −1.00 T. Select **0°**. Follow the copper from A to the gold-edged half of the ring. The upper carbon brush touches that half. Both voltage readings are +5.00 V.
+2. Select **90°**. The insulating gaps pass the brushes as both voltages cross zero.
+3. Select **180°**. A is now below B. **Coil A − B** reads −5.00 V. The upper brush now touches the half wired to B. **Brush voltage** still reads +5.00 V.
+4. Press **Play**. Watch the crank, winding and split ring turn together. The two brushes stay still. Compare the blue coil trace and the gold brush trace over a full turn.
+5. Pause at **180°**. Select **−20** to reverse the shaft. OUT now reads −5.00 V.
 <!-- /walkthrough -->
 
-The rod and its conduction electrons share the horizontal motion. A mechanical drive maintains that motion. Electrons also move along the rod during separation. The copper ions move with the rod. At the electron-poor end the positive ionic charge is less fully balanced.
+## Follow the copper
 
-With +Y up, +X right and +Z toward the viewer, the magnetic force on an electron along Y is e vₓ B_z. The electric force is e V/L for top-minus-bottom voltage V. Balance gives V = −vₓ B_z L. The opposite arrows show these two components on the same scale. The motor supplies the energy that separates charge. The display enlarges the shift and slows the buildup. Editing while paused shows the new equilibrium. Each field setting represents a separate static applied field.
+The crank supplies mechanical work. One continuous copper turn runs from one ring segment through side A, around the insulated hub on the left, and back through side B to the other segment. The two ring segments are insulated from each other and from the shaft. The fixed carbon brushes carry the voltage to OUT and GND.
 
-[University of Tennessee · Motional emf](https://labs.phys.utk.edu/mbreinig/phys222core/modules/m5/motional_emf.html) · [Rod equations and geometry](../engine/motional-generator.js) · [Next · Visualizing Voltage](https://3d-silicon.linearili.com/visualizing-voltage/)
+The copper ion cores rotate with the metal. Each positive core includes the nucleus and the bound electrons. The blue spheres sample conduction electrons. Their relative displacement is magnified so that the same number can be followed in either direction. The two rows help compare positions. Individual electrons have no permanent partners in copper.
+
+## Voltage and polarity
+
+The active length is 0.625 m and the separation is 0.400 m. At zero angle side A is at the top. At positive shaft speed it moves toward +Z. With the field along −Y, the magnetic force on an electron in A points along −X. The electrostatic field builds until the longitudinal forces balance in the open circuit.
+
+For a uniform field and one turn of area S, the voltage of A relative to B is −ω Bᵧ S cos θ. The brush voltage is −ω Bᵧ S |cos θ|. The split ring selects the upper side for OUT. This gives two pulses per revolution. The gold trace coincides with the blue trace whenever A touches the output brush.
+
+The picture enlarges the commutator gap. The calculation assumes instantaneous switching at each zero and neglects brush resistance and fringing. Each field setting represents a separate static field. At 1× playback a turn at 20 rad/s takes 16 seconds on screen.
+
+[University of Texas · The Direct Current Generator](https://farside.ph.utexas.edu/teaching/302l/lectures/node91.html) · [UNSW · Electric motors and generators](https://www.animations.physics.unsw.edu.au/jw/electricmotors.html) · [University of Tennessee · Motional emf](https://labs.phys.utk.edu/mbreinig/phys222core/modules/m5/motional_emf.html)
+
+[Generator and contacts](../engine/rotary-generator.js) · [Next · Visualizing Voltage](https://3d-silicon.linearili.com/visualizing-voltage/)

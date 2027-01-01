@@ -2,7 +2,7 @@
 (()=>{
  const el=id=>document.getElementById(id);
  const drawn=psdSamples('tones',7);
- let exactTime=0;
+ let exactTime=0,focusHz=1;
  const labels=['Time signal','Frequency bands','Current squared','Mean square','Power density'];
  let source='white',seed=471,width=4,index=0,solo=false,progress=0,analysis,stage=0,revision=0;
  let setProgress,setBand,redraw,setPlaying,pick;
@@ -19,8 +19,10 @@
    el('freq').textContent=bandName(b);
    redraw();
  }
- function calculate(){
+ function calculate(refocus=false){
    analysis=psdRecord(source,seed,drawn,width);
+   if(refocus)focusHz=psdFocus(analysis);
+   index=Math.floor((focusHz-1)/width);
    el('phases').hidden=!['white','flicker'].includes(source);
    el('editor').hidden=source!=='draw';
    el('band').max=analysis.bands.length;
@@ -32,33 +34,39 @@
    // rangeControl updates the initial readings before the viewer can draw.
    setPlaying=api.setPlaying;redraw=()=>{};
    el('clock').append(el('playback'));
+   el('reset').title='Reset the lesson and view';
+   el('reset').setAttribute('aria-label',el('reset').title);
    el('playback').querySelector('.timing>span').textContent='Transform';
    el('play').title='Play or pause the transform (Space)';
    const buttons=[...el('stops').querySelectorAll('button')];
    buttons.forEach((b,i)=>b.onclick=()=>jump(i));
    setProgress=rangeControl('progress',v=>{
-     exactTime=progress=v;stage=Math.round(v);
+     exactTime=progress=v;
+     const phases=spectrumStage(v),between=phases.findIndex(p=>p>0&&p<1);
+     stage=between>=0?-1:Math.round(v);
+     const title=stage<0?buttons[between].textContent+' → '+buttons[between+1].textContent:labels[stage];
      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===stage));
-     el('phase').textContent=labels[stage];
-     revision++;redraw();return labels[stage];
+     el('phase').textContent=title;
+     revision++;redraw();return title;
    });
-   for(const action of ['pointerdown','keydown','input'])el('progress').addEventListener(action,hold);
-   // Moving a frequency control from the initial time trace reveals the bands.
-   const inspect=()=>{hold();if(progress<.75)setProgress(1);};
+   for(const action of ['pointerdown','input'])el('progress').addEventListener(action,hold);
+   // A source or frequency change should land on a measurable stage, even
+   // when made halfway through a morph. Scrubbing itself remains continuous.
+   const inspect=(earliest=0)=>jump(Math.max(earliest,Math.round(progress)));
    analysis=psdRecord(source,seed,drawn,width);
    setBand=rangeControl('band',v=>{index=v-1;update();return bandName(analysis.bands[index]);});
-   for(const action of ['pointerdown','keydown','input'])el('band').addEventListener(action,inspect);
+   el('band').addEventListener('input',()=>{focusHz=psdFocus(analysis,analysis.bands[index]);});
+   for(const action of ['pointerdown','input'])el('band').addEventListener(action,()=>inspect(1));
    el('widthHz').onchange=e=>{
-     inspect();
-     const low=index*width; width=Number(e.target.value);
-     index=Math.floor(low/width);calculate();
+     inspect(1);
+     width=Number(e.target.value);calculate();
    };
-   el('solo').onclick=()=>{inspect();solo=!solo;update();};
+   el('solo').onclick=()=>{inspect(1);solo=!solo;update();};
    el('source').onchange=e=>{
-     source=e.target.value;seed=471;index=0;solo=false;hold();calculate();
+     source=e.target.value;seed=471;solo=false;inspect();calculate(true);
      if(source==='draw'){setProgress(0);draw();}
    };
-   el('phases').onclick=()=>{hold();seed+=937;calculate();};
+   el('phases').onclick=()=>{inspect();seed+=937;calculate();};
    let previous=null,cursor=0;
    const canvas=el('sketch'),ctx=canvas.getContext('2d');
    function draw(){
@@ -78,9 +86,10 @@
      }
      drawn[cursor]=value;previous=cursor;draw();calculate();
    };
-   canvas.onpointerdown=e=>{hold();canvas.setPointerCapture(e.pointerId);previous=null;sketch(e);};
+   canvas.onpointerdown=e=>{if(e.button!==0)return;hold();canvas.setPointerCapture(e.pointerId);previous=null;sketch(e);};
    canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))sketch(e);};
-   canvas.onpointerup=canvas.onpointercancel=()=>{previous=null;};
+   canvas.onpointerup=e=>{if(previous!==null)sketch(e);previous=null;};
+   canvas.onpointercancel=canvas.onlostpointercapture=()=>{previous=null;};
    canvas.onkeydown=e=>{
      if(!/^Arrow/.test(e.key))return;
      hold();e.preventDefault();e.stopPropagation();
@@ -90,8 +99,8 @@
    };
    el('erase').onclick=()=>{hold();drawn.fill(0);draw();calculate();};
    function reset(){
-     source='white';seed=471;width=4;index=0;solo=false;
-     drawn.set(psdSamples('tones',7));cursor=0;
+     source='white';seed=471;width=4;focusHz=1;solo=false;
+     previous=null;drawn.set(psdSamples('tones',7));cursor=0;
      el('widthHz').value=width;el('source').value=source;
      el('rate').value='1';el('rate').oninput();
      calculate();setProgress(0);setPlaying(!api.reduced.matches);
@@ -115,7 +124,11 @@
    function place(m,x,y,z,w,h,d){m.position.set(x,y,z);m.scale.set(w,h,d);}
    // A strip for the area and a round, screen-facing crest for each band.
    // Each vertex stays on the same sample as the transform is scrubbed.
-   const count=64, rings=6;
+   const count=sampleCount*traceSteps, rings=6;
+   const circle=Array.from({length:rings},(_,l)=>{
+     const angle=l*Math.PI*2/rings;
+     return [Math.cos(angle),Math.sin(angle)];
+   });
    function strip(stride,shade,closed=false){
      const vertices=new T.BufferAttribute(new Float32Array((count+1)*stride*3),3);
      vertices.setUsage(T.DynamicDrawUsage);
@@ -127,7 +140,7 @@
      geo.setAttribute('position',vertices);geo.setIndex(triangles);
      return {vertices,mesh:object(geo,shade)};
    }
-   const pool=Array.from({length:32},()=>({
+   const pool=Array.from({length:sampleCount/2},()=>({
      line:strip(rings,material(teal),true),area:strip(2,material(teal)),
      bottom:bar(teal,.35,1),column:bar(teal,.8,2),cap:bar(teal,1,3),
      left:bar(teal,.52,2),right:bar(teal,.52,2)
@@ -152,76 +165,86 @@
        m.position.set(x,y,z);
      },resize(k){m.scale.set(768/112*scale*k,scale*k,1);}};
    }
-   const quantity=label(),timeLabel=label(),freqLabel=label(),selection=label('#ffda88'),scaleLabel=label();
+   const quantity=label(),timeLabel=label(),freqLabel=label(),selection=label('#ffda88'),scaleLabel=label(),negLabel=label(),zeroLabel=label();
    const tickLabels=ticks.map(()=>label('#bfc5d0'));
-   const labels=[quantity,timeLabel,freqLabel,selection,scaleLabel,...tickLabels];
-   const points=new T.InstancedMesh(new T.SphereGeometry(1,10,8),material(0xffe2a8),count+1);
+   const labels=[quantity,timeLabel,freqLabel,selection,scaleLabel,negLabel,zeroLabel,...tickLabels];
+   const points=new T.InstancedMesh(new T.SphereGeometry(1,10,8),material(0xffe2a8),sampleCount);
    add('plot',points,0,0,0);points.renderOrder=18;points.frustumCulled=false;
    const transform=new T.Matrix4();
    const ys=new Float64Array(count+1);
    const span=10.4;
-   let last=-1,targets=[];
+   let last=-1,targets=[],mobile=false;
+   const normal=new T.Vector3(0,0,1),plane=new T.Plane(),point=new T.Vector3();
+   const a=new T.Vector3(),bEnd=new T.Vector3(),bounds=new T.Box3();
    function paint(){
      const [spread,square,mean,pack]=spectrumStage(progress);
-     const {bands,peak,bandPeak,meanPeak,densityPeak}=analysis;
-     const folded=pack>.98,flat=spread<.001;
-     const settle=Math.min(1,pack*1.5);
+     const {bands,traces,peak,bandPeak,densityPeak,rowGap}=analysis;
+     const folded=pack===1,flat=spread===0;
+     // Give every mean its own horizontal slot before bringing rows forward.
+     const slot=Math.min(1,pack*2),settle=Math.max(0,pack*2-1);
      const rows=bands.length, single=flat||solo;
      const baseline=mix(mix(2.2,1.72,spread),.2,square);
-     const height=single?1.93:Math.min(1.4,6.3/rows);
-     const powerHeight=single?3.75:Math.min(3.25,16/rows);
-     const divisor=mix(bandPeak**2,meanPeak,mean);
+     const height=single?1.93:Math.min(1.4,Math.max(3.8/rows,2.5*rowGap));
+     const powerHeight=single?3.75:Math.min(3.25,Math.max(6.4/rows,4*rowGap));
+     const divisor=bandPeak**2;
      const lift=powerHeight/divisor;
-     const fullH=3.85/Math.max(densityPeak,1e-8);
+     const fullH=3.85/densityPeak;
      const zSpan=single?0:7.45*spread*(1-settle);
      const plotZ=single?0:zSpan/2;
-     const zFront=plotZ+(folded?.5:0);
+     const zFront=plotZ+settle*.36;
      targets=[];
      for(let i=0;i<pool.length;i++){
        const {line,area,bottom,column,cap,left,right}=pool[i],b=bands[i];
        const chosen=i===index,show=!!b&&(!single||chosen);
+       const nonzero=show&&b.meanSquare>analysis.floor;
        line.mesh.visible=area.mesh.visible=bottom.visible=show&&!folded;
-       column.visible=cap.visible=show&&pack>.03&&b.meanSquare>1e-12;
-       left.visible=right.visible=show&&pack>.4&&b.meanSquare>1e-12;
+       column.visible=cap.visible=nonzero&&pack>0;
+       left.visible=right.visible=nonzero&&pack>.4;
        if(!show)continue;
        const fade=spread;
        const tint=new T.Color(ice).lerp(new T.Color(teal),1-i/(rows-1));
        if(chosen)tint.setHex(gold);
        const z=single?0:zSpan*(.5-i/(rows-1));
-       const cx=mix(0,span*((i+.5)/rows-.5),pack);
-       const w=mix(span,span/rows,pack);
+       const cx=mix(0,span*((i+.5)/rows-.5),slot);
+       const w=mix(span,span/rows,slot);
        const x0=cx-w/2;
-       const ymax=Math.max(0,b.meanSquare*mix(lift,fullH/width,pack));
+       const ymax=mix(b.meanSquare*lift,b.density*fullH,settle);
        const alpha=chosen?1:fade*(rows>12?.64:.82);
-       bottom.material.color.copy(tint);bottom.material.opacity=alpha*.29;
+       bottom.material.color.copy(tint);bottom.material.opacity=alpha*((chosen||nonzero) ? .35 : .12);
        place(bottom,cx,baseline,z,w,.014,.018);
-       line.mesh.material.color.copy(tint);line.mesh.material.opacity=alpha;
+       line.mesh.material.color.copy(tint);line.mesh.material.opacity=alpha*(1-pack);
        area.mesh.material.color.copy(tint);area.mesh.material.opacity=alpha*(chosen?.19+.31*square:.07+.13*square)*(1-pack);
        line.mesh.renderOrder=chosen?17:6;area.mesh.renderOrder=chosen?5:2;
-       if(!folded){
+       const trace=traces.bands[i];
+       // Empty bands only need a baseline once separation has finished.
+       if(!nonzero&&!chosen&&spread===1)line.mesh.visible=area.mesh.visible=false;
+       if(line.mesh.visible){
          for(let j=0;j<=count;j++){
-           const v=b.series[j%count],initial=analysis.ac[j%count]/peak*1.92;
+           const k=j===count?0:j,v=trace[k],initial=traces.ac[k]/peak*1.92;
            const ac=mix(initial,v/bandPeak*height,spread);
            const p=mix(v*v,b.meanSquare,mean)*lift;
-           ys[j]=baseline+mix(mix(ac,p,square),ymax,pack);
+           ys[j]=baseline+mix(mix(ac,p,square),ymax,settle);
          }
-         const radius=chosen?.032:rows>12?.012:.019;
+         const radius=chosen?.024:rows>12?.012:.017;
+         const dx=w/count;
          for(let j=0;j<=count;j++){
            const x=x0+w*j/count,y=ys[j];
            area.vertices.setXYZ(2*j,x,baseline,z);
            area.vertices.setXYZ(2*j+1,x,y,z);
-           const angle=Math.atan2(ys[Math.min(j+1,count)]-ys[Math.max(0,j-1)],w/count*(j===0||j===count?1:2));
+           const dy=ys[Math.min(j+1,count)]-ys[Math.max(0,j-1)];
+           const run=dx*(j===0||j===count?1:2),scale=radius/Math.sqrt(run*run+dy*dy);
            for(let l=0;l<rings;l++){
-             const a=l*Math.PI*2/rings,r=radius*Math.cos(a);
-             line.vertices.setXYZ(j*rings+l,x-Math.sin(angle)*r,y+Math.cos(angle)*r,z+radius*Math.sin(a));
+             const r=scale*circle[l][0];
+             line.vertices.setXYZ(j*rings+l,x-dy*r,y+run*r,z+radius*circle[l][1]);
            }
-           if(chosen&&single)points.setMatrixAt(j,transform.makeScale(.043,.043,.043).setPosition(x,y,z));
+           if(chosen&&single&&j<count&&j%traceSteps===0)
+             points.setMatrixAt(j/traceSteps,transform.makeScale(.039,.039,.039).setPosition(x,y,z));
          }
          area.vertices.needsUpdate=line.vertices.needsUpdate=true;
        }
        for(const part of [column,cap,left,right])part.material.color.copy(tint);
        column.material.opacity=pack*(chosen?.75:.44);cap.material.opacity=pack*.99;
-       const d=.72*pack;
+       const d=.72*settle+.018*(1-settle);
        place(column,cx,baseline+ymax/2,z,w*.997,Math.max(.0001,ymax),d);
        place(cap,cx,baseline+ymax,z,w,.027,d);
        for(const [part,sign] of [[left,-1],[right,1]]){
@@ -230,46 +253,77 @@
        }
        if(chosen){
          // Put the tag on the front face of a tall column, clear of the axis title.
-         const tagY=baseline+(ymax>1.1?ymax-.47:ymax+.42);
-         selection.move(bandName(b),folded?cx:x0-.72,folded?tagY:baseline,folded?d/2:z,.36,!flat);
+         const tagY=baseline+(ymax>1.1?ymax-.47:ymax+.68);
+         const inset=mobile&&i===0&&!single ? .68 : .93;
+         selection.move(bandName(b),folded?cx:x0-inset,folded?tagY:baseline+(square===1?.33:0),folded?d/2:z,mobile ? .31 : .36,!flat&&stage>=0);
        }
-       targets.push({i,z,x0,w});
+       targets.push({i,z,x0,w,baseline,ymax,vertices:line.mesh.visible?area.vertices:null});
      }
-     points.visible=single&&!folded&&pack<.3;points.instanceMatrix.needsUpdate=true;
-     const baseZ=zFront+.24;
+     points.visible=single&&mean<1;points.material.opacity=(1-mean)*(solo?1:1-spread);
+     if(points.visible)points.instanceMatrix.needsUpdate=true;
+     const baseZ=zFront;
+     // Align ticks with the front edge and keep text below negative peaks.
+     const half=mix(1.92,height,spread)*(1-square);
+     const axisY=baseline-half-.12*(1-square);
+     const topY=baseline+half+square*mix(powerHeight,3.85,settle);
      const yunit=folded?'nA²/Hz':square>.55?'nA²':'nA';
      const tickMax=folded?densityPeak:square>.55?divisor:flat?peak:bandPeak;
      const vHeight=folded?3.85:square>.55?powerHeight:flat?1.92:height;
-     place(axis,0,baseline,baseZ,span+.22,.015,.018);
-     place(vertical,-span/2,baseline+(square>.55?1.97:0),baseZ,.015,4,.015);
+     place(axis,0,axisY,baseZ,span+.08,.015,.018);
+     place(vertical,-span/2,(axisY+topY)/2,baseZ,.015,topY-axisY+.12,.015);
      depth.visible=zSpan>.3;place(depth,span/2+.28,baseline,0,.015,.015,zSpan);
-     quantity.move(yunit,-span/2,baseline+(square>.55?4.52:2.48),baseZ,.38);
-     scaleLabel.move(pretty(tickMax),-span/2-.69,baseline+vHeight,baseZ,.30,flat||folded||solo);
-     timeLabel.move(folded?'Frequency  ·  Hz':'Time  ·  s',0,baseline-.32,baseZ+1.1,.36);
-     freqLabel.move('Frequency   ·   Hz',span/2+.57,baseline+.26,-zSpan/2-.38,.33,zSpan>3);
+     const quantitative=stage>=0&&(flat||folded||solo);
+     quantity.move(yunit,-span/2,Math.max(topY+.70,baseline+1.14),baseZ,.38,stage>=0||spread<1);
+     scaleLabel.move(pretty(tickMax),-span/2-.75,baseline+vHeight,baseZ,.31,quantitative);
+     negLabel.move('−'+pretty(tickMax),-span/2-.84,baseline-vHeight,baseZ,.31,quantitative&&square===0);
+     zeroLabel.move('0',-span/2-.48,baseline,baseZ,.31,flat);
+     timeLabel.move(folded?'Frequency  ·  Hz':'Time  ·  s',0,axisY-1.04,baseZ,.37,pack===0||folded);
+     freqLabel.move(mobile?'Hz':'Frequency   ·   Hz',span/2+.36,baseline+.46,-zSpan/2-.38,.33,zSpan>3&&pack===0);
      ticks.forEach((tick,i)=>{
-       const x=span*(i/4-.5);
-       place(tick,x,baseline,baseZ,.016,.06,.16);
+       const hz=i===0?1:i*8;
+       const x=span*((folded?(hz-.5)/32:i/4)-.5);
+       tick.visible=pack===0||folded;
+       place(tick,x,axisY-.04,baseZ,.016,.12,.022);
        place(guides[i],x,baseline,0,.012,.013,zSpan+.05);
-       guides[i].visible=zSpan>.01;
-       tickLabels[i].move(folded?String(i*8):String(i/4),x,baseline-.12,baseZ+.47,.30);
+       guides[i].visible=zSpan>.01&&pack===0;
+       tickLabels[i].move(folded?String(hz):String(i/4),x,axisY-.36,baseZ,.32,tick.visible);
      });
    }
    pick=ray=>{
-     if(progress<.8)return;
-     const point=new T.Vector3(),plane=new T.Plane(),psd=progress>=3.6;
-     if(psd){
-       plane.set(new T.Vector3(0,0,1),-.36);
-       if(!ray.intersectPlane(plane,point)||point.y<0||point.y>4.6||Math.abs(point.x)>=span/2)return;
-       index=Math.floor((point.x/span+.5)*analysis.bands.length);
-     }else{
-       if(solo)return;
-       const y=progress<1.5?1.72:.2;
-       plane.set(new T.Vector3(0,1,0),-y);
-       if(!ray.intersectPlane(plane,point)||Math.abs(point.x)>span/2||Math.abs(point.z)>4.2)return;
-       index=targets.reduce((a,b)=>Math.abs(b.z-point.z)<Math.abs(a.z-point.z)?b:a).i;
+     if(stage<1||solo)return;
+     // Test the actual traces and column faces in the current camera view.
+     let hit=-1,best=Infinity,fill=-1,near=Infinity;
+     for(const {i,z,x0,w,baseline,ymax,vertices} of targets){
+       if(stage===4){
+         bounds.min.set(x0,baseline-.03,z-.36);
+         bounds.max.set(x0+w,baseline+Math.max(.06,ymax),z+.36);
+         if(ray.intersectBox(bounds,point)){
+           const dist=point.distanceToSquared(ray.origin);
+           if(dist<best){hit=i;best=dist;}
+         }
+         continue;
+       }
+       // Reuse precisely the same sampled geometry that was painted.
+       const y=j=>vertices?vertices.getY(2*j+1):baseline;
+       a.set(x0,y(0),z);
+       for(let j=1;j<=count;j++){
+         bEnd.set(x0+w*j/count,y(j),z);
+         const d=ray.distanceSqToSegment(a,bEnd);
+         if(d<.075**2&&d<best){best=d;hit=i;}
+         a.copy(bEnd);
+       }
+       plane.set(normal,-z);
+       if(!ray.intersectPlane(plane,point)||point.x<x0||point.x>x0+w)continue;
+       const u=(point.x-x0)*count/w,k=Math.min(count-1,Math.floor(u));
+       const crest=mix(y(k),y(k+1),u-k);
+       if((point.y-baseline)*(point.y-crest)<=0||Math.abs(point.y-baseline)<.045){
+         const dist=point.distanceToSquared(ray.origin);
+         if(dist<near){near=dist;fill=i;}
+       }
      }
-     hold();setBand(index+1);
+     if(hit===-1)hit=fill;
+     if(hit===-1)return;
+     hold();focusHz=psdFocus(analysis,analysis.bands[hit]);setBand(hit+1);
    };
    return {advance(dt){
      if(progress>=4)setProgress(0);
@@ -277,8 +331,9 @@
      setProgress(next);exactTime=next;
      if(progress>=4)hold();
    },present(){
-     if(last!==revision){last=revision;paint();}
-     const k=matchMedia('(max-width:760px) and (orientation:portrait)').matches?1.92:1;
+     const compact=matchMedia('(max-width:760px) and (orientation:portrait)').matches;
+     if(last!==revision||mobile!==compact){last=revision;mobile=compact;paint();}
+     const k=mobile?2.08:1;
      for(const m of labels)m.resize(k);
    }};
  }

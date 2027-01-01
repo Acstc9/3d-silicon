@@ -50,5 +50,13 @@
  #editor:not([hidden]) #sketch{height:52px}
  #stops button{height:24px}#panel:has(#editor:not([hidden])){max-height:58%}
 }
-@media(max-width:380px) and (orientation:portrait){#panel h1{font-size:16px}#analysis{gap:2px 8px}#numbers output,#freq{font-size:11px}}
+@media(max-width:760px) and (orientation:portrait){
+ #panel header{min-height:47px}
+ #panel #guide{top:-6px}#panel #reset{top:19px}
+ #panel #analysis .row{white-space:nowrap}
+ #panel #analysis #solo{padding:3px 5px}
+ #panel #numbers output{font-variant-numeric:tabular-nums}
+ #analysis .row:first-child{gap:4px}
+}
+@media(max-width:380px) and (orientation:portrait){#panel h1{font-size:16px}#panel{padding-inline:10px}#panel #analysis .row{font-size:11px}#panel #widthHz{font-size:11px;padding-inline:2px}#panel #analysis #solo{font-size:11px;padding:2px 3px}#analysis{gap:2px 6px}#numbers output,#freq{font-size:11px}}
 @media (orientation:landscape) and (max-height:490px){#panel{width:228px;padding:10px}#panel h1{font-size:17px}#stops button{font-size:10px}}

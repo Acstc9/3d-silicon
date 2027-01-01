@@ -7,15 +7,18 @@ How much of the current's mean square falls in one hertz? Follow the gold trace 
 <!-- walkthrough -->
 ## Take a waveform apart
 
-1. Select **Multiple Sine Waves** and **4 Hz**. Tap **Signal** to freeze the complete waveform. Its horizontal axis covers one second.
-2. Tap **Bands**. The three active rows contain 3, 10 and 18 Hz. Move **Band** to 9–12 Hz and tap **Solo**. Count ten cycles across one second.
-3. Turn **Solo** off and drag **Transform** back to **Signal**. Each sample is the sum of the corresponding samples in the rows. The phases stay fixed.
+1. The model opens on **White Noise**. Select **Multiple Sine Waves**, set **Bandwidth** to **4 Hz** and tap **Signal**. The gold trace shows one second of the combined current.
+2. Tap **Bands**. The three rows with a waveform contain 3, 10 and 18 Hz. The gold label identifies the selected band.
+3. Tap the fastest wave or move **Band** to 17–20 Hz. Tap **Solo**. Count 18 cycles in one second. The pale dots mark the 64 samples. A peak can fall between two dots.
+4. Tap **Square**. Each negative half-cycle turns upward, giving 36 peaks. Tap **Mean** to see the average of the 64 squared samples, 2 nA². Tap **PSD** to see 2 nA² spread over 4 Hz, or 0.5 nA²/Hz.
+5. Switch to **1 Hz**. The bar at 18 Hz is now 1 Hz wide and 2 nA²/Hz tall. Turn **Solo** off. The three bars contribute 18, 8 and 2 nA², a total of 28 nA².
+6. Drag **Transform** back to **Signal**. At each sample, adding all the band currents gives the original AC current.
 
 ## Turn one trace into a column
 
 1. Select **Single Sine Wave**, **4 Hz** and **Bands**. Choose the first band and tap **Solo**. Its peak current is 8 nA.
-2. Tap **Square**. Both halves now point upward. At the peaks the squared current reaches 64 nA².
-3. Tap **Mean**. The samples level out at 32 nA². The square root gives a **Band RMS** of 5.66 nA.
+2. Tap **Square**. Both halves now point upward. The peaks reach 64 nA².
+3. Tap **Mean**. The trace levels out halfway up the same scale, at 32 nA². The square root gives a **Band RMS** of 5.66 nA.
 4. Tap **PSD**. The column spans 4 Hz and reads 8 nA²/Hz. Its height times its width gives back 32 nA². Change **Bandwidth** to **8 Hz**. The same tone now occupies a column twice as wide and half as tall.
 
 ## Compare equal widths
@@ -23,7 +26,7 @@ How much of the current's mean square falls in one hertz? Follow the gold trace 
 1. Select **White Noise**, **1 Hz** and **PSD**. Each bin contributes 4 nA². The first band's RMS is 2 nA.
 2. Keep the first band selected and switch to **4 Hz**. Mean square rises from 4 to 16 nA². RMS doubles to 4 nA. The density remains 4 nA²/Hz.
 3. Return to **1 Hz** and select **Flicker Noise**. Move **Band** from 2 Hz to 8 Hz. Density falls from 12 to 3 nA²/Hz.
-4. Try **New phases**. The heights stay fixed. Drag back to **Signal** to see the change in the waveform.
+4. Tap **Signal**, then **New phases**. The waveform changes. Tap **PSD** to see the same column heights.
 
 ## Try your own signal
 
@@ -35,9 +38,13 @@ How much of the current's mean square falls in one hertz? Follow the gold trace 
 
 ## Reading the experiment
 
-Each trace uses 64 current samples over one second at 64 samples/s. A final repeat of the first point closes the periodic trace for display. Calculations use the original 64 samples once. The editor subtracts the average current. Units are nA for current, nA² for mean square and nA²/Hz for one-sided power spectral density.
+Each record contains 64 current samples, spaced 1/64 s apart. The model subtracts their average to isolate the AC current. **Signal** shows the complete AC waveform. The three panel readings always refer to the selected band.
 
-A band marked 1–4 Hz includes the four bin centers 1, 2, 3 and 4 Hz. Each bin has width 1 Hz. Columns occupy contiguous intervals with the bin count as their width in hertz. The frequency runs into the scene in **Bands**, then across the front of the columns in **PSD**. The gold band follows the selection. The vertical scale changes with the stage. Read the numbers for quantitative comparisons.
+The dots on **Signal** and on a solo trace mark the original sample times. The curves between them use the amplitudes and phases of the Fourier components. The input square wave keeps its steps and the freehand input connects the points you drew. The line at 1 s returns to the first value. Each mean counts the original 64 samples once.
+
+A band marked 1–4 Hz includes the four bin centers 1, 2, 3 and 4 Hz. Each bin has width 1 Hz. Columns occupy contiguous intervals with the bin count as their width in hertz. The frequency runs into the scene in **Bands**, then across the front of the columns in **PSD**. In **Bands**, tap a trace to highlight it in gold. In **PSD**, tap the face of a column. Changing the bandwidth keeps the selected frequency. For a newly selected group, the strongest bin sets that frequency, with ties going to the lowest bin.
+
+Read current in nA, squared current and mean square in nA², and density in nA²/Hz. **Square** and **Mean** share a vertical scale. The PSD scale stays fixed as you regroup the same signal. The slider passes through intermediate shapes. Tap a stage button to read the result of that step.
 
 ## From samples to density
 

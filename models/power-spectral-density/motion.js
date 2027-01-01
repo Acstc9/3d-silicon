@@ -31,11 +31,38 @@ function spectrumStage(t){
   // Linger at each measured state. Dragging the control is reversible.
   return Array.from({length:4},(_,i)=>smooth((t-i-.13)/.74));
 }
+const traceSteps=16;
 function psdRecord(source,seed,drawn,width){
-  const record=spectralBands(psdSamples(source,seed,drawn),64,width);
+  const record=spectralBands(psdSamples(source,seed,drawn),sampleCount,width);
+  const traces=spectralTraces(record,traceSteps);
+  // The input editor connects its knots directly. The ideal square has
+  // instantaneous transitions, not the overshoot of a truncated series.
+  if(source==='square'||source==='draw'){
+    for(let j=0;j<traces.ac.length;j++){
+      const i=Math.floor(j/traceSteps),v=record.ac[i];
+      traces.ac[j]=source==='square'?v:v+(record.ac[(i+1)%sampleCount]-v)*(j%traceSteps)/traceSteps;
+    }
+  }
   const peak=values=>values.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
-  const best=Math.max(1e-6,...record.bands.map(b=>b.meanSquare));
-  return {...record, peak:Math.max(1,peak(record.ac)),
-    bandPeak:Math.max(1,...record.bands.map(b=>peak(b.series))),
-    meanPeak:Math.max(best,1),densityPeak:Math.max(1,...record.coefficients.map(b=>b.power))};
+  // Use the gap between occupied rows to keep sparse spectra readable.
+  const floor=record.rms**2*1e-22;
+  let gap=record.bands.length,previous=-1;
+  record.bands.forEach((band,i)=>{
+    if(band.meanSquare<=floor)return;
+    if(previous>=0)gap=Math.min(gap,i-previous);
+    previous=i;
+  });
+  return {...record,traces,floor,rowGap:Math.min(1,gap/(record.bands.length-1)),peak:peak(traces.ac)||1,
+    bandPeak:Math.max(...traces.bands.map(peak))||1,
+    densityPeak:Math.max(...record.coefficients.map(b=>b.power))/record.df||1};
+}
+// Keep a frequency of interest when regrouping. Prefer the first bin for
+// equal powers so roundoff never moves the selection on a flat spectrum.
+function psdFocus(record,band){
+  const start=band?band.start:1,end=band?band.end:record.coefficients.length;
+  let f=start;
+  for(let k=start+1;k<=end;k++){
+    if(record.coefficients[k-1].power>Math.max(record.floor,record.coefficients[f-1].power*(1+1e-10)))f=k;
+  }
+  return f;
 }

@@ -2,5 +2,5 @@
   "promoted": [
     "spectral-bands"
   ],
-  "local": "A one-second current record, selectable phase and signal shapes, freehand samples and continuous transitions from time traces to spectral columns. The panel uses Studio range controls."
+  "local": "The spectral-bands module supplies phase-preserving drawing traces and measured band powers. This lesson keeps its one-second signals, raw steps and freehand edits, selection across bandwidths, sample markers and transform geometry."
 }

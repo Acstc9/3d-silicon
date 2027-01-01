@@ -17,7 +17,13 @@ const symbols = {
 };
 const arrow='<i aria-hidden="true">→</i>';
 const number=i=>String(i+1).padStart(2,'0');
-const iconURL=c=>c.icon+(c.key==='silicon'?'?v=pn1':'');
+// Give browsers a new URL when the project's artwork changes.
+const iconURLs = new Map(Object.values(libraries).map(({icon}) => {
+  const svg = require('node:fs').readFileSync(require('node:path').join(__dirname, icon));
+  const version = require('node:crypto').createHash('sha256').update(svg).digest('hex').slice(0,12);
+  return [icon, icon+'?v='+version];
+}));
+const iconURL = library => iconURLs.get(library.icon);
 const subtitle='with interactive 3D models';
 function directory(template, section, library=section?Object.values(libraries).find(c=>c.sections.includes(section)):libraries.silicon) {
   const {title,sections,site,key}=library;

@@ -2,6 +2,10 @@
 
 This repository owns three lesson libraries. Put semiconductor physics, devices, characterization and layout in 3D Silicon. Put mathematical tools and signal analysis in 3D Mathematics. Put electromagnetic phenomena, circuits and systems in 3D Electronics. Keep the Studio toolkit first on the Electronics page. [Electronics 3D Studio](https://github.com/Acstc9/electronics-3d-studio) owns the reusable renderer, authoring tools and GDSII viewer. A pinned engine snapshot makes standalone builds work offline. The lesson-specific models, semiconductor section solvers and device data stay here.
 
+## Project icons
+
+Use the project's homepage artwork for its tab icon. Keep a square version in website/<library>.svg, distinct from the Studio mark. The library, sections, lessons and offline exports use this one file. Check the icon at 16 and 32 pixels when the homepage card changes.
+
 ## Build a lesson
 
 Use Node.js 24. Register the model in engine/models.json, add its scene, optional motion, controls and numbered Markdown guide, then add an entry in website/catalog.cjs only for an intended public lesson. Keep Documentation in the header. Every viewer opens its guide from the muted GitHub icon above Reset. Use one editable value per adjustable quantity. Keep only the lesson-specific controls in the panel. Verify the actual starting controls, a comparison and the predicted reading. Keep the dark grid, one compact panel, fixed finish, slow playback and manual camera. Give each terminal a single centered name and live voltage where applicable.

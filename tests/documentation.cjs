@@ -25,14 +25,20 @@ assert.deepEqual(libraries.electronics.sections.map(s=>s.route),[
 assert.deepEqual(libraries.mathematics.sections.map(s=>s.route),['signals-and-spectra']);
 assert(!published.includes('nmos'),'Static layout is offline');
 included(read('website/_redirects'),'/gds/ https://studio.linearili.com/gds/ 301');
+const marks = new Set();
 for(const [key,lib] of Object.entries(libraries)){
+  const mark = read('website/'+lib.icon);
+  assert(!marks.has(mark), 'Each project needs its own tab icon');
+  if(key==='electronics') included(mark,'<title>3D Electronics · RLC circuit</title>');
+  marks.add(mark);
+  assert.match(iconURL(lib), /\?v=[a-f0-9]{12}$/);
   const home=directory(template,null,lib);
   included(home,'<h1>'+lib.title+'</h1>');
   included(home,'with interactive 3D models');
   included(home,'href="./'+iconURL(lib)+'" type="image/svg+xml"');
   included(home,'<meta name="theme-color" content="#0b0b0c">');
   included(lib.files,lib.icon);
-  assert(read('website/'+lib.icon).startsWith('<svg '));
+  assert(mark.startsWith('<svg '));
   assert(!home.includes('undefined')&&!home.includes('{{'));
   assert(!home.includes('href="./gds/'));
   if(key==='electronics'){

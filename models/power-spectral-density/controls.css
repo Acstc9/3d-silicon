@@ -1,11 +1,22 @@
-#panel{width:clamp(274px,21vw,301px);padding:19px 18px 15px}
+#panel{width:clamp(299px,22vw,316px);padding:17px 16px 14px}
 #panel header>div:first-child{max-width:188px}
 #panel header{margin-bottom:16px}
 #panel details{display:none}
 #panel h1{font-size:22px;letter-spacing:-.65px;text-wrap:balance}
 #panel select,#phases,#erase,#fitY,#solo,#stops button{font:500 13px/1.25 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;border-radius:7px;cursor:pointer}
 #panel select{border:1px solid var(--line);padding:6px 8px}
-#source{width:100%;margin-top:6px}
+#signalInputs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:6px}
+#source{min-width:0;width:100%}
+#panel #drive{padding-inline:5px;color:var(--accent)}
+#panel [hidden]{display:none!important}
+#panel .load{margin-top:9px}
+.ohms{display:flex;align-items:center;gap:4px;color:var(--accent)}
+.ohms input{width:48px;min-width:0;padding:2px 5px;border:1px solid transparent;border-radius:5px;text-align:right;color:inherit;background:#f5cf8410;font-variant-numeric:tabular-nums;cursor:text}
+.ohms input:hover,.ohms input:focus{border-color:#f5cf8466}
+#resistance{margin:1px 0 0}
+#conversion .row{white-space:nowrap}
+#phase{font-size:12px}
+#panel #spectrum{padding:3px 6px;font-size:12px;color:var(--accent)}
 #phases,#erase,#fitY,#solo{color:var(--accent);font-size:12px;padding:3px 7px;background:#f5cf8411}
 #phases:hover,#erase:hover,#fitY:hover,#solo:hover{background:#f5cf842b}
 #phase{margin-left:auto;margin-right:8px}
@@ -13,7 +24,7 @@
 #fitY[aria-pressed=true],#solo[aria-pressed=true]{color:#111;background:var(--accent)}
 #conversion,#analysis{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
 #stops{display:flex;align-items:center;justify-content:space-between;gap:1px;background:var(--well);border-radius:9px;padding:3px}
-#stops button{flex:1;font-size:12px;height:27px;color:var(--sub);padding:0 2px}
+#stops button{flex:1 0 auto;font-size:11.5px;height:27px;color:var(--sub);padding:0 2px}
 #stops button[aria-pressed=true]{background:var(--selected);color:var(--selection-ink)}
 #stops button:hover{color:#fff}
 #progress{margin-bottom:5px}
@@ -25,18 +36,35 @@
 #analysis>.row+.row{margin-top:9px}
 #freq{margin-left:auto;margin-right:10px}
 #band{margin-bottom:7px}
-#numbers{display:grid;gap:5px;font-variant-numeric:tabular-nums}
-#numbers .row{font-weight:450;color:#c7c7cb}
-#numbers output{color:#e9e9ec}
-#numbers .row:last-child output{color:var(--accent)}
+#readings{font-variant-numeric:tabular-nums}
+#readings>div{display:grid;gap:4px}
+#readings .metrics{display:grid;gap:4px}
+#readings .row{font-weight:450;color:#c7c7cb}
+#readings output{color:#e9e9ec}
+#readings #density,#readings #bandValue{color:var(--accent)}
+#readings #sumValue{color:var(--mint)}
+#sample{min-width:0;width:auto;flex:1;margin:0 8px;height:25px}
+#sampleTime{min-width:73px;text-align:right}
+#timeRow,#meanRow,#spectrumRow{height:26px}
 #sketch{background:#0c0d0f;touch-action:none;cursor:crosshair;width:100%;height:75px;border-radius:8px;margin:7px 0 3px}
 #editor span{font-size:11.5px;color:var(--sub)}
 @media(max-width:760px) and (orientation:portrait){
- #panel{width:auto;padding:11px 14px 10px;max-height:52%}
+ #panel{width:auto;padding:9px 14px;max-height:52%}
+ body:has(#connect-agent) #panel:not(.has-views){max-height:min(461px,max(52%,calc(100% - 314px)))}
+ body:has(#connect-agent) #panel:has(#editor:not([hidden])){max-height:min(550px,max(54%,calc(100% - 314px)))}
  #panel h1{font-size:18px}
  #panel header>div:first-child{max-width:calc(100% - 49px)}
  #panel header{margin-bottom:5px}
- #source{padding:4px 6px!important;margin-top:4px}
+ #signalBlock .row,#conversion .row,#readings .row{margin:0}
+ #signalInputs{margin-top:3px}#source,#panel #drive{padding:4px 6px!important}
+ #signalBlock{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:8px}
+ #signalBlock>.row:first-child,#signalInputs,#editor{grid-column:1/-1}
+ #panel .load{margin:5px 0 0;display:contents}
+ #panel .load label{margin-top:5px}
+ #resistance{height:17px;margin:0}
+ #panel .load>label:first-child{grid-column:1;grid-row:4;font-size:12px}
+ #panel .ohms{grid-column:3;grid-row:4}
+ #panel #resistance{grid-column:2;grid-row:4;align-self:center;margin-top:5px}
  #conversion,#analysis{margin-top:7px;padding-top:7px}
  #clock{margin:6px 0 0}
  #clock #playback{margin:0}
@@ -45,20 +73,31 @@
  #analysis>.row+.row{margin:0}#freq{margin-right:6px}
  #panel #widthHz{font-size:12px;padding:4px}
  #analysis .row{font-size:12px}
- #analysis input,#numbers{grid-column:1/-1}
- #numbers{grid-template-columns:1fr 1fr 1.15fr;gap:0}
- #numbers .row{display:grid;align-content:start;gap:1px;font-size:11.5px}
- #numbers output,#freq{font-size:12px}
+ #band,#readings{grid-column:1/-1}
+ #panel #analysis .row,#panel #analysis #sample{margin-block:0}
+ #readings .metrics{grid-template-columns:1fr 1fr 1fr;gap:0}
+ #readings .metrics .row{display:grid;align-content:start;gap:1px;font-size:11.5px}
+ #readings output,#freq{font-size:12px}
  #editor:not([hidden]) #sketch{height:52px}
- #stops button{height:24px}#panel:has(#editor:not([hidden])){max-height:58%}
+ #stops button{height:24px}
 }
 @media(max-width:760px) and (orientation:portrait){
- #panel header{min-height:47px}
+ #panel header{min-height:44px}
  #panel #guide{top:-6px}#panel #reset{top:19px}
  #panel #analysis .row{white-space:nowrap}
  #panel #analysis #solo{padding:3px 5px}
- #panel #numbers output{font-variant-numeric:tabular-nums}
+ #panel #readings output{font-variant-numeric:tabular-nums}
  #analysis .row:first-child{gap:4px}
 }
-@media(max-width:380px) and (orientation:portrait){#panel h1{font-size:16px}#panel{padding-inline:10px}#panel #analysis .row{font-size:11px}#panel #widthHz{font-size:11px;padding-inline:2px}#panel #analysis #solo{font-size:11px;padding:2px 3px}#analysis{gap:2px 6px}#numbers output,#freq{font-size:11px}}
-@media (orientation:landscape) and (max-height:490px){#panel{width:228px;padding:10px}#panel h1{font-size:17px}#stops button{font-size:10px}#conversion .row,#phase,#fitY{font-size:11px}#phase{margin-right:4px}}
+@media(max-width:380px) and (orientation:portrait){#panel h1{font-size:16px}#panel{padding-inline:10px}#panel #analysis .row{font-size:11px}#panel #widthHz{font-size:11px;padding-inline:2px}#panel #analysis #solo{font-size:11px;padding:2px 3px}#analysis{gap:2px 6px}#readings output,#freq{font-size:11px}}
+@media (orientation:landscape) and (max-height:490px){#panel{width:254px;padding:10px}#panel h1{font-size:17px}#stops button{font-size:10px}#conversion .row,#phase,#fitY{font-size:11px}#phase{margin-right:4px}}
+
+@media(max-height:715px) and (orientation:landscape){
+ #panel{padding-top:11px;padding-bottom:10px}#panel header{margin-bottom:8px}
+ #clock,#conversion,#analysis{margin-top:8px}#conversion,#analysis{padding-top:8px}
+ #resistance,#band,#progress{height:18px}#panel #readings .metrics{gap:2px}
+}
+@media(max-width:350px) and (orientation:portrait){
+ #stops button{font-size:10px}#panel #drive,#panel #source{font-size:12px}
+ #readings .metrics output{font-size:10px}
+}

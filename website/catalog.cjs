@@ -68,7 +68,7 @@ const electronics = [
 const mathematics = [
   {route:'signals-and-spectra', title:'Signals and Spectra',
     summary:'Move between a waveform and its spectrum.',entries:[
-      ['power-spectral-density','Separate a waveform into bands and measure how much of its mean square falls in each hertz.']
+      ['power-spectral-density','Split a voltage or current waveform into bands and see how much power each delivers to a resistor.']
     ]}
 ];
 

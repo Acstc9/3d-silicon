@@ -1,6 +1,4 @@
 {
-  "promoted": [
-    "spectral-bands"
-  ],
-  "local": "The spectral-bands module supplies phase-preserving drawing traces and measured band powers. This lesson keeps its one-second signals, raw steps and freehand edits, selection across bandwidths, sample markers, linear scales for current and squared quantities, optional Fit Y and orthographic transform geometry."
+  "promoted": [],
+  "local": "The lesson uses Studio’s spectral-bands, editable-range and range-control. The voltage or current interpretation, resistive load, time cursor, full-wave and per-band comparisons, scale limits, six transform stages and one-second examples belong to this lesson."
 }

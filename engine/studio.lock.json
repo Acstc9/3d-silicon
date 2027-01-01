@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/Acstc9/electronics-3d-studio",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "files": {
     "carriers.css": "f8d52f6c2f6bf4bb973a468ea774cd3b95175977d57192d40911b219617b301b",
     "carriers.js": "863e7f5b0c08ba8a1ce227c691f29800dc6ccf8a5f6514eee79398226af09c47",
@@ -20,14 +20,14 @@
     "field-lines.js": "0a756296543d4f2ccfa54974fb41d47836711fcf66c8a57ccb5c107145b203b3",
     "field-volume.js": "cc6ba71610c7d181d5bcd59a2d4a3c395319a15378d10855f2c7aa099fdbf16e",
     "field-window.js": "747a3c6e1fd56ec4dcba58cf4bfa73f9c8a8ec02818bb398874ff781c39b25cb",
-    "guide.cjs": "004299bece25e4d59edbcc85d2b14bd48581b1efaf05fd16e2b8ca7234898151",
-    "guide.css": "1a924ea92488a57fcb8c63779d1e6dae7af2dcc24d3249df1412f2ceefc144f9",
+    "guide.cjs": "fc27c8ca7b4cf3e415fca40a61c078dc043dfbe270d36a25f31afeb4fc071abb",
+    "guide.css": "20e20b61de17a226a2ea3a575bb8cd38c137c9102f5ba1f9f2e4ec106dd8c826",
     "linear-circuits.js": "04c6416787530f002d26633b68e3c9692218b1913366fdc7e63285cab927d4c3",
     "metal-crystal.js": "8281656f496bab88475af506ecdcf577476e093c45429f5ac1be09834ee6979c",
     "metal-flight.js": "93495b06d46321895b4d60a85071061b271cba317c817cf711f743115b80a4db",
     "motional-generator.js": "7773ef78e0a2c43ef30a69d0a7a2f40a1ec9afea8b698190734f2c1920e3cfd5",
-    "pack.cjs": "7c873601b2bcde2bbc1d0b0e68127dc3a7637227a1c1caa1c6ac7f76d1ed9e55",
-    "page.html": "ccd8169d186d28d27e43c7af66fe6501b9027227f142657b1e7268a979e13c08",
+    "pack.cjs": "e21ff1e2a13d089bd4f87899c657cf47178407d52a67289cf0bef8b0b00faebb",
+    "page.html": "a3747c7f5bf66666281e1c61a9add324eb9b93bbf06ad4e1f1b9528fd5f37fcb",
     "point-fields.js": "54adc680dfec04b651393fdc4776ff416c4838d744b61f5d791dff05b69ce07c",
     "poisson.js": "887a45b184a9f30ad136bb2f09a65251a7996a80c7a45fb5128a7904bf18d7ca",
     "range-control.js": "16bec819fcc831fb5e516a4e362f1f45dfd85c2a5f5ca63f183ef8ed362a5614",
@@ -42,7 +42,7 @@
     "thermal.js": "4b71ddb4304a43edcc0650c0412a07bb17ca0c1b4061c9f5022beb911d6072e4",
     "vendor/three-r160/LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
     "vendor/three-r160/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
-    "viewer.js": "351dd0f7a681c8e52a05fa131eb656703144d612fd0177186dccb902db49b233",
+    "viewer.js": "989af3536c1b53516165a00be5201bc5da71ea7d375deb9840b7111cb719ef2a",
     "xyz-probe.css": "a18d7aeb4b3f8e9a54636507257e3d96170433a4bd0b9d7ae45617e86331aff3",
     "xyz-probe.js": "74d88844f8ef5590d2837a31b3134459c2d9ba92fc3cae5764fc8650671a82a9"
   }

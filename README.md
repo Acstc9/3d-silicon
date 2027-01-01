@@ -4,6 +4,8 @@
 
 Explore semiconductor devices, engineering mathematics and electronic circuits with interactive 3D models. Change a voltage, pause the motion, then use the probes and the equations in the guides to explain what you see.
 
+For a guided walkthrough, open a lesson and choose **Connect your agent** in the upper right. Select **Copy prompt** and paste it into your AI assistant. The prompt includes the lesson and its Markdown guide. You operate the controls. The GitHub icon above Reset opens the guide directly.
+
 The three libraries share a renderer and keep separate catalogs, guides and public URLs. Start with [3D Silicon](https://3d-silicon.linearili.com/) for devices, measurements and layout. In [3D Mathematics](https://3d-mathematics.linearili.com/), turn a time record into a spectrum. In [3D Electronics](https://3d-electronics.linearili.com/), follow [Electromagnetism](https://3d-electronics.linearili.com/electromagnetism/) and then [Circuit Fundamentals](https://3d-electronics.linearili.com/circuit-fundamentals/) before exploring feedback and RF. [Electronics 3D Studio](https://studio.linearili.com/) provides the toolkit and GDSII viewer.
 
 | Start with a question | Model and guide | Source |

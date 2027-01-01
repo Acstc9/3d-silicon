@@ -66,6 +66,10 @@ for(const library of Object.values(libraries)){
       .replace(/href="data:image\/svg\+xml;base64,[^"]+"/, 'href="../'+iconURL(library)+'"')
       .replace('</head>','<link rel="canonical" href="'+site+guide+'/">\n</head>');
     if(!online.includes('rel="help" type="text/markdown" href="'+site+file+'"'))throw Error('Missing Markdown in '+id);
+    const prompt=online.match(/<div id="agent-prompt"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+    if((online.match(/id="connect-agent"/g)||[]).length!==1||
+       !prompt?.includes('<span>'+site+guide+'/</span>')||!prompt.includes('<span>'+site+file+'</span>'))
+      throw Error('Check the agent prompt and links for '+id);
     copy(guide+'/index.html',online);
     copy(file,webGuide(read(file),library));
   }

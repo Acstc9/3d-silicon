@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const {models,site,sections,published,files,libraries,redirects,owner}=require('../website/catalog.cjs');
 const {guideIndex,webGuide,directory,iconURL}=require('../website/library.cjs');
-const {guideMarkup}=require('../engine/guide.cjs');
+const {guideMarkup,agentMarkup}=require('../engine/guide.cjs');
 const root=path.resolve(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const included=(s,t)=>assert(s.includes(t),'Missing '+t);
@@ -93,6 +93,9 @@ for(const [id,model] of Object.entries(models)){
   assert(!dialog.includes('**')&&!dialog.includes('<!--'));
   if(published.includes(id)){
     const lib=owner(id),site=lib.site,index=guideIndex(lib),files=lib.files,address=site+slug+'/';
+    const prompt=agentMarkup({...model,lessonLinks:{model:address,guide:site+file}},md);
+    included(prompt,'<strong>'+model.title.replaceAll('&','&amp;')+'</strong>');
+    included(prompt,address);included(prompt,site+file);included(prompt,'Copy prompt');
     included(md,address);included(index,address);included(index,site+file);
     included(files,file);included(files,slug+'/index.html');
     assert(!/\]\((?!https:\/\/)/.test(webGuide(md,lib)),'Relative URL in public guide '+id);

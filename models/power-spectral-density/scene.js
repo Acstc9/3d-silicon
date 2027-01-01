@@ -6,37 +6,67 @@
  let drive='voltage',resistance=1,spectrum='load',sample=8;
  let load=psdLoad(drive,resistance,spectrum);
  const lastStage=5;
- function titleAt(i){
-   const v=drive==='voltage';
-   return ['Time signal','Frequency bands',v?'Voltage squared':'Current squared',
-     v?'Power · v² / R':'Power · i² R','Mean power',spectrum==='load'?'Power in R':'Signal PSD'][i];
+ const steps=['Original waveform','Separate into frequency bands','Square each waveform',
+   'Calculate instantaneous power','Average over time','Calculate spectral density'];
+ function formulaAt(i){
+   const v=drive==='voltage',x=v?'v':'i';
+   return [x+'(t)',x+'(t) = Σ '+x+'ₖ(t)',x+'²(t)',v?'p(t) = v²(t) / R':'p(t) = i²(t) R',
+     'P = ⟨p(t)⟩',spectrum==='load'?'Pₖ / Δf':'⟨'+x+'ₖ²⟩ / Δf'][i];
  }
  let source='white',seed=471,width=4,index=0,solo=false,fitY=false,progress=0,analysis,stage=0,revision=0;
  let setProgress,setBand,redraw,setPlaying,pick;
  const pretty=x=>Math.abs(x)<1e-9?'0':x<0?'−'+pretty(-x):x<.01?String(+x.toPrecision(2)):String(+x.toFixed(2));
+ function reading(x,unit){
+   // Align the readouts without rounding a weak band down to zero.
+   const magnitude=Math.abs(x);
+   if(magnitude>=1e-9&&magnitude<.01)return pretty(x)+' '+unit;
+   return (magnitude<1e-9?0:x).toFixed(2).replace('-','−')+' '+unit;
+ }
  const bandName=b=>b.start===b.end?b.start+' Hz':b.start+'–'+b.end+' Hz';
  const mix=(a,b,t)=>a+(b-a)*t;
+ // During a transition, display the completed step's measurements
+ // until the next curves have settled.
+ const measuredStep=()=>stage<0?Math.floor(progress):stage;
  function readings(){
-   const b=analysis.bands[index],i=Math.round(progress);
-   const compare=i>0&&i<lastStage;
-   el('comparison').hidden=!compare;
-   el('numbers').hidden=compare;
-   el('timeRow').hidden=i===4;
+   const b=analysis.bands[index],i=measuredStep();
+   const quantity=drive==='voltage'?'Voltage':'Current';
+   const freq=bandName(b),name=freq+(width===1?' component':' band');
+   el('original').hidden=i!==0;
+   el('comparison').hidden=i===0||i===lastStage;
+   el('numbers').hidden=el('spectrum').hidden=i!==lastStage;
+   el('timeRow').hidden=i>=4;
    el('meanRow').hidden=i!==4;
-   const rms=pretty(b.rms)+' '+load.unit;
-   el('meanRms').textContent=el('rms').textContent=rms;
-   el('power').textContent=pretty(b.meanSquare)+' '+load.unit+'²';
-   el('watts').textContent=pretty(b.meanSquare*load.factor)+' W';
-   el('density').textContent=pretty(b.density*load.psdFactor)+' '+load.psdUnit;
-   if(compare){
+   el('signalPSD').textContent=quantity+' PSD · '+load.unit+'²/Hz';
+   if(i===0){
+     el('inputLabel').textContent=quantity+' at cursor';
+     el('inputValue').textContent=reading(analysis.ac[sample],load.unit);
+   }else if(i===lastStage){
+     el('rms').textContent=reading(b.rms,load.unit);
+     el('power').textContent=reading(b.meanSquare,load.unit+'²');
+     el('watts').textContent=reading(b.meanSquare*load.factor,'W');
+     el('density').textContent=reading(b.density*load.psdFactor,load.psdUnit);
+   }else{
+     const q=quantity.toLowerCase();
+     const labels=[
+       null,
+       ['Original '+q,'Sum of band '+q+'s',name],
+       ['Square of sum','Sum of squares',name+' squared'],
+       ['Power of combined signal','Sum of individual powers','Power of '+name],
+       ['Average power','Sum of band averages',freq+' average power']
+     ][i];
      const m=psdComparison(analysis,load,i,sample,index);
-     for(const id of ['full','sum','band'])el(id+'Value').textContent=pretty(m[id])+' '+m.unit;
+     el('fullLabel').textContent=labels[0];
+     el('sumLabel').textContent=labels[1];
+     el('bandReading').textContent=labels[2];
+     for(const id of ['full','sum','band'])el(id+'Value').textContent=reading(m[id],m.unit);
+     if(i===4)el('meanRms').textContent=reading(b.rms,load.unit);
    }
  }
  function update(){
    revision++;
-   el('solo').setAttribute('aria-pressed',solo);
-   el('fitY').setAttribute('aria-pressed',fitY);
+   el('solo').checked=solo;
+   el('fitY').checked=fitY;
+   el('bandLabel').textContent=width===1?'Selected frequency':'Selected band';
    el('freq').textContent=bandName(analysis.bands[index]);
    readings();
    redraw();
@@ -46,7 +76,7 @@
    if(refocus)focusHz=psdFocus(analysis);
    index=Math.floor((focusHz-1)/width);
    el('phases').hidden=!['white','flicker'].includes(source);
-   el('editor').hidden=source!=='draw';
+   el('editor').hidden=el('erase').hidden=source!=='draw';
    el('band').max=analysis.bands.length;
    setBand(index+1);
  }
@@ -58,19 +88,26 @@
    el('clock').append(el('playback'));
    el('reset').title='Reset the lesson and view';
    el('reset').setAttribute('aria-label',el('reset').title);
-   el('playback').querySelector('.timing>span').textContent='Transform';
-   el('play').title='Play or pause the transform (Space)';
+   el('playback').querySelector('label[for="rate"]').textContent='Playback speed';
+   el('rate').setAttribute('aria-label','Playback speed');
+   el('play').title='Play or pause the analysis (Space)';
    const buttons=[...el('stops').querySelectorAll('button')];
    buttons.forEach((b,i)=>b.onclick=()=>jump(i));
    setProgress=rangeControl('progress',v=>{
-     const oldStage=Math.round(progress);
+     const oldStep=measuredStep(),previousStage=stage;
      exactTime=progress=v;
      const phases=spectrumStage(v),between=phases.findIndex(p=>p>0&&p<1);
      stage=between>=0?-1:Math.round(v);
-     const title=stage<0?buttons[between].textContent+' → '+buttons[between+1].textContent:titleAt(stage);
-     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===stage));
-     el('phase').textContent=title;
-     if(oldStage!==Math.round(v))readings();
+     const step=stage<0?between+1:stage;
+     if(previousStage!==stage||oldStep!==measuredStep()||v===0){
+       buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===stage));
+       el('readingStage').hidden=stage>=0;
+       el('readingStage').textContent=stage<0?buttons[between].textContent:'';
+     }
+     if(oldStep!==measuredStep())readings();
+     const title=steps[step],formula=formulaAt(step);
+     if(el('phase').textContent!==title)el('phase').textContent=title;
+     if(el('formula').textContent!==formula)el('formula').textContent=formula;
      revision++;redraw();return title;
    });
    for(const action of ['pointerdown','input'])el('progress').addEventListener(action,hold);
@@ -87,7 +124,7 @@
      el('sampleTime').textContent=time;
      update();return time;
    });
-   for(const action of ['pointerdown','input'])el('sample').addEventListener(action,()=>inspect(1));
+   for(const action of ['pointerdown','input'])el('sample').addEventListener(action,()=>jump(measuredStep()));
    function changeLoad(){
      load=psdLoad(drive,resistance,spectrum);
      inspect();update();
@@ -372,7 +409,7 @@
      const fullH=extent*load.psdFactor/scale.density;
      const zSpan=single?0:8.1*spread*(1-settle);
      const baseZ=zSpan/2;
-     const withTime=stage>=1&&stage<=3;
+     const withTime=stage>=0&&stage<=3;
      const xTime=span*(sample/sampleCount-.5);
      const cursorSize=mobile?.108:.067;
      cursorGuide.visible=withTime&&!single;

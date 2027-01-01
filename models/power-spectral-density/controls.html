@@ -1,64 +1,88 @@
-<section id="signalBlock">
-  <div class="row"><label for="source">Signal</label><button id="phases" type="button" title="Keep the spectral magnitudes and change the phases">New phases</button></div>
+<section id="signalBlock" aria-labelledby="inputHeading">
+  <div class="row heading">
+    <h2 id="inputHeading">Input Signal</h2>
+    <button id="phases" type="button" title="Keep the spectral magnitudes and change the phases">Randomize phases</button>
+    <button type="button" id="erase" hidden>Clear waveform</button>
+  </div>
   <div id="signalInputs">
-    <select id="source">
-      <option value="white">White Noise</option>
-      <option value="flicker">Flicker Noise</option>
-      <option value="sine">Single Sine Wave</option>
-      <option value="tones">Multiple Sine Waves</option>
-      <option value="square">Square Wave</option>
-      <option value="draw">Custom Signal</option>
-    </select>
-    <select id="drive" aria-label="Input quantity" title="Hold the voltage or current waveform fixed">
-      <option value="voltage">Voltage</option>
-      <option value="current">Current</option>
-    </select>
+    <label>Waveform
+      <select id="source">
+        <option value="white">White Noise</option>
+        <option value="flicker">Flicker Noise</option>
+        <option value="sine">Single Sine Wave</option>
+        <option value="tones">Multiple Sine Waves</option>
+        <option value="square">Square Wave</option>
+        <option value="draw">Custom Signal</option>
+      </select>
+    </label>
+    <label>Quantity
+      <select id="drive" title="Hold the voltage or current waveform fixed">
+        <option value="voltage">Voltage</option>
+        <option value="current">Current</option>
+      </select>
+    </label>
   </div>
   <div id="editor" hidden>
     <canvas id="sketch" width="600" height="160" tabindex="0" aria-label="Draw a signal. Use left and right to select a sample, up and down to change it."></canvas>
-    <div class="row"><span>Draw a waveform</span><button type="button" id="erase">Clear</button></div>
   </div>
-  <div class="row load">
+  <div class="row inlineRange load">
     <label for="resistance">Load resistance</label>
+    <input id="resistance" type="range" min="0.1" max="10" step="0.1" value="1">
     <label class="ohms"><input id="ohms" type="text" inputmode="decimal" autocomplete="off" value="1.0" aria-label="Load resistance in ohms"> Ω</label>
   </div>
-  <input id="resistance" type="range" min="0.1" max="10" step="0.1" value="1">
 </section>
-<section id="conversion">
-  <div class="row"><label for="progress">Transform</label><output id="phase" for="progress">Signal</output><button id="fitY" type="button" aria-pressed="false" title="Fit the vertical scale to the visible data. Tap again for fixed scales.">Fit Y</button></div>
-  <input id="progress" type="range" min="0" max="5" step=".001" value="0">
-  <div id="stops" role="group" aria-label="Transform stages">
+<section id="conversion" aria-labelledby="analysisHeading">
+  <div class="row heading">
+    <h2 id="analysisHeading">Analysis</h2>
+    <label class="toggle"><input id="fitY" type="checkbox">Auto-scale vertical axis</label>
+  </div>
+  <div class="row operation">
+    <output id="phase" for="progress">Original waveform</output>
+    <span id="formula"></span>
+  </div>
+  <input id="progress" aria-label="Analysis progress" type="range" min="0" max="5" step=".001" value="0">
+  <div id="stops" role="group" aria-label="Analysis steps">
     <button>Signal</button><button>Bands</button><button>Square</button><button>Power</button><button>Mean</button><button>PSD</button>
   </div>
   <div id="clock"></div>
 </section>
-<section id="analysis">
-  <div class="row"><label for="widthHz">Bandwidth</label><select id="widthHz"><option value="1">1 Hz</option><option value="2">2 Hz</option><option value="4" selected>4 Hz</option><option value="8">8 Hz</option></select></div>
-  <div class="row"><label for="band">Band</label><output id="freq" for="band"></output><button type="button" id="solo" aria-pressed="false">Solo</button></div>
-  <input id="band" type="range" min="1" max="8" step="1" value="1">
-  <div id="readings">
-    <div id="comparison" hidden>
-      <div class="row" id="timeRow"><label for="sample">Time</label><input id="sample" type="range" min="0" max="63" step="1" value="8"><output for="sample" id="sampleTime"></output></div>
-      <div class="row" id="meanRow" hidden><span>Band RMS</span><output id="meanRms"></output></div>
-      <div class="metrics">
-        <div class="row"><span>Full signal</span><output id="fullValue"></output></div>
-        <div class="row"><span>Sum of bands</span><output id="sumValue"></output></div>
-        <div class="row"><span>Selected band</span><output id="bandValue"></output></div>
-      </div>
-    </div>
-    <div id="numbers">
-      <div class="metrics">
-        <div class="row"><span>Band RMS</span><output id="rms"></output></div>
-        <div class="row"><span>Mean square</span><output id="power"></output></div>
-        <div class="row"><span>Mean power</span><output id="watts"></output></div>
-      </div>
-      <div class="row" id="spectrumRow">
-        <select id="spectrum" aria-label="PSD quantity">
-          <option value="load">Power in R</option>
-          <option value="signal">Signal PSD</option>
-        </select>
-        <output id="density"></output>
-      </div>
-    </div>
+<section id="analysis" aria-labelledby="bandsHeading">
+  <h2 id="bandsHeading">Frequency Bands</h2>
+  <div class="row grouping">
+    <label for="widthHz">Group frequencies by</label>
+    <select id="widthHz"><option value="1">1 Hz</option><option value="2">2 Hz</option><option value="4" selected>4 Hz</option><option value="8">8 Hz</option></select>
+  </div>
+  <div class="row selectedRow"><label for="band" id="bandLabel">Selected band</label>
+    <input id="band" type="range" min="1" max="8" step="1" value="1">
+    <output id="freq" for="band"></output>
+  </div>
+  <label class="toggle"><input id="solo" type="checkbox">Show selected only</label>
+</section>
+<section id="readings" aria-labelledby="measureHeading">
+  <div class="row heading">
+    <h2 id="measureHeading">Measurements</h2>
+    <span id="readingStage" hidden></span>
+    <select id="spectrum" aria-label="Spectral density" hidden>
+      <option value="load">Power PSD · W/Hz</option>
+      <option value="signal" id="signalPSD">Voltage PSD · V²/Hz</option>
+    </select>
+  </div>
+  <div class="row inlineRange" id="timeRow">
+    <label for="sample">Time on waveform</label>
+    <input id="sample" type="range" min="0" max="63" step="1" value="8">
+    <output for="sample" id="sampleTime"></output>
+  </div>
+  <div class="row metric" id="original"><span id="inputLabel"></span><output id="inputValue"></output></div>
+  <div id="comparison" hidden>
+    <div class="row metric" id="meanRow" hidden><span>Band RMS</span><output id="meanRms"></output></div>
+    <div class="row metric"><span id="fullLabel"></span><output id="fullValue"></output></div>
+    <div class="row metric"><span id="sumLabel"></span><output id="sumValue"></output></div>
+    <div class="row metric"><span id="bandReading"></span><output id="bandValue"></output></div>
+  </div>
+  <div id="numbers" hidden>
+    <div class="row metric"><span>Band RMS</span><output id="rms"></output></div>
+    <div class="row metric"><span>Mean square</span><output id="power"></output></div>
+    <div class="row metric"><span>Average power</span><output id="watts"></output></div>
+    <div class="row metric" id="spectrumRow"><span>Spectral density</span><output id="density"></output></div>
   </div>
 </section>

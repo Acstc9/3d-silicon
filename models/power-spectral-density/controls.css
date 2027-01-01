@@ -1,103 +1,112 @@
-#panel{width:clamp(299px,22vw,316px);padding:17px 16px 14px}
-#panel header>div:first-child{max-width:188px}
-#panel header{margin-bottom:16px}
-#panel details{display:none}
-#panel h1{font-size:22px;letter-spacing:-.65px;text-wrap:balance}
-#panel select,#phases,#erase,#fitY,#solo,#stops button{font:500 13px/1.25 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;border-radius:7px;cursor:pointer}
-#panel select{border:1px solid var(--line);padding:6px 8px}
-#signalInputs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:6px}
-#source{min-width:0;width:100%}
-#panel #drive{padding-inline:5px;color:var(--accent)}
-#panel [hidden]{display:none!important}
-#panel .load{margin-top:9px}
+#panel{
+  --space:13px;--gap:7px;--step:23px;
+  width:clamp(318px,23vw,342px);padding:12px 17px 16px;
+  font-variant-numeric:tabular-nums;
+}
+#panel header{margin-bottom:9px}
+#panel h1{font-size:clamp(20px,1.43vw,22px);letter-spacing:-.65px}
+#panel details,#panel [hidden]{display:none!important}
+#panel section+section{border-top:1px solid var(--line);margin-top:var(--space);padding-top:var(--space)}
+#panel h2{margin:0;font-size:14px;font-weight:640;letter-spacing:-.2px;line-height:1.35;color:var(--ink)}
+#panel .row{font-size:13px;font-weight:450;color:#cbcbcf;gap:7px;margin:0}
+#panel .heading{min-height:24px;margin-bottom:var(--gap)}
+#panel select,#phases,#erase,#stops button{font:500 13px/1.25 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;border-radius:7px;cursor:pointer}
+#panel select{max-width:100%;min-width:0;border:1px solid var(--line);padding:5px 7px}
+#panel select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#panel .toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#c7c7cb;cursor:pointer;line-height:20px;white-space:nowrap}
+#panel .toggle input{margin:0;width:14px;height:14px;accent-color:var(--accent)}
+#panel .toggle:hover,#panel .toggle:has(:checked){color:var(--selection-ink)}
+#phases,#erase{color:var(--accent);font-size:12px;padding:4px 7px;background:#f5cf8411}
+#phases:hover,#erase:hover{background:#f5cf842b}
+#signalInputs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+#signalInputs label{color:var(--sub);font-size:12px;min-width:0}
+#signalInputs select{display:block;width:100%;margin-top:3px}
+#panel #drive{color:var(--accent)}
+#panel .load{margin-top:var(--gap)}
+#panel .inlineRange input[type=range]{margin:0;width:auto;flex:1;min-width:0;height:var(--step)}
 .ohms{display:flex;align-items:center;gap:4px;color:var(--accent)}
-.ohms input{width:48px;min-width:0;padding:2px 5px;border:1px solid transparent;border-radius:5px;text-align:right;color:inherit;background:#f5cf8410;font-variant-numeric:tabular-nums;cursor:text}
+.ohms input{width:44px;min-width:0;padding:2px 5px;border:1px solid transparent;border-radius:5px;text-align:right;color:inherit;background:#f5cf8410;font-variant-numeric:tabular-nums;cursor:text}
 .ohms input:hover,.ohms input:focus{border-color:#f5cf8466}
-#resistance{margin:1px 0 0}
-#conversion .row{white-space:nowrap}
-#phase{font-size:12px}
-#panel #spectrum{padding:3px 6px;font-size:12px;color:var(--accent)}
-#phases,#erase,#fitY,#solo{color:var(--accent);font-size:12px;padding:3px 7px;background:#f5cf8411}
-#phases:hover,#erase:hover,#fitY:hover,#solo:hover{background:#f5cf842b}
-#phase{margin-left:auto;margin-right:8px}
-#fitY{white-space:nowrap}
-#fitY[aria-pressed=true],#solo[aria-pressed=true]{color:#111;background:var(--accent)}
-#conversion,#analysis{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
-#stops{display:flex;align-items:center;justify-content:space-between;gap:1px;background:var(--well);border-radius:9px;padding:3px}
-#stops button{flex:1 0 auto;font-size:11.5px;height:27px;color:var(--sub);padding:0 2px}
-#stops button[aria-pressed=true]{background:var(--selected);color:var(--selection-ink)}
-#stops button:hover{color:#fff}
-#progress{margin-bottom:5px}
-#clock{margin-top:13px}
-#clock #playback{display:flex;align-items:center;gap:16px}
+#sketch{background:#0c0d0f;touch-action:none;cursor:crosshair;width:100%;height:65px;border-radius:8px;margin:7px 0 3px}
+#phase{font-weight:550;font-size:12.5px}
+#formula{white-space:nowrap;color:#ecebee;font-size:13.5px;letter-spacing:.08px}
+#progress,#band{height:var(--step);margin:2px 0 5px}
+#stops{display:flex;align-items:center;gap:1px;background:var(--well);border-radius:9px;padding:3px}
+#stops button{flex:1 0 auto;font-size:12px;height:27px;color:var(--sub);padding:0 2px}
+#stops button[aria-pressed=true]{background:var(--selected);color:var(--selection-ink);font-weight:600}
+#stops button:hover{color:white}
+#clock{margin-top:calc(var(--gap) + 3px)}
+#clock #playback{display:flex;align-items:center;gap:16px;margin:0}
 #clock .timing>span{display:none}
 #clock .tempo{margin:0;flex:1}
+#clock .tempo .row{font-size:12px}
 #rate{margin:0;height:19px}
-#analysis>.row+.row{margin-top:9px}
-#freq{margin-left:auto;margin-right:10px}
-#band{margin-bottom:7px}
-#readings{font-variant-numeric:tabular-nums}
-#readings>div{display:grid;gap:4px}
-#readings .metrics{display:grid;gap:4px}
-#readings .row{font-weight:450;color:#c7c7cb}
-#readings output{color:#e9e9ec}
+#panel #widthHz{padding:4px 7px}
+#panel .grouping,#panel .selectedRow{margin-top:var(--gap)}
+#analysis{display:grid}
+#panel .selectedRow{display:grid;grid-template-columns:1fr auto;row-gap:0}
+#band{grid-row:2;grid-column:1/-1;min-width:0}
+#freq{font-weight:600}
+#readings{min-height:calc(var(--space) + 28px + var(--gap) + 4 * var(--step))}
+#panel #spectrum{font-size:12px;padding:4px 6px;color:var(--accent)}
+#readingStage{font-size:12px;color:var(--sub)}
+#panel #readings .heading{min-height:27px}
+#readings .metric{min-height:var(--step)}
+#readings output{white-space:nowrap;font-weight:550;text-align:right;color:#f1f1f3}
+#sampleTime{min-width:74px}
 #readings #density,#readings #bandValue{color:var(--accent)}
 #readings #sumValue{color:var(--mint)}
-#sample{min-width:0;width:auto;flex:1;margin:0 8px;height:25px}
-#sampleTime{min-width:73px;text-align:right}
-#timeRow,#meanRow,#spectrumRow{height:26px}
-#sketch{background:#0c0d0f;touch-action:none;cursor:crosshair;width:100%;height:75px;border-radius:8px;margin:7px 0 3px}
-#editor span{font-size:11.5px;color:var(--sub)}
-@media(max-width:760px) and (orientation:portrait){
- #panel{width:auto;padding:9px 14px;max-height:52%}
- body:has(#connect-agent) #panel:not(.has-views){max-height:min(461px,max(52%,calc(100% - 314px)))}
- body:has(#connect-agent) #panel:has(#editor:not([hidden])){max-height:min(550px,max(54%,calc(100% - 314px)))}
- #panel h1{font-size:18px}
- #panel header>div:first-child{max-width:calc(100% - 49px)}
- #panel header{margin-bottom:5px}
- #signalBlock .row,#conversion .row,#readings .row{margin:0}
- #signalInputs{margin-top:3px}#source,#panel #drive{padding:4px 6px!important}
- #signalBlock{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:8px}
- #signalBlock>.row:first-child,#signalInputs,#editor{grid-column:1/-1}
- #panel .load{margin:5px 0 0;display:contents}
- #panel .load label{margin-top:5px}
- #resistance{height:17px;margin:0}
- #panel .load>label:first-child{grid-column:1;grid-row:4;font-size:12px}
- #panel .ohms{grid-column:3;grid-row:4}
- #panel #resistance{grid-column:2;grid-row:4;align-self:center;margin-top:5px}
- #conversion,#analysis{margin-top:7px;padding-top:7px}
- #clock{margin:6px 0 0}
- #clock #playback{margin:0}
- #progress,#band{height:17px;margin:2px 0 4px}
- #analysis{display:grid;grid-template-columns:1fr 1.25fr;gap:4px 13px}
- #analysis>.row+.row{margin:0}#freq{margin-right:6px}
- #panel #widthHz{font-size:12px;padding:4px}
- #analysis .row{font-size:12px}
- #band,#readings{grid-column:1/-1}
- #panel #analysis .row,#panel #analysis #sample{margin-block:0}
- #readings .metrics{grid-template-columns:1fr 1fr 1fr;gap:0}
- #readings .metrics .row{display:grid;align-content:start;gap:1px;font-size:11.5px}
- #readings output,#freq{font-size:12px}
- #editor:not([hidden]) #sketch{height:52px}
- #stops button{height:24px}
+#readings #spectrumRow{font-weight:600;color:var(--ink)}
+@media(max-height:780px),(max-width:760px) and (orientation:portrait){
+  #panel{--space:8px;--gap:4px;--step:21px;padding:9px 14px 12px}
+  #panel header{min-height:48px;margin-bottom:4px}
+  #panel #guide{top:-5px}#panel #reset{top:21px}
+  #panel .heading{min-height:22px}
+  #panel select,#panel #widthHz{padding:4px 6px}
+  #analysis{grid-template-columns:1fr auto;align-items:center}
+  #analysis .toggle{grid-column:2;grid-row:1}
+  #analysis .row{grid-column:1/-1}
+  #band{margin-bottom:0}
+  #stops button{height:24px}
+  #editor:not([hidden]) #sketch{height:50px}
 }
 @media(max-width:760px) and (orientation:portrait){
- #panel header{min-height:44px}
- #panel #guide{top:-6px}#panel #reset{top:19px}
- #panel #analysis .row{white-space:nowrap}
- #panel #analysis #solo{padding:3px 5px}
- #panel #readings output{font-variant-numeric:tabular-nums}
- #analysis .row:first-child{gap:4px}
+  #panel{--space:6px;--gap:3px;--step:19px;width:auto;padding:7px 14px 9px;max-height:62%}
+  body:has(#connect-agent) #panel:not(.has-views){max-height:min(513px,max(54%,calc(100% - 280px)))}
+  body:has(#connect-agent) #panel:has(#editor:not([hidden])){max-height:min(566px,max(54%,calc(100% - 275px)))}
+  #panel h1{font-size:18px}
+  #panel h2{font-size:13px}
+  #panel .row,#panel output,#phase,#formula{font-size:12.5px}
+  #panel header{min-height:45px;margin-bottom:1px}
+  #panel .heading{min-height:21px}
+  #panel .toggle,#phases,#erase{font-size:11.5px}
+  #phases,#erase{padding-block:3px}
+  #signalInputs select{margin-top:1px}
+  #clock{margin-top:4px}
+  #progress{margin:1px 0 3px}
+  #panel #readings .heading{min-height:25px}
+  #panel #spectrum{padding-block:3px}
+  #panel .selectedRow{margin-top:4px;grid-template-columns:auto minmax(0,1fr) auto}
+  #band{grid-area:auto;margin:0}
+  #freq{min-width:58px;text-align:right}
+  #clock #playback{gap:11px}
+  #clock .tempo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}
+  #clock .tempo .row{display:contents}
+  #clock .tempo .readback{grid-column:3;grid-row:1;min-width:26px}
+  #panel #rate{grid-column:2;grid-row:1;min-width:0;height:17px}
+  #editor:not([hidden]) #sketch{margin:4px 0 0}
 }
-@media(max-width:380px) and (orientation:portrait){#panel h1{font-size:16px}#panel{padding-inline:10px}#panel #analysis .row{font-size:11px}#panel #widthHz{font-size:11px;padding-inline:2px}#panel #analysis #solo{font-size:11px;padding:2px 3px}#analysis{gap:2px 6px}#readings output,#freq{font-size:11px}}
-@media (orientation:landscape) and (max-height:490px){#panel{width:254px;padding:10px}#panel h1{font-size:17px}#stops button{font-size:10px}#conversion .row,#phase,#fitY{font-size:11px}#phase{margin-right:4px}}
-
-@media(max-height:715px) and (orientation:landscape){
- #panel{padding-top:11px;padding-bottom:10px}#panel header{margin-bottom:8px}
- #clock,#conversion,#analysis{margin-top:8px}#conversion,#analysis{padding-top:8px}
- #resistance,#band,#progress{height:18px}#panel #readings .metrics{gap:2px}
+@media(max-height:625px) and (orientation:landscape),(max-width:350px) and (orientation:portrait){
+  #panel{--space:6px;--gap:3px;--step:19px;padding-inline:10px}
+  #panel h1{font-size:17px}
+  #panel h2{font-size:12px}
+  #panel .toggle,#panel .row,#panel output,#formula,#panel #spectrum{font-size:11.5px}
+  #panel #stops button{font-size:11px}
+  #signalInputs select{font-size:12px;padding-inline:4px}
+  #panel .row,#signalInputs{gap:5px}
+  #sampleTime{min-width:67px}
 }
-@media(max-width:350px) and (orientation:portrait){
- #stops button{font-size:10px}#panel #drive,#panel #source{font-size:12px}
- #readings .metrics output{font-size:10px}
+@media(orientation:landscape) and (max-height:490px){
+  #panel{width:282px}
+  #panel #stops button{font-size:10.5px}
 }

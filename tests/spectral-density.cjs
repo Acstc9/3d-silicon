@@ -93,12 +93,15 @@ test('Startup computes readouts before the viewer is ready and does not request 
    ready=true;
  };
  new Function('document','createViewer',[src,range,scene].join('\n;\n'))(document,createViewer);
- assert.equal(nodes.density.textContent,'4 W/Hz');
- buttons[1].onclick();assert.equal(nodes.phase.textContent,'Frequency bands');
+ assert.equal(nodes.original.hidden,false);
+ assert.equal(nodes.numbers.hidden,true);
+ assert.equal(nodes.spectrum.hidden,true);
+ assert.equal(nodes.inputValue.textContent,'−3.74 V');
+ buttons[1].onclick();assert.equal(nodes.phase.textContent,'Separate into frequency bands');
  nodes.source.onchange({target:{value:'sine'}});
- buttons[5].onclick();assert.equal(nodes.density.textContent,'8 W/Hz');
+ buttons[5].onclick();assert.equal(nodes.density.textContent,'8.00 W/Hz');
  nodes.widthHz.onchange({target:{value:'8'}});
- assert.equal(nodes.density.textContent,'4 W/Hz');assert(frames>0);
+ assert.equal(nodes.density.textContent,'4.00 W/Hz');assert(frames>0);
 });
 
 test('Dense traces retain every sample, phase and peak between samples at all four bandwidths',()=>{
@@ -143,7 +146,7 @@ test('Step edges, freehand knots, DC and the Nyquist mean use their own sample r
  assert.equal(psdFocus(run('white',8)),1);
 });
 
-test('Fixed scales contain every band, including high peaks, independently of grouping, depth and Solo',()=>{
+test('Fixed scales contain every band, including high peaks, independently of grouping, depth and isolation',()=>{
  for(const signal of ['sine','tones','square','draw','white','flicker']){
   for(const seed of [471,1408,2345]){
    const sketch=Array.from({length:64},(_,i)=>i%13===0?-16:16);
@@ -175,7 +178,8 @@ function renderedLesson(){
  const scene=fs.readFileSync(__dirname+'/../models/power-spectral-density/scene.js','utf8');
  const range=['range-control','editable-range'].map(name=>fs.readFileSync(__dirname+'/../engine/'+name+'.js','utf8')).join('\n');
  const buttons=['Signal','Bands','Square','Power','Mean','PSD'].map(textContent=>({textContent,setAttribute(){}}));
- const nodes={},meshes=[],ctx={clearRect(){},strokeText(){},fillText(){}};
+ const nodes={},meshes=[],ctx={clearRect(){},strokeText(){},fillText(){},
+   beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(){},fill(){}};
  const document={getElementById(id){
    const events={};
    return nodes[id]??={type:'range',value:id==='band'?'1':id==='sample'?'8':'0',min:'0',max:'63',get valueAsNumber(){return Number(this.value)},
@@ -186,7 +190,7 @@ function renderedLesson(){
  let spec,mobile=false;
  new Function('document','createViewer','matchMedia',[src,range,scene].join('\n;\n'))(document,s=>spec=s,()=>({matches:mobile}));
  assert.equal(spec.home.lens,0,'A unit of height must project equally at all depths');
- spec.controls({setPlaying(){},redraw(){}});
+ const controls=spec.controls({setPlaying(){},redraw(){},reduced:{matches:true}});
  const texture=()=>{
    const ink={...ctx,fillText(value){this.value=value;}};
    return new T.Texture({getContext:()=>ink});
@@ -194,8 +198,69 @@ function renderedLesson(){
  const view=spec.build({T,texture,add:(_,m)=>{meshes.push(m);return m;}});
  const paint=(i,state)=>{buttons[i].onclick();view.present(null,state);};
  const change=(id,value)=>nodes[id].onchange({target:{value}});
- return {T,spec,nodes,meshes,view,paint,change,compact:v=>{mobile=v;}};
+ return {T,spec,nodes,meshes,view,paint,change,reset:controls.reset,compact:v=>{mobile=v;}};
 }
+
+test('The PSD panel names the operation, its units and only the measurements available at each step',()=>{
+ const {nodes,paint,change,reset}=renderedLesson();
+ const labels=()=>['fullLabel','sumLabel','bandReading'].map(id=>nodes[id].textContent);
+ const visible=id=>!nodes[id].hidden;
+ const compare=()=>['original','comparison','timeRow','meanRow','numbers','spectrum'].filter(visible);
+ change('source','tones');paint(0);
+ assert(nodes.phases.hidden);
+ assert.deepEqual(compare(),['original','timeRow']);
+ assert.equal(nodes.inputValue.textContent,'3.02 V');
+ nodes.sample.input(16);
+ assert.equal(nodes.sampleTime.textContent,'250 ms');
+ assert.equal(nodes.phase.textContent,'Original waveform');
+ assert.equal(nodes.inputValue.textContent,'−7.66 V');
+ nodes.sample.input(8);change('widthHz','1');paint(1);
+ assert.equal(nodes.bandLabel.textContent,'Selected frequency');
+ assert.deepEqual(compare(),['comparison','timeRow']);
+ assert.deepEqual(labels(),['Original voltage','Sum of band voltages','3 Hz component']);
+ paint(2);
+ assert.equal(nodes.phase.textContent,'Square each waveform');
+ assert.deepEqual(labels(),['Square of sum','Sum of squares','3 Hz component squared']);
+ paint(3);
+ assert.deepEqual(labels(),['Power of combined signal','Sum of individual powers','Power of 3 Hz component']);
+ nodes.progress.input(3.75);
+ assert.equal(nodes.readingStage.textContent,'Power');
+ assert.deepEqual(compare(),['comparison','timeRow']);
+ assert.equal(nodes.bandValue.textContent,'18.00 W');
+ paint(4);
+ assert.deepEqual(compare(),['comparison','meanRow']);
+ assert.deepEqual(labels(),['Average power','Sum of band averages','3 Hz average power']);
+ assert.equal(nodes.meanRms.textContent,'4.24 V');
+ change('widthHz','4');
+ assert.equal(nodes.bandLabel.textContent,'Selected band');
+ assert.equal(nodes.bandReading.textContent,'1–4 Hz average power');
+ paint(5);
+ assert.deepEqual(compare(),['numbers','spectrum']);
+ assert.equal(nodes.signalPSD.textContent,'Voltage PSD · V²/Hz');
+ change('spectrum','signal');
+ assert.equal(nodes.density.textContent,'4.50 V²/Hz');
+ assert.equal(nodes.formula.textContent,'⟨vₖ²⟩ / Δf');
+ change('drive','current');
+ assert.equal(nodes.signalPSD.textContent,'Current PSD · A²/Hz');
+ assert.equal(nodes.density.textContent,'4.50 A²/Hz');
+ assert.equal(nodes.formula.textContent,'⟨iₖ²⟩ / Δf');
+ paint(0);assert.deepEqual(compare(),['original','timeRow']);
+ assert.equal(nodes.inputLabel.textContent,'Current at cursor');
+ assert.equal(nodes.inputValue.textContent,'3.02 A');
+ nodes.solo.onclick();nodes.fitY.onclick();assert(nodes.solo.checked&&nodes.fitY.checked);
+ assert(nodes.erase.hidden);
+ change('source','draw');
+ assert(!nodes.erase.hidden&&nodes.phases.hidden);
+ nodes.erase.onclick();
+ assert.equal(nodes.inputValue.textContent,'0.00 A');
+ paint(5);assert.equal(nodes.density.textContent,'0.00 A²/Hz');
+ nodes.rate={oninput(){}};
+ reset();assert(!nodes.solo.checked&&!nodes.fitY.checked);
+ assert.deepEqual(compare(),['original','timeRow']);
+ assert.equal(nodes.source.value,'white');assert.equal(nodes.phases.hidden,false);
+ assert.equal(nodes.drive.value,'voltage');assert.equal(nodes.spectrum.value,'load');
+ assert.equal(nodes.formula.textContent,'v(t)');
+});
 
 test('Depth ticks follow the original input bands through all four intermediate stages',()=>{
  const {nodes,meshes,paint,change,compact}=renderedLesson();
@@ -245,8 +310,9 @@ test('The rendered scene keeps 64 markers, true square/mean scale, correct picki
    return max;
  };
  const checkY=(actual,expected)=>assert(Math.abs(actual-expected)<1e-5,actual+' vs '+expected);
- nodes.progress.input(.38);assert.equal(nodes.phase.textContent,'Signal → Bands');
- change('source','sine');view.present();assert.equal(nodes.phase.textContent,'Time signal');
+ nodes.progress.input(.38);assert.equal(nodes.phase.textContent,'Separate into frequency bands');
+ assert.equal(nodes.readingStage.textContent,'Signal');
+ change('source','sine');view.present();assert.equal(nodes.phase.textContent,'Original waveform');
  assert.equal(markers.count,64);assert(markers.visible);
  const rawSine=maxY();checkY(rawSine,2.12+8*.16);
  change('widthHz','1');assert.equal(nodes.freq.textContent,'3 Hz');
@@ -278,25 +344,27 @@ test('The rendered scene keeps 64 markers, true square/mean scale, correct picki
  assert.equal(nodes.fullValue.textContent,'9.14 V²');
  assert.equal(nodes.sumValue.textContent,'28.96 V²');
  paint(3);checkFull(tones.ac[8]**2);
- assert.equal(nodes.phase.textContent,'Power · v² / R');
+ assert.equal(nodes.phase.textContent,'Calculate instantaneous power');
+ assert.equal(nodes.formula.textContent,'p(t) = v²(t) / R');
  assert.equal(nodes.fullValue.textContent,'9.14 W');
  assert.equal(nodes.sumValue.textContent,'28.96 W');
- assert.equal(nodes.bandValue.textContent,'18 W');
+ assert.equal(nodes.bandValue.textContent,'18.00 W');
  nodes.sample.input(16);view.present();
  assert.equal(nodes.fullValue.textContent,'58.64 W');assert.equal(nodes.sumValue.textContent,'45.04 W');
  nodes.sample.input(8);setR(2);view.present();checkFull(tones.ac[8]**2/2);
  assert.equal(nodes.fullValue.textContent,'4.57 W');assert.equal(nodes.sumValue.textContent,'14.48 W');
  paint(4);checkFull(14);
- assert.equal(nodes.fullValue.textContent,'14 W');assert.equal(nodes.sumValue.textContent,'14 W');
- assert.equal(nodes.bandValue.textContent,'9 W');
+ assert.equal(nodes.fullValue.textContent,'14.00 W');assert.equal(nodes.sumValue.textContent,'14.00 W');
+ assert.equal(nodes.bandValue.textContent,'9.00 W');
  change('drive','current');paint(3);
- assert.equal(nodes.phase.textContent,'Power · i² R');
- assert.equal(nodes.bandValue.textContent,'36 W');
- paint(4);assert.equal(nodes.fullValue.textContent,'56 W');assert.equal(nodes.sumValue.textContent,'56 W');
- paint(5);assert.equal(nodes.density.textContent,'9 W/Hz');
- change('spectrum','signal');assert.equal(nodes.density.textContent,'4.5 A²/Hz');
- setR(.1);assert.equal(nodes.density.textContent,'4.5 A²/Hz');
- assert.equal(nodes.watts.textContent,'1.8 W');
+ assert.equal(nodes.phase.textContent,'Calculate instantaneous power');
+ assert.equal(nodes.formula.textContent,'p(t) = i²(t) R');
+ assert.equal(nodes.bandValue.textContent,'36.00 W');
+ paint(4);assert.equal(nodes.fullValue.textContent,'56.00 W');assert.equal(nodes.sumValue.textContent,'56.00 W');
+ paint(5);assert.equal(nodes.density.textContent,'9.00 W/Hz');
+ change('spectrum','signal');assert.equal(nodes.density.textContent,'4.50 A²/Hz');
+ setR(.1);assert.equal(nodes.density.textContent,'4.50 A²/Hz');
+ assert.equal(nodes.watts.textContent,'1.80 W');
  setR(1);change('drive','voltage');change('spectrum','load');
  nodes.band.input(5);paint(1);assert.equal(nodes.freq.textContent,'17–20 Hz');
  const line=trace(),pos=new T.Vector3().fromBufferAttribute(line,66).lerp(new T.Vector3().fromBufferAttribute(line,69),.5);
@@ -311,27 +379,29 @@ test('The rendered scene keeps 64 markers, true square/mean scale, correct picki
  spec.pick(atTen(1));assert.equal(nodes.freq.textContent,'18 Hz','A tap above the short bar should miss it');
  spec.pick(atTen(.44));
  assert.equal(nodes.freq.textContent,'10 Hz');
- assert.equal(nodes.density.textContent,'8 W/Hz');
+ assert.equal(nodes.density.textContent,'8.00 W/Hz');
  change('widthHz','8');assert.equal(nodes.freq.textContent,'9–16 Hz');
- assert.equal(nodes.density.textContent,'1 W/Hz');
+ assert.equal(nodes.density.textContent,'1.00 W/Hz');
  change('widthHz','1');assert.equal(nodes.freq.textContent,'10 Hz');
- assert.equal(nodes.power.textContent,'8 V²');
+ assert.equal(nodes.power.textContent,'8.00 V²');
  change('widthHz','4');paint(5);const before=bars()[0].scale.y;
  checkY(before,4.5*.06);
  nodes.fitY.onclick();view.present();checkY(bars()[0].scale.y,3.84);
- assert.equal(nodes.density.textContent,'2 W/Hz');
+ assert.equal(nodes.density.textContent,'2.00 W/Hz');
  nodes.fitY.onclick();view.present();checkY(bars()[0].scale.y,before);
  change('widthHz','8');paint(5);checkY(bars()[0].scale.y,before/2);
  // At 1× the engine supplies one unit every four seconds. The new step
  // has the same duration as each existing stage and can be scrubbed back.
  paint(2);view.advance(1.45);view.present();
- assert.equal(nodes.phase.textContent,'Power · v² / R');
+ assert.equal(nodes.phase.textContent,'Calculate instantaneous power');
+ assert.equal(nodes.formula.textContent,'p(t) = v²(t) / R');
  view.advance(1.45);view.present();
- assert.equal(nodes.phase.textContent,'Mean power');
+ assert.equal(nodes.phase.textContent,'Average over time');
  view.advance(1.45);view.present();
- assert.equal(nodes.phase.textContent,'Power in R');
+ assert.equal(nodes.phase.textContent,'Calculate spectral density');
  nodes.progress.input(3.5);view.present();
- assert.equal(nodes.phase.textContent,'Power → Mean');
+ assert.equal(nodes.phase.textContent,'Average over time');
+ assert.equal(nodes.readingStage.textContent,'Power');
  nodes.progress.input(3);view.present();
  assert.equal(nodes.fullValue.textContent,'9.14 W');
  nodes.solo.onclick();view.present();

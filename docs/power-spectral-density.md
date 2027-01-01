@@ -27,6 +27,7 @@ Follow one waveform to see how much average power each frequency band delivers t
 3. Tap **PSD** and choose **Power in R**. The column spans 4 Hz and reads 8 W/Hz. Its height times its width gives 32 W. Switch to **8 Hz**. The same power occupies twice the width at 4 W/Hz.
 4. Return to **4 Hz**. Set the load to **2 Ω**. **Power in R** drops to 4 W/Hz. Choose **Signal PSD** to read 8 V²/Hz. Only the power in the load depends on R.
 5. Return to **Multiple Sine Waves**, **1 Ω** and **Power in R**. Tap **Bands**, select **17–20 Hz** and turn **Solo** on. Count 18 cycles. Tap **Square** for 36 peaks, **Mean** for 2 W and **PSD** for 0.5 W/Hz. Change to **1 Hz** to see 2 W/Hz at 18 Hz.
+6. Turn **Solo** off, tap **Bands** and rotate toward a side view. Find **3**, **10** and **18 Hz** along the depth axis. Select **10 Hz** and follow the gold row through **Square**, **Power** and **Mean**. The label keeps the input frequency even as the waveform changes. At **Mean** the 10 Hz row reads **8 W**.
 
 ## Try other waveforms
 
@@ -56,7 +57,7 @@ In **Voltage**, the waveform sets the voltage across a pure resistance. Instanta
 
 Measure each trace from its own baseline. The orthographic view keeps the same scale at every depth. **Signal** and **Bands** share one input scale. **Power** and **Mean** share one watt scale. For a fixed waveform and load, changing the bandwidth, selected band or **Solo** leaves the rulers unchanged. A load that would push peaks off the chart extends the watt scale. Tap **Fit Y** to magnify a weak component, then tap again to return to fixed scales.
 
-A band labeled 1–4 Hz includes bin centers 1, 2, 3 and 4 Hz. The frequency increases into the scene in **Bands**, then across the columns in **PSD**. Tap a trace or a column to select it. Changing bandwidth keeps the selected frequency. A newly selected group uses its strongest bin, with ties going to the lowest frequency.
+A band labeled 1–4 Hz includes bin centers 1, 2, 3 and 4 Hz. From **Bands** through **Mean**, each tick on the depth axis marks one input band. When space is tight, the selected band keeps its gold label. The white trace combines all bands and sits beyond the last tick. In **PSD**, frequency runs across the columns. Tap a trace or a column to select it. Changing bandwidth keeps the selected frequency. A newly selected group uses its strongest bin, with ties going to the lowest frequency.
 
 ## From samples to density
 

@@ -198,29 +198,33 @@
    const axis=bar(0xd2deeb,.61,12),vertical=bar(0xd2deeb,.58,12),depth=bar(0xa8c5da,.55,12);
    const guides=Array.from({length:5},()=>bar(0xc7d7eb,.14,0));
    const ticks=Array.from({length:5},()=>bar(0xdce2ea,.62,13));
-   // Repaint a fixed label texture only on a change of text.
+   // Reuse each label texture until its text or highlight changes.
    function label(ink='#d9e1ec'){
      const map=texture(768,112,()=>{}),c=map.image.getContext('2d');
      const m=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));
      add('plot',m,0,0,0);m.renderOrder=100;
-     let last,scale=.28;
-     return {move(value,x,y,z,h=.28,visible=true){
+     let last,lastInk,scale=.28;
+     return {move(value,x,y,z,h=.28,visible=true,tint=ink){
        m.visible=visible;
        scale=h;
-       if(last!==value&&visible){
+       if(visible&&(last!==value||lastInk!==tint)){
+         lastInk=tint;
          last=value;c.clearRect(0,0,768,112);c.textAlign='center';c.textBaseline='middle';
          c.font='550 67px "Helvetica Neue",Arial,sans-serif';c.lineWidth=11;c.lineJoin='round';
-         c.strokeStyle='#101116';c.strokeText(value,384,57,750);c.fillStyle=ink;c.fillText(value,384,57,750);map.needsUpdate=true;
+         c.strokeStyle='#101116';c.strokeText(value,384,57,750);c.fillStyle=tint;c.fillText(value,384,57,750);map.needsUpdate=true;
        }
        m.position.set(x,y,z);
-     },resize(k){m.scale.set(768/112*scale*k,scale*k,1);}};
+     },visible(show){m.visible=show;},hide(){m.visible=false;},
+       offset(v,d){m.position.addScaledVector(v,d);},
+       toEdge(x,z,v,d){m.position.x=x;m.position.z=z;m.position.addScaledVector(v,d);},
+       resize(k){m.scale.set(768/112*scale*k,scale*k,1);}};
    }
    const quantity=label(),timeLabel=label(),freqLabel=label(),selection=label('#ffda88');
    const meanTags=Array.from({length:3},()=>label('#d4ecfc'));
    const fullTag=label('#eff4ff'),cursorGuide=bar(0xe2edf7,.51,16);
    const ruler=Array.from({length:5},()=>({tick:bar(0xdce2ea,.70,13),text:label('#cbd4e0')}));
    const tickLabels=ticks.map(()=>label('#bfc5d0'));
-   const labels=[quantity,timeLabel,freqLabel,selection,fullTag,...meanTags,...ruler.map(r=>r.text),...tickLabels];
+   const labels=[quantity,timeLabel,selection,...ruler.map(r=>r.text),...tickLabels];
    const points=new T.InstancedMesh(new T.SphereGeometry(1,10,8),material(0xffe2a8),sampleCount);
    add('plot',points,0,0,0);points.renderOrder=18;points.frustumCulled=false;
    const transform=new T.Matrix4();
@@ -229,6 +233,130 @@
    let last=-1,targets=[],mobile=false;
    const normal=new T.Vector3(0,0,1),plane=new T.Plane(),point=new T.Vector3();
    const a=new T.Vector3(),bEnd=new T.Vector3(),bounds=new T.Box3();
+   // Project the frequency ruler onto the near edge. The text stays
+   // upright, even when the time axis points straight at the viewer.
+   const bandTicks=Array.from({length:sampleCount/2},()=>({
+     mark:bar(ice,.7,15),text:label(),lead:bar(ice,.23,13)
+   }));
+   const localX=new T.Vector3(1,0,0),out=new T.Vector3(),pos=new T.Vector3();
+   const screenRight=new T.Vector3(),screenUp=new T.Vector3();
+   let edge=null;
+   function frequencyRuler({az=.29,el=.73}={},k){
+     const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+     const side=sa<0?-1:1,along=Math.hypot(sa,se*ca);
+     for(const {mark,text,lead} of bandTicks){
+       mark.visible=lead.visible=false;text.hide();
+     }
+     for(const tag of meanTags)tag.hide();
+     freqLabel.hide();fullTag.hide();
+     if(!edge)return;
+     const {baseZ,frequencyEnd,baseline}=edge;
+     const {bands,floor}=analysis;
+     const rows=bands.length;
+     screenRight.set(ca,0,-sa);screenUp.set(-sa*se,ce,-ca*se);
+     const sparse=bands.filter(b=>b.meanSquare>floor).length<=3;
+     const means=sparse&&stage===4;
+     const timeLength=Math.hypot(ca,se*sa);
+     const showTime=timeLength>.26;
+     // In an end view the time axis collapses. Keep the amplitude scale
+     // to the outside of the first row instead of on top of its trace.
+     const endGap=.28*Math.max(0,1-Math.abs(ca)/.5);
+     const yEdge=-side*(ca<0?-1:1)*span/2,yZ=baseZ+endGap;
+     vertical.position.set(yEdge,2.12,yZ);
+     quantity.move(edge.yunit,yEdge,4.04+(mobile?.98:.56),yZ,.38,stage>=0);
+     for(const {tick,text} of ruler){
+       tick.position.x=yEdge;tick.position.z=yZ;
+       text.toEdge(yEdge,yZ,screenRight,-side*(mobile?.66:.53));
+     }
+     timeLabel.visible(showTime);
+     for(let j=0;j<ticks.length;j++){
+       const show=showTime&&((side>0?j!==4:j!==0)||Math.abs(sa)<.55);
+       ticks[j].visible=show;tickLabels[j].visible(show);
+     }
+     // Screen-space normal to increasing frequency (-Z), transformed
+     // back into world coordinates for the orthographic camera.
+     const nx=along>1e-6?side*se*ca/along:1,ny=along>1e-6?-Math.abs(sa)/along:0;
+     out.copy(screenRight).multiplyScalar(nx).addScaledVector(screenUp,ny);
+     const x=side*span/2;
+     const pointAt=(z,d)=>pos.set(x,baseline,z).addScaledVector(out,d);
+     const inset=.14+(baseline-.2)*ce*Math.abs(ny);
+     function moveText(tag,value,z,d,h,ink){
+       const p=pointAt(z,d);
+       tag.move(value,p.x,p.y,p.z,h,true,ink);
+       tag.resize(k);
+     }
+     function barAt(m,z,offset,length,thickness){
+       const p=pointAt(z,offset);
+       place(m,p.x,p.y,p.z,length,thickness,thickness);
+       m.quaternion.setFromUnitVectors(localX,out);m.visible=true;
+     }
+     const spine=pointAt((baseZ+frequencyEnd)/2,inset);
+     place(depth,spine.x,spine.y,spine.z,.014,.014,baseZ-frequencyEnd);
+     // The combined AC signal lies beyond the last bin. Give it a
+     // separate caption and never number it as another frequency.
+     const watts=pretty(analysis.rms**2*load.factor)+' W';
+     const caption=stage===4?'Full · '+watts:'Full signal';
+     if(Math.abs(ca)<.36){
+       fullTag.move(caption,0,edge.fullTop,-baseZ,mobile?.30:.34,true);
+       fullTag.offset(screenUp,.43*k);
+     }else{
+       fullTag.move(caption,-side*span/2,baseline,-baseZ,mobile?.30:.34,true);
+       fullTag.offset(screenRight,-side*Math.sign(ca)*.86*k);
+     }
+     fullTag.resize(k);
+     if(along<.11){
+       depth.visible=false;
+       moveText(freqLabel,bandName(bands[index]),targets[index].z,.8*k,.33,'#ffda88');
+       return;
+     }
+     depth.visible=true;
+     const occupied=[];
+     const candidates=bands.map((b,i)=>{
+       const chosen=i===index,active=b.meanSquare>floor,z=targets[i].z;
+       const {mark,lead}=bandTicks[i];
+       const major=chosen||active&&sparse||i===0||(i+1)%4===0;
+       const color=chosen?gold:active?teal:0xa8c0d8;
+       mark.material.color.setHex(color);
+       mark.material.opacity=chosen?1:active?.85:.5;
+       const len=(chosen?.19:major?.14:.08)*Math.sqrt(k);
+       barAt(mark,z,inset+len/2,len,chosen?.034:.019);
+       if(chosen||active&&sparse){
+         lead.material.color.setHex(color);
+         barAt(lead,z,inset/2,inset,.013);
+       }
+       const weight=chosen?100:active&&sparse?90:i===0||i===rows-1?80:
+         (i+1)%8===0?70:(i+1)%4===0?60:(i+1)%2===0?50:40;
+       return {i,b,z,chosen,active,weight};
+     });
+     // Keep all ticks. Label the selected row and isolated tones first,
+     // then add as many regular intervals as the projected spacing allows.
+     candidates.sort((a,b)=>b.weight-a.weight);
+     let tagged=0;
+     const sideways=Math.abs(ny)>.72;
+     const textDistance=inset+(sideways?.38:width===1?.43:.55)*k;
+     for(const {i,b,z,chosen,active,weight} of candidates){
+       if(means&&active){
+         const tag=meanTags[tagged++];
+         tag.move(pretty(b.meanSquare*load.factor)+' W',0,baseline+targets[i].ymax,z,.28);
+         tag.offset(screenUp,.23*k);tag.resize(k);
+       }
+       if(sparse&&!active&&!chosen&&rows>8&&weight<70)continue;
+       const value=b.start===b.end?String(b.start):b.start+'–'+b.end;
+       const h=chosen?.34:mobile?.28:.30;
+       const rect={x:-z*sa,y:-z*se*ca,w:(.34*value.length+.12)*h*k,h:h*.78*k};
+       if(occupied.some(a=>2*Math.abs(a.x-rect.x)<a.w+rect.w+.08*k&&
+                          2*Math.abs(a.y-rect.y)<a.h+rect.h+.04*k))continue;
+       occupied.push(rect);
+       const ink=chosen?'#ffda88':active?'#b4e5ef':'#9caaba';
+       moveText(bandTicks[i].text,value,z,textDistance,h,ink);
+     }
+     if(sideways){
+       moveText(freqLabel,mobile?'Hz':'Frequency  ·  Hz',
+         (baseZ+frequencyEnd)/2,textDistance+.54*k,.32);
+     }else{
+       moveText(freqLabel,'Hz',frequencyEnd-.46*k/along,inset+.12,.33);
+     }
+   }
    function paint(){
      const [spread,square,power,mean,pack]=spectrumStage(progress);
      const {bands,traces}=analysis;
@@ -251,12 +379,7 @@
      place(cursorGuide,xTime,baseline,0,.018,.018,zSpan);
      const frequencyEnd=-zSpan*.22;
      const complete={meanSquare:analysis.rms**2,density:0};
-     const atMean=stage===4;
-     const labeledMeans=atMean&&!single&&bands.filter(b=>b.meanSquare>analysis.floor).length<=3;
-     const fullText=atMean?'Full · '+pretty(complete.meanSquare*load.factor)+' W':'Full signal';
-     fullTag.move(fullText,-span/2-(mobile?1.25:1),baseline,-baseZ,mobile?.31:.35,!single&&stage>=1&&stage<lastStage);
-     for(const tag of meanTags)tag.move('',0,0,0,.32,false);
-     let tagIndex=0;
+     edge=!single&&spread===1&&pack===0?{baseZ,frequencyEnd,baseline}:null;
      targets=[];
      for(let i=0;i<pool.length;i++){
        const full=i===pool.length-1;
@@ -327,14 +450,10 @@
          place(part,cx+sign*w*.5,baseline+ymax/2,z,.011,ymax,Math.min(.015,d));
          part.material.opacity=pack*(chosen?.95:.43);
        }
-       if(labeledMeans&&nonzero){
-         const watts=pretty(b.meanSquare*load.factor)+' W';
-         meanTags[tagIndex++].move(mobile?watts:bandName(b)+' · '+watts,span/2+(mobile?.89:1.36),baseline,z,mobile?.28:.34);
-       }
        if(chosen){
          // Put the tag on the front face of a tall column, clear of the axis title.
          const tagY=baseline+(ymax>1.1?ymax-.47:ymax+.68);
-         selection.move(bandName(b),folded?cx:x0+w+.89,folded?tagY:baseline,z,mobile ? .31 : .36,!flat&&stage>=0&&!(labeledMeans&&nonzero));
+         selection.move(bandName(b),folded?cx:x0+w+.89,folded?tagY:baseline,z,mobile ? .31 : .36,!flat&&stage>=0&&(solo||folded));
        }
        targets.push({i,z,d,x0,w,baseline,ymax,vertices:line.mesh.visible?area.vertices:null});
      }
@@ -343,6 +462,11 @@
      // Align ticks with the front edge and keep text below negative peaks.
      const axisY=.2,topY=axisY+extent;
      const yunit=folded?load.psdUnit:power===1?'W':square===1?load.unit+'²':load.unit;
+     if(edge){
+       edge.yunit=yunit;
+       const max=analysis.signalPeak;
+       edge.fullTop=baseline+mix(max*gain,mix(max*max,complete.meanSquare,mean)*lift,square);
+     }
      const tickMax=folded?scale.density:power===1?scale.watts:square===1?scale.squared:flat?scale.signal:scale.current;
      place(axis,0,axisY,baseZ,span+.08,.015,.018);
      place(vertical,-span/2,axisY+extent/2,baseZ,.015,extent+.12,.015);
@@ -358,7 +482,6 @@
        text.move(tickText,-span/2-(mobile ? .66 : .53),y,baseZ,tickText.length>4&&mobile ? .25 : .30,measured);
      });
      timeLabel.move(folded?'Frequency  ·  Hz':'Time  ·  s',0,axisY-1.04,baseZ,.37,pack===0||folded);
-     freqLabel.move(mobile?'Hz':'Frequency   ·   Hz',span/2+(mobile?.66:1.48),baseline,frequencyEnd-.52,.33,zSpan>3&&pack===0&&!labeledMeans&&(!mobile||index<rows-2));
      ticks.forEach((tick,i)=>{
        const hz=i===0?1:i*8;
        const x=span*((folded?(hz-.5)/32:i/4)-.5);
@@ -410,10 +533,11 @@
      const next=Math.min(lastStage,exactTime+dt/1.45);
      setProgress(next);exactTime=next;
      if(progress>=lastStage)hold();
-   },present(){
+   },present(camera,state){
      const compact=matchMedia('(max-width:760px) and (orientation:portrait)').matches;
      if(last!==revision||mobile!==compact){last=revision;mobile=compact;paint();}
      const k=mobile?2.08:1;
+     frequencyRuler(state,k);
      for(const m of labels)m.resize(k);
    }};
  }

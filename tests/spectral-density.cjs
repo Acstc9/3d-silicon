@@ -170,7 +170,7 @@ test('Fixed scales contain every band, including high peaks, independently of gr
  const flat=psdRecord('draw',0,new Float64Array(64),1);
  assert.deepEqual(psdRulers(flat,true,true,0),psdRulers(flat,false,true,0));
 });
-test('The rendered scene keeps 64 markers, true square/mean scale, correct picking and reversible stages',()=>{
+function renderedLesson(){
  const T=require('../engine/vendor/three-r160/three.min.js');
  const scene=fs.readFileSync(__dirname+'/../models/power-spectral-density/scene.js','utf8');
  const range=['range-control','editable-range'].map(name=>fs.readFileSync(__dirname+'/../engine/'+name+'.js','utf8')).join('\n');
@@ -183,18 +183,61 @@ test('The rendered scene keeps 64 markers, true square/mean scale, correct picki
     input(value){this.value=value;for(const f of events.input)f();},
     querySelectorAll:()=>buttons,querySelector:()=>({}),getContext:()=>ctx};
  }};
- let spec;
- new Function('document','createViewer','matchMedia',[src,range,scene].join('\n;\n'))(document,s=>spec=s,()=>({matches:false}));
+ let spec,mobile=false;
+ new Function('document','createViewer','matchMedia',[src,range,scene].join('\n;\n'))(document,s=>spec=s,()=>({matches:mobile}));
  assert.equal(spec.home.lens,0,'A unit of height must project equally at all depths');
  spec.controls({setPlaying(){},redraw(){}});
- const view=spec.build({T,texture:()=>new T.Texture({getContext:()=>ctx}),add:(_,m)=>{meshes.push(m);return m;}});
- const paint=i=>{buttons[i].onclick();view.present();};
+ const texture=()=>{
+   const ink={...ctx,fillText(value){this.value=value;}};
+   return new T.Texture({getContext:()=>ink});
+ };
+ const view=spec.build({T,texture,add:(_,m)=>{meshes.push(m);return m;}});
+ const paint=(i,state)=>{buttons[i].onclick();view.present(null,state);};
+ const change=(id,value)=>nodes[id].onchange({target:{value}});
+ return {T,spec,nodes,meshes,view,paint,change,compact:v=>{mobile=v;}};
+}
+
+test('Depth ticks follow the original input bands through all four intermediate stages',()=>{
+ const {nodes,meshes,paint,change,compact}=renderedLesson();
+ const ticks=()=>meshes.filter(m=>m.visible&&m.renderOrder===15);
+ const captions=()=>meshes.filter(m=>m.visible&&m.isSprite).map(m=>m.material.map.image.getContext('2d'));
+ const selected=()=>captions().find(c=>c.fillStyle==='#ffda88')?.value;
+ change('source','tones');
+ for(const narrow of [false,true]){
+   compact(narrow);
+   for(const [width,names] of [[1,['3','10','18']],[2,['3–4','9–10','17–18']],[4,['1–4','9–12','17–20']],[8,['1–8','9–16','17–24']]]){
+     change('widthHz',String(width));
+     nodes.band.input(Math.ceil(3/width));
+     for(const stage of [1,2,3,4]){
+       for(const [az,el] of [[.29,.73],[.9575,.191],[Math.PI/2,0],[-Math.PI/2,0]]){
+         paint(stage,{az,el});
+         const tags=captions();
+         assert.equal(ticks().length,32/width);
+         assert.equal(selected(),names[0]);
+         for(const name of names.slice(1))assert(tags.some(t=>t.value===name&&t.fillStyle==='#b4e5ef'),
+           JSON.stringify({name,narrow,width,stage,az,el,visible:tags.map(t=>t.value)}));
+         if(stage===4)for(const watts of ['18 W','8 W','2 W'])assert(tags.some(t=>t.value===watts));
+       }
+     }
+   }
+ }
+ change('widthHz','1');nodes.band.input(10);paint(3);
+ assert.equal(selected(),'10');
+ // A broadband record still has a tick per bin, including empty bins.
+ change('source','white');nodes.band.input(31);paint(1);
+ assert.equal(ticks().length,32);assert.equal(selected(),'31');
+ nodes.solo.onclick();paint(1);assert.equal(ticks().length,0);assert.equal(selected(),'31 Hz');
+ nodes.solo.onclick();paint(5);assert.equal(ticks().length,0);assert.equal(selected(),'31 Hz');
+ paint(0);assert.equal(ticks().length,0);assert.equal(selected(),undefined);
+});
+
+test('The rendered scene keeps 64 markers, true square/mean scale, correct picking and reversible stages',()=>{
+ const {T,spec,nodes,meshes,view,paint,change}=renderedLesson();
  const setR=r=>{nodes.resistance.value=r;nodes.resistance.oninput();};
  const markers=meshes.find(m=>m.isInstancedMesh);
  const trace=()=>meshes.find(m=>m.visible&&m.isMesh&&m.renderOrder===17).geometry.attributes.position;
  const dots=()=>Array.from(markers.instanceMatrix.array);
  const ymax=()=>Math.max(...dots().filter((_,i)=>i%16===13));
- const change=(id,value)=>nodes[id].onchange({target:{value}});
  const maxY=()=>{
    const p=trace();
    let max=-Infinity;

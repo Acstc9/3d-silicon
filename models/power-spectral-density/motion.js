@@ -118,12 +118,16 @@ function psdRulers(record,fitY,solo,index,load=psdLoad('voltage',1,'load')){
   const fixed={signal:scale.current,current:scale.current,squared:scale.squared,
     watts:Math.max(scale.squared,scale.maxSquare*load.factor),
     density:Math.max(scale.density,scale.maxDensity*load.psdFactor)};
+  fixed.mean=fixed.watts;
   if(!fitY)return fixed;
-  const peak=solo?peaks[index]:Math.max(signalPeak,...peaks);
+  // Fit the colored rows together. The full waveform has its own scale in
+  // Signal and its own readouts throughout. Mean measures averages, not peaks.
+  const peak=solo?peaks[index]:Math.max(...peaks);
+  const average=solo?bands[index].meanSquare:Math.max(...bands.map(b=>b.meanSquare));
   const density=solo?bands[index].density:Math.max(...bands.map(b=>b.density));
   if(peak*peak<=floor)return {...fixed,signal:signalPeak||fixed.signal};
   return {signal:signalPeak||fixed.signal,current:peak,squared:peak*peak,
-    watts:peak*peak*load.factor,density:density*load.psdFactor};
+    watts:peak*peak*load.factor,mean:average*load.factor,density:density*load.psdFactor};
 }
 // Keep a frequency of interest when regrouping. Prefer the first bin for
 // equal powers so roundoff never moves the selection on a flat spectrum.

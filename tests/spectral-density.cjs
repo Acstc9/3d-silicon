@@ -262,6 +262,52 @@ test('The PSD panel names the operation, its units and only the measurements ava
  assert.equal(nodes.formula.textContent,'v(t)');
 });
 
+test('Auto-scale fits each step to a single range across bands and keeps fixed rulers comparable',()=>{
+ for(const source of ['sine','tones','square','draw','white','flicker']){
+   for(const width of [1,2,4,8]){
+     const rec=run(source,width);
+     const peak=Math.max(...rec.peaks);
+     const avg=Math.max(...rec.bands.map(b=>b.meanSquare));
+     for(const drive of ['current','voltage'])for(const ohms of [1,50]){
+       const mode=psdLoad(drive,ohms,'load');
+       const r=psdRulers(rec,true,false,0,mode);
+       close(r.signal,rec.signalPeak);
+       close(r.current,peak);
+       close(r.squared,peak**2);
+       close(r.watts,peak**2*mode.factor);
+       close(r.mean,avg*mode.factor);
+       close(r.density,avg*mode.factor/width);
+       const fixed=psdRulers(rec,false,false,0,mode);
+       close(fixed.mean,fixed.watts);
+     }
+   }
+ }
+});
+
+test('Mean shows one fitted height per active band and keeps the total in Measurements',()=>{
+ const {nodes,meshes,paint,change}=renderedLesson();
+ const dots=()=>meshes.filter(m=>m.visible&&m.isMesh&&m.renderOrder===26);
+ const combined=()=>meshes.some(m=>m.visible&&m.renderOrder===8);
+ change('source','white');change('widthHz','1');nodes.fitY.onclick();
+ paint(4,{az:.7475,el:.037});
+ assert.equal(nodes.fullValue.textContent,'128.00 W');
+ assert.equal(nodes.bandValue.textContent,'4.00 W');
+ assert.equal(combined(),false);
+ assert.equal(dots().length,32);
+ for(const dot of dots())close(dot.position.y-.2,3.84);
+ const x=dots()[0].position.x;
+ paint(4,{az:-Math.PI/2,el:0});
+ close(dots()[0].position.x,-x);
+ change('source','flicker');paint(4);
+ dots().forEach((dot,i)=>close(dot.position.y-.2,3.84/(i+1)));
+ change('source','tones');paint(4);
+ assert.equal(dots().length,3);
+ dots().forEach((dot,i)=>close(dot.position.y-.2,3.84*[18,8,2][i]/18));
+ nodes.fitY.onclick();paint(4);
+ assert.equal(combined(),true);
+ assert.equal(nodes.fullValue.textContent,'28.00 W');
+});
+
 test('Depth ticks follow the original input bands through all four intermediate stages',()=>{
  const {nodes,meshes,paint,change,compact}=renderedLesson();
  const ticks=()=>meshes.filter(m=>m.visible&&m.renderOrder===15);

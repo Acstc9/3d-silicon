@@ -32,9 +32,9 @@ Follow one waveform to see how much average power each frequency band delivers t
 
 ## Try other waveforms
 
-1. Select **White Noise**, **Voltage**, **1 Ω**, **1 Hz** and **PSD** with **Power PSD**. Each bin contributes 4 W. Switch to **4 Hz**. Each band now contributes 16 W and the density stays at 4 W/Hz.
-2. Return to **1 Hz** and choose **Flicker Noise**. Move **Selected frequency** from **2 Hz** to **8 Hz**. Density falls from 12 to 3 W/Hz. Tap **Signal**, then **Randomize phases**. The waveform changes while the PSD stays the same.
-3. Select **Square Wave** and tap **Power**. The white line stays at 64 W because both +8 V and −8 V give the same power. The individual band powers vary with time. Look at the 2, 6 and 10 Hz columns in **PSD**.
+1. Select **White Noise**, **Voltage**, **1 Ω**, **1 Hz** and **Mean**. Turn on **Auto-scale vertical axis**. All 32 rows reach 4 W. **Measurements** shows 128 W for the whole signal. Switch to **4 Hz** to see 16 W per row. Tap **PSD** and choose **Power PSD**. The density stays at 4 W/Hz.
+2. Return to **1 Hz**, choose **Flicker Noise** and tap **Mean**. The 1, 2 and 4 Hz rows reach 24, 12 and 6 W. Tap **PSD** and move **Selected frequency** from **2 Hz** to **8 Hz**. Density falls from 12 to 3 W/Hz. Tap **Signal**, then **Randomize phases**. The waveform changes while the PSD stays the same.
+3. Turn off **Auto-scale vertical axis**. Select **Square Wave** and tap **Power**. The white line stays at 64 W because both +8 V and −8 V give the same power. The individual band powers vary with time. Look at the 2, 6 and 10 Hz columns in **PSD**.
 4. Choose **Custom Signal**. Draw a trace. The model removes its DC offset before splitting it into bands. A horizontal line leaves zero AC power. Tap **Clear waveform** to start over.
 5. Tap **Play** to follow the record to the spectrum. **Playback speed** controls how quickly the lesson advances. Drag the scene to rotate it. Tap **Pause** or any step to hold the view.
 
@@ -58,9 +58,11 @@ In **Voltage**, the waveform sets the voltage across a pure resistance. Instanta
 
 ## Compare heights
 
-Measure each trace from its own baseline. The orthographic view keeps the same scale at every depth. **Signal** and **Bands** share one input scale. **Power** and **Mean** share one watt scale. For a fixed waveform and load, changing the bandwidth, selected band or **Show selected only** leaves the rulers unchanged. A load that would push peaks off the chart extends the watt scale. Check **Auto-scale vertical axis** to fit the visible data. Uncheck it to return to fixed scales.
+With **Auto-scale vertical axis** on, all visible bands use one scale per step. **Mean** fits the largest band average. The dots above the frequency ticks mark those averages. The combined signal stays in **Measurements**.
 
-A band labeled 1–4 Hz includes bin centers 1, 2, 3 and 4 Hz. From **Bands** through **Mean**, each tick on the depth axis marks one input band. When space is tight, the selected band keeps its gold label. The white trace combines all bands and sits beyond the last tick. In **PSD**, frequency runs across the columns. Tap a trace or a column to select it. Changing bandwidth keeps the selected frequency. A newly selected group uses its strongest bin, with ties going to the lowest frequency.
+Turn auto-scaling off to compare heights across steps and see the white combined trace. **Signal** and **Bands** share one input scale. **Power** and **Mean** share one watt scale. With the same waveform and load, changing the grouping, selection or **Show selected only** keeps the scales fixed.
+
+A band labeled 1–4 Hz includes bin centers 1, 2, 3 and 4 Hz. From **Bands** through **Mean**, each tick on the depth axis marks one input band. When space is tight, the selected band keeps its gold label. With fixed scales, the white trace sits beyond the last tick. In **PSD**, frequency runs across the columns. Tap a trace or a column to select it. Changing bandwidth keeps the selected frequency. A newly selected group uses its strongest bin, with ties going to the lowest frequency.
 
 ## From samples to density
 

@@ -300,7 +300,7 @@
      const endGap=.28*Math.max(0,1-Math.abs(ca)/.5);
      const yEdge=-side*(ca<0?-1:1)*span/2,yZ=baseZ+endGap;
      vertical.position.set(yEdge,2.12,yZ);
-     quantity.move(edge.yunit,yEdge,4.04+(mobile?.98:.56),yZ,.38,stage>=0);
+     quantity.move(edge.yunit,yEdge,4.04+(mobile?.98:.56),yZ,.38,edge.measured);
      for(const {tick,text} of ruler){
        tick.position.x=yEdge;tick.position.z=yZ;
        text.toEdge(yEdge,yZ,screenRight,-side*(mobile?.66:.53));
@@ -315,6 +315,10 @@
      const nx=along>1e-6?side*se*ca/along:1,ny=along>1e-6?-Math.abs(sa)/along:0;
      out.copy(screenRight).multiplyScalar(nx).addScaledVector(screenUp,ny);
      const x=side*span/2;
+     // Align the average markers with the frequency ruler on either side.
+     if(fitY&&stage===4)for(const {dot,stem} of pool){
+       if(dot.visible)dot.position.x=stem.position.x=x;
+     }
      const pointAt=(z,d)=>pos.set(x,baseline,z).addScaledVector(out,d);
      const inset=.14+(baseline-.2)*ce*Math.abs(ny);
      function moveText(tag,value,z,d,h,ink){
@@ -331,16 +335,18 @@
      place(depth,spine.x,spine.y,spine.z,.014,.014,baseZ-frequencyEnd);
      // The combined AC signal lies beyond the last bin. Give it a
      // separate caption and never number it as another frequency.
-     const watts=pretty(analysis.rms**2*load.factor)+' W';
-     const caption=stage===4?'Full · '+watts:'Full signal';
-     if(Math.abs(ca)<.36){
-       fullTag.move(caption,0,edge.fullTop,-baseZ,mobile?.30:.34,true);
-       fullTag.offset(screenUp,.43*k);
-     }else{
-       fullTag.move(caption,-side*span/2,baseline,-baseZ,mobile?.30:.34,true);
-       fullTag.offset(screenRight,-side*Math.sign(ca)*.86*k);
+     if(!fitY){
+       const watts=pretty(analysis.rms**2*load.factor)+' W';
+       const caption=stage===4?'Full · '+watts:'Full signal';
+       if(Math.abs(ca)<.36){
+         fullTag.move(caption,0,edge.fullTop,-baseZ,mobile?.30:.34,true);
+         fullTag.offset(screenUp,.43*k);
+       }else{
+         fullTag.move(caption,-side*span/2,baseline,-baseZ,mobile?.30:.34,true);
+         fullTag.offset(screenRight,-side*Math.sign(ca)*.86*k);
+       }
+       fullTag.resize(k);
      }
-     fullTag.resize(k);
      if(along<.11){
        depth.visible=false;
        moveText(freqLabel,bandName(bands[index]),targets[index].z,.8*k,.33,'#ffda88');
@@ -405,16 +411,19 @@
      const extent=3.84,half=extent*.5*(1-square);
      const baseline=.2+half;
      const gain=extent/(2*scale.current),signalGain=extent/(2*scale.signal);
-     const lift=extent*mix(1/scale.squared,load.factor/scale.watts,power);
+     // Interpolate the bounds with the data, so the whole trace fits while averaging.
+     const wattLimit=mix(scale.watts,scale.mean,mean);
+     const lift=extent*mix(1/scale.squared,load.factor/wattLimit,power);
      const fullH=extent*load.psdFactor/scale.density;
      const zSpan=single?0:8.1*spread*(1-settle);
      const baseZ=zSpan/2;
      const withTime=stage>=0&&stage<=3;
+     const markMeans=fitY&&!single&&stage===4;
      const xTime=span*(sample/sampleCount-.5);
      const cursorSize=mobile?.108:.067;
      cursorGuide.visible=withTime&&!single;
      place(cursorGuide,xTime,baseline,0,.018,.018,zSpan);
-     const frequencyEnd=-zSpan*.22;
+     const frequencyEnd=fitY?-baseZ:-zSpan*.22;
      const complete={meanSquare:analysis.rms**2,density:0};
      edge=!single&&spread===1&&pack===0?{baseZ,frequencyEnd,baseline}:null;
      targets=[];
@@ -422,12 +431,12 @@
        const full=i===pool.length-1;
        const {line,area,bottom,column,cap,left,right,dot,stem}=pool[i];
        const b=full?complete:bands[i],chosen=!full&&i===index;
-       const show=full?!single&&slot<1:!!b&&(!single||chosen);
+       const show=full?!fitY&&!single&&slot<1:!!b&&(!single||chosen);
        const nonzero=show&&b.meanSquare>analysis.floor;
        line.mesh.visible=area.mesh.visible=bottom.visible=show&&!folded;
        column.visible=cap.visible=!full&&nonzero&&pack>0;
        left.visible=right.visible=!full&&nonzero&&pack>.4;
-       stem.visible=dot.visible=withTime&&show&&(full||chosen||nonzero);
+       stem.visible=dot.visible=withTime&&show&&(full||chosen||nonzero)||markMeans&&nonzero;
        if(!show)continue;
        const tint=full?new T.Color(0xeff4ff):new T.Color(ice).lerp(new T.Color(teal),1-i/(rows-1));
        if(chosen)tint.setHex(gold);
@@ -440,7 +449,9 @@
        bottom.material.color.copy(tint);bottom.material.opacity=alpha*((chosen||nonzero) ? .35 : .12);
        place(bottom,cx,baseline,z,w,.014,.018);
        line.mesh.material.color.copy(tint);line.mesh.material.opacity=alpha*(1-pack);
-       area.mesh.material.color.copy(tint);area.mesh.material.opacity=alpha*(chosen?.19+.31*square:.07+.13*square)*(1-pack);
+       area.mesh.material.color.copy(tint);const fill=chosen?.19+.31*square:.07+.13*square;
+       const fade=fitY&&!single&&rows>8?mix(.35,chosen?.35:.09,mean):1;
+       area.mesh.material.opacity=alpha*fill*(1-pack)*fade;
        line.mesh.renderOrder=chosen?17:full?8:6;area.mesh.renderOrder=chosen?5:2;
        const trace=full?traces.ac:traces.bands[i];
        // Empty bands only need a baseline once separation has finished.
@@ -468,7 +479,9 @@
              points.setMatrixAt(j/traceSteps,transform.makeScale(.039,.039,.039).setPosition(x,y,z));
          }
          if(dot.visible){
-           const y=ys[sample*traceSteps],size=cursorSize*(full||chosen?1:rows>12?.56:.8);
+           const y=ys[sample*traceSteps];
+           const size=cursorSize*(markMeans?(chosen?.72:.46):full||chosen?1:rows>12?.56:.8);
+           stem.material.opacity=markMeans&&!chosen?.34:.72;
            dot.material.color.copy(tint);stem.material.color.copy(tint);
            place(dot,xTime,y,z,size,size,size);
            place(stem,xTime,(baseline+y)/2,z,.016,Math.abs(y-baseline),.016);
@@ -499,16 +512,16 @@
      // Align ticks with the front edge and keep text below negative peaks.
      const axisY=.2,topY=axisY+extent;
      const yunit=folded?load.psdUnit:power===1?'W':square===1?load.unit+'²':load.unit;
+     const measured=stage>=0||(!fitY&&spread<1)||(power===1&&mean<1);
      if(edge){
-       edge.yunit=yunit;
+       edge.yunit=yunit;edge.measured=measured;
        const max=analysis.signalPeak;
        edge.fullTop=baseline+mix(max*gain,mix(max*max,complete.meanSquare,mean)*lift,square);
      }
-     const tickMax=folded?scale.density:power===1?scale.watts:square===1?scale.squared:flat?scale.signal:scale.current;
+     const tickMax=folded?scale.density:power===1?wattLimit:square===1?scale.squared:flat?scale.signal:scale.current;
      place(axis,0,axisY,baseZ,span+.08,.015,.018);
      place(vertical,-span/2,axisY+extent/2,baseZ,.015,extent+.12,.015);
      depth.visible=zSpan>.3;place(depth,span/2+.14,baseline,(baseZ+frequencyEnd)/2,.015,.015,baseZ-frequencyEnd);
-     const measured=stage>=0||(!fitY&&spread<1);
      quantity.move(yunit,-span/2,topY+(mobile ? .98 : .56),baseZ,.38,measured);
      ruler.forEach(({tick,text},i)=>{
        const value=(square===0?i/2-1:i/4)*tickMax;

@@ -32,6 +32,35 @@ function spectrumStage(t){
   return Array.from({length:4},(_,i)=>smooth((t-i-.13)/.74));
 }
 const traceSteps=16;
+// Choose rulers for the whole record. Bandwidth, Solo, the selected bin
+// and the position of a trace in depth never change the gain.
+function psdScales(source,record,traces){
+  const noise=source==='white'||source==='flicker';
+  // Power in any one bin is unchanged by grouping. Its upper bound keeps
+  // noise densities legible even when the time-domain peaks are large.
+  const fit=(limit,value)=>{
+    while(value>limit*(1+1e-12))limit*=2;
+    return limit;
+  };
+  let current=noise?48:12, squared=64, density=noise?8:64;
+  for(const v of traces.ac)current=fit(current,Math.abs(v));
+  for(const c of record.coefficients)density=fit(density,c.power/record.df);
+  if(source==='square')squared=density=128;
+  if(noise||source==='draw'){
+    // The sum of component amplitudes bounds every sub-band peak for
+    // every supported grouping, including samples between the dots.
+    const bins=record.coefficients;
+    for(let start=0;start<bins.length;start+=8){
+      let bound=0;
+      for(let k=start;k<start+8;k++){
+        bound+=Math.sqrt(bins[k].power*(k===bins.length-1?1:2));
+      }
+      current=fit(current,bound);
+      squared=fit(squared,bound*bound);
+    }
+  }
+  return {current,squared,density};
+}
 function psdRecord(source,seed,drawn,width){
   const record=spectralBands(psdSamples(source,seed,drawn),sampleCount,width);
   const traces=spectralTraces(record,traceSteps);
@@ -44,17 +73,19 @@ function psdRecord(source,seed,drawn,width){
     }
   }
   const peak=values=>values.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
-  // Use the gap between occupied rows to keep sparse spectra readable.
-  const floor=record.rms**2*1e-22;
-  let gap=record.bands.length,previous=-1;
-  record.bands.forEach((band,i)=>{
-    if(band.meanSquare<=floor)return;
-    if(previous>=0)gap=Math.min(gap,i-previous);
-    previous=i;
-  });
-  return {...record,traces,floor,rowGap:Math.min(1,gap/(record.bands.length-1)),peak:peak(traces.ac)||1,
-    bandPeak:Math.max(...traces.bands.map(peak))||1,
-    densityPeak:Math.max(...record.coefficients.map(b=>b.power))/record.df||1};
+  return {...record,traces,floor:record.rms**2*1e-22,scale:psdScales(source,record,traces),
+    signalPeak:peak(traces.ac),peaks:traces.bands.map(peak)};
+}
+// Fit Y is opt-in. Every visible band shares one ruler, and averaging
+// always uses the same scale as squaring, even in a fitted view.
+function psdRulers(record,fitY,solo,index){
+  const {scale,signalPeak,peaks,bands,floor}=record;
+  const fixed={signal:scale.current,...scale};
+  if(!fitY)return fixed;
+  const peak=solo?peaks[index]:Math.max(...peaks);
+  const density=solo?bands[index].density:Math.max(...bands.map(b=>b.density));
+  if(peak*peak<=floor)return {...fixed,signal:signalPeak||fixed.signal};
+  return {signal:signalPeak||fixed.signal,current:peak,squared:peak*peak,density};
 }
 // Keep a frequency of interest when regrouping. Prefer the first bin for
 // equal powers so roundoff never moves the selection on a flat spectrum.

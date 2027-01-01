@@ -2,5 +2,5 @@
   "promoted": [
     "spectral-bands"
   ],
-  "local": "The spectral-bands module supplies phase-preserving drawing traces and measured band powers. This lesson keeps its one-second signals, raw steps and freehand edits, selection across bandwidths, sample markers and transform geometry."
+  "local": "The spectral-bands module supplies phase-preserving drawing traces and measured band powers. This lesson keeps its one-second signals, raw steps and freehand edits, selection across bandwidths, sample markers, linear scales for current and squared quantities, optional Fit Y and orthographic transform geometry."
 }

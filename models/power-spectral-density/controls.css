@@ -3,12 +3,14 @@
 #panel header{margin-bottom:16px}
 #panel details{display:none}
 #panel h1{font-size:22px;letter-spacing:-.65px;text-wrap:balance}
-#panel select,#phases,#erase,#solo,#stops button{font:500 13px/1.25 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;border-radius:7px;cursor:pointer}
+#panel select,#phases,#erase,#fitY,#solo,#stops button{font:500 13px/1.25 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;border-radius:7px;cursor:pointer}
 #panel select{border:1px solid var(--line);padding:6px 8px}
 #source{width:100%;margin-top:6px}
-#phases,#erase,#solo{color:var(--accent);font-size:12px;padding:3px 7px;background:#f5cf8411}
-#phases:hover,#erase:hover,#solo:hover{background:#f5cf842b}
-#solo[aria-pressed=true]{color:#111;background:var(--accent)}
+#phases,#erase,#fitY,#solo{color:var(--accent);font-size:12px;padding:3px 7px;background:#f5cf8411}
+#phases:hover,#erase:hover,#fitY:hover,#solo:hover{background:#f5cf842b}
+#phase{margin-left:auto;margin-right:8px}
+#fitY{white-space:nowrap}
+#fitY[aria-pressed=true],#solo[aria-pressed=true]{color:#111;background:var(--accent)}
 #conversion,#analysis{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
 #stops{display:flex;align-items:center;justify-content:space-between;gap:1px;background:var(--well);border-radius:9px;padding:3px}
 #stops button{flex:1;font-size:12px;height:27px;color:var(--sub);padding:0 2px}
@@ -59,4 +61,4 @@
  #analysis .row:first-child{gap:4px}
 }
 @media(max-width:380px) and (orientation:portrait){#panel h1{font-size:16px}#panel{padding-inline:10px}#panel #analysis .row{font-size:11px}#panel #widthHz{font-size:11px;padding-inline:2px}#panel #analysis #solo{font-size:11px;padding:2px 3px}#analysis{gap:2px 6px}#numbers output,#freq{font-size:11px}}
-@media (orientation:landscape) and (max-height:490px){#panel{width:228px;padding:10px}#panel h1{font-size:17px}#stops button{font-size:10px}}
+@media (orientation:landscape) and (max-height:490px){#panel{width:228px;padding:10px}#panel h1{font-size:17px}#stops button{font-size:10px}#conversion .row,#phase,#fitY{font-size:11px}#phase{margin-right:4px}}

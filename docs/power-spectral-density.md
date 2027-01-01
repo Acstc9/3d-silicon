@@ -7,8 +7,8 @@ How much of the current's mean square falls in one hertz? Follow the gold trace 
 <!-- walkthrough -->
 ## Take a waveform apart
 
-1. The model opens on **White Noise**. Select **Multiple Sine Waves**, set **Bandwidth** to **4 Hz** and tap **Signal**. The gold trace shows one second of the combined current.
-2. Tap **Bands**. The three rows with a waveform contain 3, 10 and 18 Hz. The gold label identifies the selected band.
+1. The model opens on **White Noise**. Leave **Fit Y** off. Select **Multiple Sine Waves**, set **Bandwidth** to **4 Hz** and tap **Signal**. The gold trace shows one second of the combined current.
+2. Tap **Bands**. The 3, 10 and 18 Hz waves have peak amplitudes of 6, 4 and 2 nA. Measure each peak from its own zero line. Their heights are in the ratio 3 to 2 to 1, from front to back.
 3. Tap the fastest wave or move **Band** to 17–20 Hz. Tap **Solo**. Count 18 cycles in one second. The pale dots mark the 64 samples. A peak can fall between two dots.
 4. Tap **Square**. Each negative half-cycle turns upward, giving 36 peaks. Tap **Mean** to see the average of the 64 squared samples, 2 nA². Tap **PSD** to see 2 nA² spread over 4 Hz, or 0.5 nA²/Hz.
 5. Switch to **1 Hz**. The bar at 18 Hz is now 1 Hz wide and 2 nA²/Hz tall. Turn **Solo** off. The three bars contribute 18, 8 and 2 nA², a total of 28 nA².
@@ -44,7 +44,13 @@ The dots on **Signal** and on a solo trace mark the original sample times. The c
 
 A band marked 1–4 Hz includes the four bin centers 1, 2, 3 and 4 Hz. Each bin has width 1 Hz. Columns occupy contiguous intervals with the bin count as their width in hertz. The frequency runs into the scene in **Bands**, then across the front of the columns in **PSD**. In **Bands**, tap a trace to highlight it in gold. In **PSD**, tap the face of a column. Changing the bandwidth keeps the selected frequency. For a newly selected group, the strongest bin sets that frequency, with ties going to the lowest bin.
 
-Read current in nA, squared current and mean square in nA², and density in nA²/Hz. **Square** and **Mean** share a vertical scale. The PSD scale stays fixed as you regroup the same signal. The slider passes through intermediate shapes. Tap a stage button to read the result of that step.
+## Compare heights
+
+Keep **Fit Y** off and the camera still. **Signal** and **Bands** use the same current scale. **Solo** centers a band at its original amplitude. The orthographic view gives the same height to a 1 nA change in every row. **Square** and **Mean** share a scale in nA². The density scale in nA²/Hz stays fixed when you change the bandwidth.
+
+For **Multiple Sine Waves**, the current axis runs from −12 to 12 nA. Select 1–4 Hz and tap **Solo**. The 3 Hz wave peaks at 6 nA. **Square** peaks at 36 nA² and **Mean** reaches 18 nA². These stages and **PSD** use a numerical range of 0 to 64. At 4 Hz bandwidth the PSD reads 4.5 nA²/Hz, so the bar is a quarter of the mean height.
+
+For a small trace, tap **Fit Y**. This fits the scale to the visible data and keeps **Square** and **Mean** on the same scale. Tap it again to restore fixed scales. Noise and custom inputs can require wider ranges. The stage buttons stop the animation at each measurement.
 
 ## From samples to density
 

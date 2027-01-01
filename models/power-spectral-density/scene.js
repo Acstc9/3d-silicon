@@ -4,7 +4,7 @@
  const drawn=psdSamples('tones',7);
  let exactTime=0,focusHz=1;
  const labels=['Time signal','Frequency bands','Current squared','Mean square','Power density'];
- let source='white',seed=471,width=4,index=0,solo=false,progress=0,analysis,stage=0,revision=0;
+ let source='white',seed=471,width=4,index=0,solo=false,fitY=false,progress=0,analysis,stage=0,revision=0;
  let setProgress,setBand,redraw,setPlaying,pick;
  const pretty=x=>x<1e-9?'0':x<.01?x.toPrecision(2):String(+x.toFixed(2));
  const bandName=b=>b.start===b.end?b.start+' Hz':b.start+'–'+b.end+' Hz';
@@ -13,6 +13,7 @@
    revision++;
    const b=analysis.bands[index];
    el('solo').setAttribute('aria-pressed',solo);
+   el('fitY').setAttribute('aria-pressed',fitY);
    el('rms').textContent=pretty(b.rms)+' nA';
    el('power').textContent=pretty(b.meanSquare)+' nA²';
    el('density').textContent=pretty(b.density)+' nA²/Hz';
@@ -61,6 +62,7 @@
      inspect(1);
      width=Number(e.target.value);calculate();
    };
+   el('fitY').onclick=()=>{hold();fitY=!fitY;update();};
    el('solo').onclick=()=>{inspect(1);solo=!solo;update();};
    el('source').onchange=e=>{
      source=e.target.value;seed=471;solo=false;inspect();calculate(true);
@@ -99,7 +101,7 @@
    };
    el('erase').onclick=()=>{hold();drawn.fill(0);draw();calculate();};
    function reset(){
-     source='white';seed=471;width=4;focusHz=1;solo=false;
+     source='white';seed=471;width=4;focusHz=1;solo=false;fitY=false;
      previous=null;drawn.set(psdSamples('tones',7));cursor=0;
      el('widthHz').value=width;el('source').value=source;
      el('rate').value='1';el('rate').oninput();
@@ -165,9 +167,10 @@
        m.position.set(x,y,z);
      },resize(k){m.scale.set(768/112*scale*k,scale*k,1);}};
    }
-   const quantity=label(),timeLabel=label(),freqLabel=label(),selection=label('#ffda88'),scaleLabel=label(),negLabel=label(),zeroLabel=label();
+   const quantity=label(),timeLabel=label(),freqLabel=label(),selection=label('#ffda88');
+   const ruler=Array.from({length:5},()=>({tick:bar(0xdce2ea,.70,13),text:label('#cbd4e0')}));
    const tickLabels=ticks.map(()=>label('#bfc5d0'));
-   const labels=[quantity,timeLabel,freqLabel,selection,scaleLabel,negLabel,zeroLabel,...tickLabels];
+   const labels=[quantity,timeLabel,freqLabel,selection,...ruler.map(r=>r.text),...tickLabels];
    const points=new T.InstancedMesh(new T.SphereGeometry(1,10,8),material(0xffe2a8),sampleCount);
    add('plot',points,0,0,0);points.renderOrder=18;points.frustumCulled=false;
    const transform=new T.Matrix4();
@@ -178,20 +181,18 @@
    const a=new T.Vector3(),bEnd=new T.Vector3(),bounds=new T.Box3();
    function paint(){
      const [spread,square,mean,pack]=spectrumStage(progress);
-     const {bands,traces,peak,bandPeak,densityPeak,rowGap}=analysis;
+     const {bands,traces}=analysis;
+     const scale=psdRulers(analysis,fitY,solo,index);
      const folded=pack===1,flat=spread===0;
      // Give every mean its own horizontal slot before bringing rows forward.
      const slot=Math.min(1,pack*2),settle=Math.max(0,pack*2-1);
      const rows=bands.length, single=flat||solo;
-     const baseline=mix(mix(2.2,1.72,spread),.2,square);
-     const height=single?1.93:Math.min(1.4,Math.max(3.8/rows,2.5*rowGap));
-     const powerHeight=single?3.75:Math.min(3.25,Math.max(6.4/rows,4*rowGap));
-     const divisor=bandPeak**2;
-     const lift=powerHeight/divisor;
-     const fullH=3.85/densityPeak;
-     const zSpan=single?0:7.45*spread*(1-settle);
-     const plotZ=single?0:zSpan/2;
-     const zFront=plotZ+settle*.36;
+     const extent=3.84,half=extent*.5*(1-square);
+     const baseline=.2+half;
+     const gain=extent/(2*scale.current),signalGain=extent/(2*scale.signal);
+     const lift=extent/scale.squared,fullH=extent/scale.density;
+     const zSpan=single?0:8.1*spread*(1-settle);
+     const baseZ=zSpan/2;
      targets=[];
      for(let i=0;i<pool.length;i++){
        const {line,area,bottom,column,cap,left,right}=pool[i],b=bands[i];
@@ -220,8 +221,8 @@
        if(!nonzero&&!chosen&&spread===1)line.mesh.visible=area.mesh.visible=false;
        if(line.mesh.visible){
          for(let j=0;j<=count;j++){
-           const k=j===count?0:j,v=trace[k],initial=traces.ac[k]/peak*1.92;
-           const ac=mix(initial,v/bandPeak*height,spread);
+           const k=j===count?0:j,v=trace[k];
+           const ac=mix(traces.ac[k]*signalGain,v*gain,spread);
            const p=mix(v*v,b.meanSquare,mean)*lift;
            ys[j]=baseline+mix(mix(ac,p,square),ymax,settle);
          }
@@ -232,9 +233,9 @@
            area.vertices.setXYZ(2*j,x,baseline,z);
            area.vertices.setXYZ(2*j+1,x,y,z);
            const dy=ys[Math.min(j+1,count)]-ys[Math.max(0,j-1)];
-           const run=dx*(j===0||j===count?1:2),scale=radius/Math.sqrt(run*run+dy*dy);
+           const run=dx*(j===0||j===count?1:2),normalScale=radius/Math.sqrt(run*run+dy*dy);
            for(let l=0;l<rings;l++){
-             const r=scale*circle[l][0];
+             const r=normalScale*circle[l][0];
              line.vertices.setXYZ(j*rings+l,x-dy*r,y+run*r,z+radius*circle[l][1]);
            }
            if(chosen&&single&&j<count&&j%traceSteps===0)
@@ -244,41 +245,43 @@
        }
        for(const part of [column,cap,left,right])part.material.color.copy(tint);
        column.material.opacity=pack*(chosen?.75:.44);cap.material.opacity=pack*.99;
-       const d=.72*settle+.018*(1-settle);
-       place(column,cx,baseline+ymax/2,z,w*.997,Math.max(.0001,ymax),d);
-       place(cap,cx,baseline+ymax,z,w,.027,d);
+       // A deep top face can make a very low bar look taller than its value.
+       const d=Math.min(.25,.14*ymax);
+       const edge=Math.min(.018,ymax*.1);
+       place(column,cx,baseline+ymax/2,z-d/2,w*.997,ymax,d);
+       place(cap,cx,baseline+ymax-edge/2,z-d/2,w,edge,d);
        for(const [part,sign] of [[left,-1],[right,1]]){
-         place(part,cx+sign*w*.5,baseline+ymax/2,z+d/2,.011,ymax,.015);
+         place(part,cx+sign*w*.5,baseline+ymax/2,z,.011,ymax,Math.min(.015,d));
          part.material.opacity=pack*(chosen?.95:.43);
        }
        if(chosen){
          // Put the tag on the front face of a tall column, clear of the axis title.
          const tagY=baseline+(ymax>1.1?ymax-.47:ymax+.68);
-         const inset=mobile&&i===0&&!single ? .68 : .93;
-         selection.move(bandName(b),folded?cx:x0-inset,folded?tagY:baseline+(square===1?.33:0),folded?d/2:z,mobile ? .31 : .36,!flat&&stage>=0);
+         selection.move(bandName(b),folded?cx:x0+w+.89,folded?tagY:baseline,z,mobile ? .31 : .36,!flat&&stage>=0);
        }
-       targets.push({i,z,x0,w,baseline,ymax,vertices:line.mesh.visible?area.vertices:null});
+       targets.push({i,z,d,x0,w,baseline,ymax,vertices:line.mesh.visible?area.vertices:null});
      }
      points.visible=single&&mean<1;points.material.opacity=(1-mean)*(solo?1:1-spread);
      if(points.visible)points.instanceMatrix.needsUpdate=true;
-     const baseZ=zFront;
      // Align ticks with the front edge and keep text below negative peaks.
-     const half=mix(1.92,height,spread)*(1-square);
-     const axisY=baseline-half-.12*(1-square);
-     const topY=baseline+half+square*mix(powerHeight,3.85,settle);
-     const yunit=folded?'nA²/Hz':square>.55?'nA²':'nA';
-     const tickMax=folded?densityPeak:square>.55?divisor:flat?peak:bandPeak;
-     const vHeight=folded?3.85:square>.55?powerHeight:flat?1.92:height;
+     const axisY=.2,topY=axisY+extent;
+     const yunit=folded?'nA²/Hz':square===1?'nA²':'nA';
+     const tickMax=folded?scale.density:square===1?scale.squared:flat?scale.signal:scale.current;
      place(axis,0,axisY,baseZ,span+.08,.015,.018);
-     place(vertical,-span/2,(axisY+topY)/2,baseZ,.015,topY-axisY+.12,.015);
-     depth.visible=zSpan>.3;place(depth,span/2+.28,baseline,0,.015,.015,zSpan);
-     const quantitative=stage>=0&&(flat||folded||solo);
-     quantity.move(yunit,-span/2,Math.max(topY+.70,baseline+1.14),baseZ,.38,stage>=0||spread<1);
-     scaleLabel.move(pretty(tickMax),-span/2-.75,baseline+vHeight,baseZ,.31,quantitative);
-     negLabel.move('−'+pretty(tickMax),-span/2-.84,baseline-vHeight,baseZ,.31,quantitative&&square===0);
-     zeroLabel.move('0',-span/2-.48,baseline,baseZ,.31,flat);
+     place(vertical,-span/2,axisY+extent/2,baseZ,.015,extent+.12,.015);
+     depth.visible=zSpan>.3;place(depth,span/2+.14,baseline,0,.015,.015,zSpan);
+     const measured=stage>=0||(!fitY&&spread<1);
+     quantity.move(yunit,-span/2,topY+(mobile ? .98 : .56),baseZ,.38,measured);
+     ruler.forEach(({tick,text},i)=>{
+       const value=(square===0?i/2-1:i/4)*tickMax;
+       const y=axisY+i*extent/4;
+       tick.visible=measured;
+       place(tick,-span/2-.06,y,baseZ,.15,.018,.018);
+       const tickText=(value<0?'−':'')+pretty(Math.abs(value));
+       text.move(tickText,-span/2-(mobile ? .66 : .53),y,baseZ,tickText.length>4&&mobile ? .25 : .30,measured);
+     });
      timeLabel.move(folded?'Frequency  ·  Hz':'Time  ·  s',0,axisY-1.04,baseZ,.37,pack===0||folded);
-     freqLabel.move(mobile?'Hz':'Frequency   ·   Hz',span/2+.36,baseline+.46,-zSpan/2-.38,.33,zSpan>3&&pack===0);
+     freqLabel.move(mobile?'Hz':'Frequency   ·   Hz',span/2+.02,baseline+.98,-zSpan/2-.38,.33,zSpan>3&&pack===0);
      ticks.forEach((tick,i)=>{
        const hz=i===0?1:i*8;
        const x=span*((folded?(hz-.5)/32:i/4)-.5);
@@ -293,10 +296,10 @@
      if(stage<1||solo)return;
      // Test the actual traces and column faces in the current camera view.
      let hit=-1,best=Infinity,fill=-1,near=Infinity;
-     for(const {i,z,x0,w,baseline,ymax,vertices} of targets){
+     for(const {i,z,d,x0,w,baseline,ymax,vertices} of targets){
        if(stage===4){
-         bounds.min.set(x0,baseline-.03,z-.36);
-         bounds.max.set(x0+w,baseline+Math.max(.06,ymax),z+.36);
+         bounds.min.set(x0,baseline-.03,z-d);
+         bounds.max.set(x0+w,baseline+Math.max(.06,ymax),z);
          if(ray.intersectBox(bounds,point)){
            const dist=point.distanceToSquared(ray.origin);
            if(dist<best){hit=i;best=dist;}
@@ -339,5 +342,5 @@
  }
  createViewer({title:'Power Spectral Density',subtitle:'',width:12.3,depth:9.1,base:-.46,top:4.6,gridStep:.7,cut:0,
    orbitOnly:true,animation:true,baseLayer:'plot',layers:[['plot','Spectrum','#f1c36e','Waveforms and spectral density']],
-   home:{az:.41,el:.48,lens:.55,zoom:1.09},controls:control,build,pick:ray=>pick?.(ray)});
+   home:{az:.29,el:.73,lens:0,zoom:1.04},controls:control,build,pick:ray=>pick?.(ray)});
 })();

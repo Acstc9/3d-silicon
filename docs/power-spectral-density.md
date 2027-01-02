@@ -7,9 +7,9 @@ Follow one waveform to see how much average power each frequency band delivers t
 <!-- walkthrough -->
 ## Compare the full signal with its bands
 
-1. Tap **Signal**. Under **Input Signal**, set **Waveform** to **Multiple Sine Waves**, **Quantity** to **Voltage** and **Load resistance** to **1 Ω**. Set **Group frequencies by** to **4 Hz**. Leave **Show selected only** and **Auto-scale vertical axis** off.
+1. Tap **Signal**. Under **Input Signal**, set **Waveform** to **Multiple Sine Waves**, **Quantity** to **Voltage** and **Load resistance** to **1 Ω**. Set **Group frequencies by** to **4 Hz**. Leave **Show selected only** off.
 2. Tap **Signal** and set **Time on waveform** to **125 ms**. The gold dot marks the selected sample. **Voltage at cursor** reads 3.02 V.
-3. Tap **Bands**. The white trace shows the original voltage. The three colored waves peak at 6, 4 and 2 V. At 125 ms, **Original voltage** and **Sum of band voltages** both read 3.02 V.
+3. Tap **Bands**. The three colored waves peak at 6, 4 and 2 V. At 125 ms, **Original voltage** and **Sum of band voltages** both read 3.02 V.
 4. Tap **Square**. **Square of sum** takes the combined voltage and squares it, giving 9.14 V². **Sum of squares** squares each band's voltage separately and adds the results, giving 28.96 V².
 5. Tap **Power**. At 1 Ω, **Power of combined signal** reads 9.14 W. This is what the resistor dissipates. **Sum of individual powers** reads 28.96 W. At this instant the voltages partly cancel when applied together.
 6. Move **Time on waveform** to **250 ms**. The three voltages now have the same sign. The combined signal delivers 58.64 W. The individual powers add up to 45.04 W.
@@ -24,7 +24,7 @@ Follow one waveform to see how much average power each frequency band delivers t
 ## Turn one band into a column
 
 1. Select **Single Sine Wave**, **Voltage**, **1 Ω** and **4 Hz**. Tap **Bands**, select **1–4 Hz** and check **Show selected only**. The 3 Hz wave peaks at 8 V.
-2. Tap **Square**. Both halves point upward and the peaks reach 64 V². Tap **Power**, then **Mean**. The mean is 32 W, halfway up the same scale. **Band RMS** is 5.66 V.
+2. Tap **Square**. Both halves point upward and the peaks reach 64 V². Tap **Power**, then **Mean**. The vertical axis adjusts to the mean of 32 W. **Band RMS** is 5.66 V.
 3. Tap **PSD**. In **Measurements**, choose **Power PSD · W/Hz**. The column spans 4 Hz and reads 8 W/Hz. Its height times its width gives 32 W. Switch to **8 Hz**. The same power occupies twice the width at 4 W/Hz.
 4. Return to **4 Hz**. Set the load to **2 Ω**. **Power PSD** drops to 4 W/Hz. Choose **Voltage PSD · V²/Hz** to read 8 V²/Hz. Only the power in the load depends on R.
 5. Return to **Multiple Sine Waves**, **1 Ω** and **Power PSD**. Tap **Bands**, select **17–20 Hz** and check **Show selected only**. Count 18 cycles. Tap **Square** for 36 peaks, **Mean** for 2 W and **PSD** for 0.5 W/Hz. Change to **1 Hz** to see 2 W/Hz at 18 Hz.
@@ -32,9 +32,9 @@ Follow one waveform to see how much average power each frequency band delivers t
 
 ## Try other waveforms
 
-1. Select **White Noise**, **Voltage**, **1 Ω**, **1 Hz** and **Mean**. Turn on **Auto-scale vertical axis**. All 32 rows reach 4 W. **Measurements** shows 128 W for the whole signal. Switch to **4 Hz** to see 16 W per row. Tap **PSD** and choose **Power PSD**. The density stays at 4 W/Hz.
+1. Select **White Noise**, **Voltage**, **1 Ω**, **1 Hz** and **Mean**. All 32 rows reach 4 W. **Measurements** shows 128 W for the whole signal. Switch to **4 Hz** to see 16 W per row. Tap **PSD** and choose **Power PSD**. The density stays at 4 W/Hz.
 2. Return to **1 Hz**, choose **Flicker Noise** and tap **Mean**. The 1, 2 and 4 Hz rows reach 24, 12 and 6 W. Tap **PSD** and move **Selected frequency** from **2 Hz** to **8 Hz**. Density falls from 12 to 3 W/Hz. Tap **Signal**, then **Randomize phases**. The waveform changes while the PSD stays the same.
-3. Turn off **Auto-scale vertical axis**. Select **Square Wave** and tap **Power**. The white line stays at 64 W because both +8 V and −8 V give the same power. The individual band powers vary with time. Look at the 2, 6 and 10 Hz columns in **PSD**.
+3. Select **Square Wave**, tap **Power** and move **Time on waveform**. **Power of combined signal** stays at 64 W because both +8 V and −8 V give the same power. The individual band powers vary with time. Look at the 2, 6 and 10 Hz columns in **PSD**.
 4. Choose **Custom Signal**. Draw a trace. The model removes its DC offset before splitting it into bands. A horizontal line leaves zero AC power. Tap **Clear waveform** to start over.
 5. Tap **Play** to follow the record to the spectrum. **Playback speed** controls how quickly the lesson advances. Drag the scene to rotate it. Tap **Pause** or any step to hold the view.
 
@@ -46,7 +46,7 @@ The **Analysis** slider moves between calculations. **Time on waveform** picks o
 
 **Group frequencies by** sets the width Δf of each band. At **1 Hz**, use **Selected frequency** to choose one component. With wider groups, use **Selected band** to choose a range. The subscript k in the formulas identifies one such row. **Show selected only** isolates the gold trace while keeping the totals for comparison. At **PSD**, the readouts apply to the selected band.
 
-At 125 ms in the first experiment, the three band voltages are approximately +4.243, −2.869 and +1.651 V. The resistor sees their sum. To obtain the white curve, add the voltages first and square the result. To obtain the colored curves, apply each band separately to the same resistance. The model calculates with unrounded values.
+At 125 ms in the first experiment, the three band voltages are approximately +4.243, −2.869 and +1.651 V. The resistor sees their sum. For **Square of sum**, add the voltages first and square the result. To obtain the colored curves, apply each band separately to the same resistance. The model calculates with unrounded values.
 
 For two bands the difference between those powers is 2v₁v₂ / R. This term is positive when the signs agree and negative when they differ. Distinct Fourier bands have zero average product over the complete record. Every pair's contribution averages to zero, so only the individual mean powers remain. A shorter interval need not give the same equality.
 
@@ -58,11 +58,9 @@ In **Voltage**, the waveform sets the voltage across a pure resistance. Instanta
 
 ## Compare heights
 
-With **Auto-scale vertical axis** on, all visible bands use one scale per step. **Mean** fits the largest band average. The dots above the frequency ticks mark those averages. The combined signal stays in **Measurements**.
+The vertical axis adjusts automatically at each step. All visible bands share the same scale. In **Mean**, the highest dot marks the largest band average. **Measurements** shows the combined signal. When you change steps, regroup frequencies or isolate a band, compare the values on the axis.
 
-Turn auto-scaling off to compare heights across steps and see the white combined trace. **Signal** and **Bands** share one input scale. **Power** and **Mean** share one watt scale. With the same waveform and load, changing the grouping, selection or **Show selected only** keeps the scales fixed.
-
-A band labeled 1–4 Hz includes bin centers 1, 2, 3 and 4 Hz. From **Bands** through **Mean**, each tick on the depth axis marks one input band. When space is tight, the selected band keeps its gold label. With fixed scales, the white trace sits beyond the last tick. In **PSD**, frequency runs across the columns. Tap a trace or a column to select it. Changing bandwidth keeps the selected frequency. A newly selected group uses its strongest bin, with ties going to the lowest frequency.
+A band labeled 1–4 Hz includes bin centers 1, 2, 3 and 4 Hz. From **Bands** through **Mean**, each tick on the depth axis marks one input band. When space is tight, the selected band keeps its gold label. In **PSD**, frequency runs across the columns. Tap a trace or a column to select it. Changing bandwidth keeps the selected frequency. A newly selected group uses its strongest bin, with ties going to the lowest frequency.
 
 ## From samples to density
 

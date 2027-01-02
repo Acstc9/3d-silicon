@@ -32,45 +32,6 @@ function spectrumStage(t){
   return Array.from({length:5},(_,i)=>smooth((t-i-.13)/.74));
 }
 const traceSteps=16;
-// Choose rulers for the whole record. Bandwidth, Solo, the selected bin
-// and the position of a trace in depth never change the gain.
-function psdScales(source,record,traces){
-  const noise=source==='white'||source==='flicker';
-  // Power in any one bin is unchanged by grouping. Its upper bound keeps
-  // noise densities legible even when the time-domain peaks are large.
-  const fit=(limit,value)=>{
-    while(value>limit*(1+1e-12))limit*=2;
-    return limit;
-  };
-  let maxSquare=0,maxDensity=0;
-  let current=noise?48:12, squared=source==='tones'?144:64, density=noise?8:64;
-  for(const v of traces.ac)current=fit(current,Math.abs(v));
-  for(const c of record.coefficients)maxDensity=Math.max(maxDensity,c.power/record.df);
-  density=fit(density,maxDensity);
-  if(source==='square'){
-    squared=density=128;
-    maxSquare=128;
-  }
-  if(noise||source==='draw'){
-    // The sum of component amplitudes bounds every sub-band peak for
-    // every supported grouping, including samples between the dots.
-    const bins=record.coefficients;
-    for(let start=0;start<bins.length;start+=8){
-      let bound=0;
-      for(let k=start;k<start+8;k++){
-        bound+=Math.sqrt(bins[k].power*(k===bins.length-1?1:2));
-      }
-      current=fit(current,bound);
-      maxSquare=Math.max(maxSquare,bound*bound);
-    }
-  }
-  // The complete waveform can have taller peaks than any individual row.
-  for(const v of traces.ac)maxSquare=Math.max(maxSquare,v*v);
-  // Round up to four intervals, ignoring tiny reconstruction roundoff.
-  maxSquare=4*Math.ceil(maxSquare/4-1e-10);
-  squared=Math.max(squared,maxSquare);
-  return {current,squared,density,maxSquare,maxDensity};
-}
 function psdRecord(source,seed,drawn,width){
   const record=spectralBands(psdSamples(source,seed,drawn),sampleCount,width);
   const traces=spectralTraces(record,traceSteps);
@@ -83,7 +44,7 @@ function psdRecord(source,seed,drawn,width){
     }
   }
   const peak=values=>values.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
-  return {...record,traces,floor:record.rms**2*1e-22,scale:psdScales(source,record,traces),
+  return {...record,traces,floor:record.rms**2*1e-22,
     signalPeak:peak(traces.ac),peaks:traces.bands.map(peak)};
 }
 // Preserve the input record and its phase when the load changes. Only
@@ -111,23 +72,18 @@ function psdComparison(record,load,stage,j,index){
   const sum=parts.reduce((s,v)=>s+v,0);
   return {unit,full,sum,band:parts[index],parts};
 }
-// A fixed scale covers 1 Ω. Only extend the ruler if the load would put
-// a peak off the chart. The same limit applies to every grouping and Solo.
-function psdRulers(record,fitY,solo,index,load=psdLoad('voltage',1,'load')){
-  const {scale,signalPeak,peaks,bands,floor}=record;
-  const fixed={signal:scale.current,current:scale.current,squared:scale.squared,
-    watts:Math.max(scale.squared,scale.maxSquare*load.factor),
-    density:Math.max(scale.density,scale.maxDensity*load.psdFactor)};
-  fixed.mean=fixed.watts;
-  if(!fitY)return fixed;
-  // Fit the colored rows together. The full waveform has its own scale in
-  // Signal and its own readouts throughout. Mean measures averages, not peaks.
-  const peak=solo?peaks[index]:Math.max(...peaks);
+// Use one range for all visible bands at each step. The complete input
+// has its own axis in Signal and remains available in Measurements.
+function psdRulers(record,solo,index,load=psdLoad('voltage',1,'load')){
+  const {signalPeak,peaks,bands,floor}=record;
+  const signal=signalPeak||1;
   const average=solo?bands[index].meanSquare:Math.max(...bands.map(b=>b.meanSquare));
+  // A cleared drawing or an isolated empty band has no peak to fit.
+  if(average<=floor)return {signal,current:1,squared:1,watts:1,mean:1,density:1};
+  const peak=solo?peaks[index]:Math.max(...peaks);
   const density=solo?bands[index].density:Math.max(...bands.map(b=>b.density));
-  if(peak*peak<=floor)return {...fixed,signal:signalPeak||fixed.signal};
-  return {signal:signalPeak||fixed.signal,current:peak,squared:peak*peak,
-    watts:peak*peak*load.factor,mean:average*load.factor,density:density*load.psdFactor};
+  return {signal,current:peak,squared:peak*peak,watts:peak*peak*load.factor,
+    mean:average*load.factor,density:density*load.psdFactor};
 }
 // Keep a frequency of interest when regrouping. Prefer the first bin for
 // equal powers so roundoff never moves the selection on a flat spectrum.

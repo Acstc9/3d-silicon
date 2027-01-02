@@ -13,7 +13,7 @@
    return [x+'(t)',x+'(t) = Σ '+x+'ₖ(t)',x+'²(t)',v?'p(t) = v²(t) / R':'p(t) = i²(t) R',
      'P = ⟨p(t)⟩',spectrum==='load'?'Pₖ / Δf':'⟨'+x+'ₖ²⟩ / Δf'][i];
  }
- let source='white',seed=471,width=4,index=0,solo=false,fitY=false,progress=0,analysis,stage=0,revision=0;
+ let source='white',seed=471,width=4,index=0,solo=false,progress=0,analysis,stage=0,revision=0;
  let setProgress,setBand,redraw,setPlaying,pick;
  const pretty=x=>Math.abs(x)<1e-9?'0':x<0?'−'+pretty(-x):x<.01?String(+x.toPrecision(2)):String(+x.toFixed(2));
  function reading(x,unit){
@@ -65,7 +65,6 @@
  function update(){
    revision++;
    el('solo').checked=solo;
-   el('fitY').checked=fitY;
    el('bandLabel').textContent=width===1?'Selected frequency':'Selected band';
    el('freq').textContent=bandName(analysis.bands[index]);
    readings();
@@ -143,7 +142,6 @@
      inspect(1);
      width=Number(e.target.value);calculate();
    };
-   el('fitY').onclick=()=>{hold();fitY=!fitY;update();};
    el('solo').onclick=()=>{inspect(1);solo=!solo;update();};
    el('source').onchange=e=>{
      source=e.target.value;seed=471;solo=false;inspect();calculate(true);
@@ -182,7 +180,7 @@
    };
    el('erase').onclick=()=>{hold();drawn.fill(0);draw();calculate();};
    function reset(){
-     source='white';seed=471;width=4;focusHz=1;solo=false;fitY=false;
+     source='white';seed=471;width=4;focusHz=1;solo=false;
      drive='voltage';resistance=1;spectrum='load';load=psdLoad(drive,resistance,spectrum);
      el('drive').value=drive;el('spectrum').value=spectrum;showR(resistance);setSample(8);
      previous=null;drawn.set(psdSamples('tones',7));cursor=0;
@@ -226,7 +224,7 @@
      return {vertices,mesh:object(geo,shade)};
    }
    const bead=new T.SphereGeometry(1,14,10);
-   const pool=Array.from({length:sampleCount/2+1},()=>({
+   const pool=Array.from({length:sampleCount/2},()=>({
      dot:object(bead,material(teal),26),stem:bar(teal,.72,20),
      line:strip(rings,material(teal),true),area:strip(2,material(teal)),
      bottom:bar(teal,.35,1),column:bar(teal,.8,2),cap:bar(teal,1,3),
@@ -258,7 +256,7 @@
    }
    const quantity=label(),timeLabel=label(),freqLabel=label(),selection=label('#ffda88');
    const meanTags=Array.from({length:3},()=>label('#d4ecfc'));
-   const fullTag=label('#eff4ff'),cursorGuide=bar(0xe2edf7,.51,16);
+   const cursorGuide=bar(0xe2edf7,.51,16);
    const ruler=Array.from({length:5},()=>({tick:bar(0xdce2ea,.70,13),text:label('#cbd4e0')}));
    const tickLabels=ticks.map(()=>label('#bfc5d0'));
    const labels=[quantity,timeLabel,selection,...ruler.map(r=>r.text),...tickLabels];
@@ -285,7 +283,7 @@
        mark.visible=lead.visible=false;text.hide();
      }
      for(const tag of meanTags)tag.hide();
-     freqLabel.hide();fullTag.hide();
+     freqLabel.hide();
      if(!edge)return;
      const {baseZ,frequencyEnd,baseline}=edge;
      const {bands,floor}=analysis;
@@ -316,7 +314,7 @@
      out.copy(screenRight).multiplyScalar(nx).addScaledVector(screenUp,ny);
      const x=side*span/2;
      // Align the average markers with the frequency ruler on either side.
-     if(fitY&&stage===4)for(const {dot,stem} of pool){
+     if(stage===4)for(const {dot,stem} of pool){
        if(dot.visible)dot.position.x=stem.position.x=x;
      }
      const pointAt=(z,d)=>pos.set(x,baseline,z).addScaledVector(out,d);
@@ -333,20 +331,6 @@
      }
      const spine=pointAt((baseZ+frequencyEnd)/2,inset);
      place(depth,spine.x,spine.y,spine.z,.014,.014,baseZ-frequencyEnd);
-     // The combined AC signal lies beyond the last bin. Give it a
-     // separate caption and never number it as another frequency.
-     if(!fitY){
-       const watts=pretty(analysis.rms**2*load.factor)+' W';
-       const caption=stage===4?'Full · '+watts:'Full signal';
-       if(Math.abs(ca)<.36){
-         fullTag.move(caption,0,edge.fullTop,-baseZ,mobile?.30:.34,true);
-         fullTag.offset(screenUp,.43*k);
-       }else{
-         fullTag.move(caption,-side*span/2,baseline,-baseZ,mobile?.30:.34,true);
-         fullTag.offset(screenRight,-side*Math.sign(ca)*.86*k);
-       }
-       fullTag.resize(k);
-     }
      if(along<.11){
        depth.visible=false;
        moveText(freqLabel,bandName(bands[index]),targets[index].z,.8*k,.33,'#ffda88');
@@ -403,7 +387,7 @@
    function paint(){
      const [spread,square,power,mean,pack]=spectrumStage(progress);
      const {bands,traces}=analysis;
-     const scale=psdRulers(analysis,fitY,solo,index,load);
+     const scale=psdRulers(analysis,solo,index,load);
      const folded=pack===1,flat=spread===0;
      // Give every mean its own horizontal slot before bringing rows forward.
      const slot=Math.min(1,pack*2),settle=Math.max(0,pack*2-1);
@@ -418,44 +402,42 @@
      const zSpan=single?0:8.1*spread*(1-settle);
      const baseZ=zSpan/2;
      const withTime=stage>=0&&stage<=3;
-     const markMeans=fitY&&!single&&stage===4;
+     const markMeans=!single&&stage===4;
      const xTime=span*(sample/sampleCount-.5);
      const cursorSize=mobile?.108:.067;
      cursorGuide.visible=withTime&&!single;
      place(cursorGuide,xTime,baseline,0,.018,.018,zSpan);
-     const frequencyEnd=fitY?-baseZ:-zSpan*.22;
-     const complete={meanSquare:analysis.rms**2,density:0};
+     const frequencyEnd=-baseZ;
      edge=!single&&spread===1&&pack===0?{baseZ,frequencyEnd,baseline}:null;
      targets=[];
      for(let i=0;i<pool.length;i++){
-       const full=i===pool.length-1;
        const {line,area,bottom,column,cap,left,right,dot,stem}=pool[i];
-       const b=full?complete:bands[i],chosen=!full&&i===index;
-       const show=full?!fitY&&!single&&slot<1:!!b&&(!single||chosen);
+       const b=bands[i],chosen=i===index;
+       const show=!!b&&(!single||chosen);
        const nonzero=show&&b.meanSquare>analysis.floor;
        line.mesh.visible=area.mesh.visible=bottom.visible=show&&!folded;
-       column.visible=cap.visible=!full&&nonzero&&pack>0;
-       left.visible=right.visible=!full&&nonzero&&pack>.4;
-       stem.visible=dot.visible=withTime&&show&&(full||chosen||nonzero)||markMeans&&nonzero;
+       column.visible=cap.visible=nonzero&&pack>0;
+       left.visible=right.visible=nonzero&&pack>.4;
+       stem.visible=dot.visible=withTime&&show&&(chosen||nonzero)||markMeans&&nonzero;
        if(!show)continue;
-       const tint=full?new T.Color(0xeff4ff):new T.Color(ice).lerp(new T.Color(teal),1-i/(rows-1));
+       const tint=new T.Color(ice).lerp(new T.Color(teal),1-i/(rows-1));
        if(chosen)tint.setHex(gold);
-       const z=single?0:full?-baseZ:mix(baseZ,frequencyEnd,i/(rows-1));
-       const cx=full?0:mix(0,span*((i+.5)/rows-.5),slot);
-       const w=full?span:mix(span,span/rows,slot);
+       const z=single?0:mix(baseZ,frequencyEnd,i/(rows-1));
+       const cx=mix(0,span*((i+.5)/rows-.5),slot);
+       const w=mix(span,span/rows,slot);
        const x0=cx-w/2;
        const ymax=mix(b.meanSquare*lift,b.density*fullH,settle);
-       const alpha=chosen?1:full?spread*(1-slot):spread*(rows>12?.64:.85);
+       const alpha=chosen?1:spread*(rows>12?.64:.85);
        bottom.material.color.copy(tint);bottom.material.opacity=alpha*((chosen||nonzero) ? .35 : .12);
        place(bottom,cx,baseline,z,w,.014,.018);
        line.mesh.material.color.copy(tint);line.mesh.material.opacity=alpha*(1-pack);
        area.mesh.material.color.copy(tint);const fill=chosen?.19+.31*square:.07+.13*square;
-       const fade=fitY&&!single&&rows>8?mix(.35,chosen?.35:.09,mean):1;
+       const fade=!single&&rows>8?mix(.35,chosen?.35:.09,mean):1;
        area.mesh.material.opacity=alpha*fill*(1-pack)*fade;
-       line.mesh.renderOrder=chosen?17:full?8:6;area.mesh.renderOrder=chosen?5:2;
-       const trace=full?traces.ac:traces.bands[i];
+       line.mesh.renderOrder=chosen?17:6;area.mesh.renderOrder=chosen?5:2;
+       const trace=traces.bands[i];
        // Empty bands only need a baseline once separation has finished.
-       if(!nonzero&&!chosen&&!full&&spread===1)line.mesh.visible=area.mesh.visible=false;
+       if(!nonzero&&!chosen&&spread===1)line.mesh.visible=area.mesh.visible=false;
        if(line.mesh.visible){
          for(let j=0;j<=count;j++){
            const k=j===count?0:j,v=trace[k];
@@ -463,7 +445,7 @@
            const p=mix(v*v,b.meanSquare,mean)*lift;
            ys[j]=baseline+mix(mix(ac,p,square),ymax,settle);
          }
-         const radius=chosen?.024:full?.021:rows>12?.012:.017;
+         const radius=chosen?.024:rows>12?.012:.017;
          const dx=w/count;
          for(let j=0;j<=count;j++){
            const x=x0+w*j/count,y=ys[j];
@@ -480,7 +462,7 @@
          }
          if(dot.visible){
            const y=ys[sample*traceSteps];
-           const size=cursorSize*(markMeans?(chosen?.72:.46):full||chosen?1:rows>12?.56:.8);
+           const size=cursorSize*(markMeans?(chosen?.72:.46):chosen?1:rows>12?.56:.8);
            stem.material.opacity=markMeans&&!chosen?.34:.72;
            dot.material.color.copy(tint);stem.material.color.copy(tint);
            place(dot,xTime,y,z,size,size,size);
@@ -488,7 +470,6 @@
          }
          area.vertices.needsUpdate=line.vertices.needsUpdate=true;
        }
-       if(full)continue;
        for(const part of [column,cap,left,right])part.material.color.copy(tint);
        column.material.opacity=pack*(chosen?.75:.44);cap.material.opacity=pack*.99;
        // A deep top face can make a very low bar look taller than its value.
@@ -512,12 +493,8 @@
      // Align ticks with the front edge and keep text below negative peaks.
      const axisY=.2,topY=axisY+extent;
      const yunit=folded?load.psdUnit:power===1?'W':square===1?load.unit+'²':load.unit;
-     const measured=stage>=0||(!fitY&&spread<1)||(power===1&&mean<1);
-     if(edge){
-       edge.yunit=yunit;edge.measured=measured;
-       const max=analysis.signalPeak;
-       edge.fullTop=baseline+mix(max*gain,mix(max*max,complete.meanSquare,mean)*lift,square);
-     }
+     const measured=stage>=0||(power===1&&mean<1);
+     if(edge){edge.yunit=yunit;edge.measured=measured;}
      const tickMax=folded?scale.density:power===1?wattLimit:square===1?scale.squared:flat?scale.signal:scale.current;
      place(axis,0,axisY,baseZ,span+.08,.015,.018);
      place(vertical,-span/2,axisY+extent/2,baseZ,.015,extent+.12,.015);
